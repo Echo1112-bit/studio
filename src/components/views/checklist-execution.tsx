@@ -2,6 +2,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Confetti from 'react-confetti';
+import { useWindowSize } from '@uidotdev/usehooks';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
@@ -21,10 +23,12 @@ import { cn } from '@/lib/utils';
 
 
 export default function ChecklistExecution() {
-  const { data, activeGoal, coach, backToGoalInput, viewSettings, toggleStepInChecklist, addTimeToGoal } = useAppContext();
+  const { data, activeGoal, coach, backToGoalInput, viewSettings, toggleStepInChecklist, addTimeToGoal, showConfetti, setShowConfetti } = useAppContext();
   const [isLeaveAlertOpen, setIsLeaveAlertOpen] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const { width, height } = useWindowSize();
+
 
   useEffect(() => {
     if (isPaused) {
@@ -39,6 +43,13 @@ export default function ChecklistExecution() {
         setSeconds(0);
     };
   }, [isPaused]);
+
+  useEffect(() => {
+    if(showConfetti) {
+        const timer = setTimeout(() => setShowConfetti(false), 5000); // Confetti disappears after 5 seconds
+        return () => clearTimeout(timer);
+    }
+  }, [showConfetti, setShowConfetti]);
   
   const formatTime = (totalSeconds: number) => {
     const minutes = Math.floor(totalSeconds / 60);
@@ -50,6 +61,7 @@ export default function ChecklistExecution() {
 
   return (
     <>
+      {showConfetti && <Confetti width={width!} height={height!} recycle={false} numberOfPieces={300} />}
       <div className="flex flex-1 flex-col">
         <header className="p-4 border-b flex items-center justify-between gap-2 bg-background sticky top-0 z-10">
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setIsLeaveAlertOpen(true)}>

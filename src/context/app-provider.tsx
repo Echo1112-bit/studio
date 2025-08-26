@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import type { AppData, AppSettings, AppStatus, Coach, CoachId, Goal } from '@/lib/types';
 import { coaches, coachList } from '@/lib/coaches';
-import { generateActionPlanAction } from '@/ai/actions';
+import { generateActionPlanAction, generateFeedbackAction } from '@/ai/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from './auth-provider';
 import { isSameDay, startOfWeek, differenceInCalendarDays, startOfToday, parseISO, format } from 'date-fns';
@@ -41,7 +41,6 @@ interface AppContextType {
       inProgressCount: number;
       totalFocusTime: number;
       todayFocusTime: number;
-      totalStepsRemainingForInProgressGoals: number;
       totalCompletedSteps: number;
       quickStats: {
         totalGoals: number;
@@ -49,6 +48,8 @@ interface AppContextType {
         avgStepsPerGoal: number;
       }
   };
+  showConfetti: boolean;
+  setShowConfetti: (show: boolean) => void;
   setCoach: (coachId: CoachId) => void;
   setGoal: (goal: string) => Promise<void>;
   startPlan: () => void;
@@ -79,6 +80,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
   const [data, setData] = useState<AppData>(defaultAppData);
   const [isInitialized, setIsInitialized] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
   const { toast } = useToast();
 
   const getLocalStorageKey = useCallback(() => {
@@ -200,12 +202,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             .reduce((sum, h) => sum + h.timeSpent, 0);
         return acc + todayStepsTime;
     }, 0);
-
-    const totalStepsRemainingForInProgressGoals = inProgressGoals.reduce((acc, goal) => {
-        const totalSteps = goal.actionPlan.steps.length;
-        const completedSteps = goal.completedSteps.length;
-        return acc + (totalSteps - completedSteps);
-    }, 0);
     
     const totalGoals = allGoals.length;
     const totalSteps = allGoals.reduce((sum, goal) => sum + goal.actionPlan.steps.length, 0);
@@ -221,7 +217,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         inProgressCount: inProgressGoals.length,
         totalFocusTime,
         todayFocusTime,
-        totalStepsRemainingForInProgressGoals,
         totalCompletedSteps,
         quickStats: {
             totalGoals,
@@ -273,10 +268,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       
       const newGoals = [...data.goals, newGoal];
       
+      const targetStatus: AppStatus = plan.recommendedMode === 'focus' ? 'action_plan' : 'checklist_execution';
       updateData({ 
         goals: newGoals,
         activeGoalId: newGoal.id,
-        appStatus: 'action_plan'
+        appStatus: targetStatus
       });
 
     } catch (error) {
@@ -315,9 +311,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         g.id === data.activeGoalId ? {...g, currentStepIndex: firstUncompletedIndex} : g
     );
 
-    const targetStatus: AppStatus = data.settings.executionMode === 'focus' ? 'execution' : 'checklist_execution';
+    const targetStatus: AppStatus = activeGoal.actionPlan.recommendedMode === 'focus' ? 'execution' : 'checklist_execution';
     updateData({ appStatus: targetStatus, goals: newGoals });
-  }, [updateData, data.activeGoalId, data.goals, data.settings.executionMode]);
+  }, [updateData, data.activeGoalId, data.goals, markGoalAsComplete]);
 
   const continueGoal = useCallback((goalId: string) => {
     const goalToContinue = data.goals.find(g => g.id === goalId);
@@ -342,11 +338,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       } else {
         goalUpdate.currentStepIndex = firstUncompletedIndex;
         const newGoals = data.goals.map(g => g.id === goalId ? goalUpdate : g);
-        const targetStatus = data.settings.executionMode === 'focus' ? 'execution' : 'checklist_execution';
+        const targetStatus = goalToContinue.actionPlan.recommendedMode === 'focus' ? 'execution' : 'checklist_execution';
         updateData({ goals: newGoals, activeGoalId: goalId, appStatus: targetStatus, coachId: goalToContinue.coachId });
       }
     }
-  }, [data.goals, updateData, data.settings.executionMode]);
+  }, [data.goals, updateData]);
   
   const completeStep = useCallback((timeSpent: number) => {
     if (!activeGoal) return;
@@ -370,7 +366,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateData({ appStatus: 'step_completion', goals: newGoals });
   }, [updateData, activeGoal, data.goals, data.activeGoalId]);
 
-  const nextStep = useCallback(() => {
+  const nextStep = useCallback(async () => {
     if (!activeGoal) return;
     
     // Find the next uncompleted step
@@ -389,6 +385,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       );
       updateData({ appStatus: 'execution', goals: newGoals });
     } else {
+       const finalCelebrationMessage = await generateFeedbackAction({
+            coachPersonality: coach!.name as any,
+            feedbackType: 'macro',
+            goalTitle: activeGoal.title,
+        });
+
        const newGoals = data.goals.map(g => 
         g.id === data.activeGoalId ? {
             ...g, 
@@ -400,10 +402,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       updateData({ 
           appStatus: 'final_celebration', 
           goals: newGoals,
-          bestStreak: Math.max(data.bestStreak || 0, stats.streak)
+          bestStreak: Math.max(data.bestStreak || 0, stats.streak),
+          finalCelebrationMessage: finalCelebrationMessage.feedbackMessage,
       });
     }
-  }, [activeGoal, data.goals, data.activeGoalId, updateData, data.bestStreak, stats.streak]);
+  }, [activeGoal, coach, data.goals, data.activeGoalId, updateData, data.bestStreak, stats.streak]);
 
   const setNewGoal = useCallback(() => {
     updateData({
@@ -467,7 +470,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (data.activeGoalId) {
       const activeGoal = data.goals.find((g) => g.id === data.activeGoalId);
       if(activeGoal?.status === 'in-progress') {
-        const targetStatus = data.settings.executionMode === 'focus' ? 'execution' : 'checklist_execution';
+        const targetStatus = activeGoal.actionPlan.recommendedMode === 'focus' ? 'execution' : 'checklist_execution';
         if (activeGoal.currentStepIndex === -1 && targetStatus === 'checklist_execution') {
            updateData({appStatus: 'checklist_execution'});
            return;
@@ -483,7 +486,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       }
     }
     updateData({ appStatus: 'goal_input' });
-  }, [updateData, data.activeGoalId, data.goals, data.settings.executionMode]);
+  }, [updateData, data.activeGoalId, data.goals]);
 
 
   const deleteGoal = useCallback((goalId: string) => {
@@ -538,41 +541,86 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateData({ goals: newGoals });
   }, [data.goals, updateData]);
 
-  const toggleStepInChecklist = useCallback((goalId: string, stepNumber: number) => {
-    let goalCompleted = false;
-    const newGoals = data.goals.map(g => {
-        if (g.id === goalId) {
-            const completedSteps = g.completedSteps || [];
-            const isCompleted = completedSteps.includes(stepNumber);
-            const newCompletedSteps = isCompleted 
-                ? completedSteps.filter(sn => sn !== stepNumber) 
-                : [...completedSteps, stepNumber];
-            
-            const allStepsCompleted = g.actionPlan.steps.every(step => newCompletedSteps.includes(step.stepNumber));
-            if (allStepsCompleted) {
-                goalCompleted = true;
-            }
+  const toggleStepInChecklist = useCallback(async (goalId: string, stepNumber: number) => {
+    const goal = data.goals.find(g => g.id === goalId);
+    if (!goal) return;
 
-            return {
-                ...g,
-                completedSteps: newCompletedSteps,
-                status: allStepsCompleted ? 'completed' : 'in-progress',
-                completedAt: allStepsCompleted ? new Date().toISOString() : undefined,
-            };
+    const isCompleting = !goal.completedSteps.includes(stepNumber);
+    
+    // Optimistically update UI first
+    const optimisticGoals = data.goals.map(g => {
+        if (g.id === goalId) {
+            const newCompletedSteps = isCompleting
+                ? [...g.completedSteps, stepNumber]
+                : g.completedSteps.filter(sn => sn !== stepNumber);
+            return { ...g, completedSteps: newCompletedSteps };
         }
         return g;
     });
+    updateData({ goals: optimisticGoals });
 
-    if (goalCompleted) {
-      updateData({
-          goals: newGoals,
-          appStatus: 'final_celebration',
-          bestStreak: Math.max(data.bestStreak || 0, stats.streak)
-      })
-    } else {
-      updateData({ goals: newGoals });
+    if (isCompleting) {
+        setShowConfetti(true);
+        try {
+            const updatedGoal = optimisticGoals.find(g => g.id === goalId)!;
+            const completedStep = updatedGoal.actionPlan.steps.find(s => s.stepNumber === stepNumber)!;
+            const remainingStepsCount = updatedGoal.actionPlan.steps.length - updatedGoal.completedSteps.length;
+            const coachForGoal = coaches[updatedGoal.coachId];
+
+            if (remainingStepsCount > 0) {
+                 // Micro-feedback
+                const feedback = await generateFeedbackAction({
+                    coachPersonality: coachForGoal.name as any,
+                    feedbackType: 'micro',
+                    goalTitle: updatedGoal.title,
+                    completedStepTitle: completedStep.actionTitle,
+                    remainingStepsCount: remainingStepsCount,
+                });
+                toast({
+                    title: `${coachForGoal.emoji} ${coachForGoal.name} says:`,
+                    description: feedback.feedbackMessage,
+                });
+            }
+
+            // Final check for completion
+            const allStepsCompleted = updatedGoal.actionPlan.steps.every(step =>
+                updatedGoal.completedSteps.includes(step.stepNumber)
+            );
+
+            if (allStepsCompleted) {
+                const finalCelebrationMessage = await generateFeedbackAction({
+                    coachPersonality: coachForGoal.name as any,
+                    feedbackType: 'macro',
+                    goalTitle: updatedGoal.title,
+                });
+                const finalGoals = optimisticGoals.map(g => g.id === goalId ? {
+                    ...g,
+                    status: 'completed' as const,
+                    completedAt: new Date().toISOString(),
+                } : g);
+                updateData({
+                    goals: finalGoals,
+                    appStatus: 'final_celebration',
+                    bestStreak: Math.max(data.bestStreak || 0, stats.streak),
+                    finalCelebrationMessage: finalCelebrationMessage.feedbackMessage,
+                });
+            } else {
+                 // If not all completed, just confirm the optimistic update
+                 updateData({ goals: optimisticGoals });
+            }
+
+        } catch (error) {
+            console.error("Failed to generate feedback:", error);
+            // Revert optimistic update on error
+            updateData({ goals: data.goals });
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Could not get feedback from coach.',
+            });
+        }
     }
-  }, [data.goals, updateData, data.bestStreak, stats.streak]);
+  }, [data.goals, updateData, toast, data.bestStreak, stats.streak]);
 
 
   const markGoalAsComplete = useCallback((goalId: string) => {
@@ -620,6 +668,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     todayGoals,
     stats,
     appStatus: data.appStatus,
+    showConfetti,
+    setShowConfetti,
     setCoach,
     setGoal,
     startPlan,

@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -9,9 +10,20 @@ import {
   type ActionPlanInput,
   type ActionPlanOutput,
 } from './flows/personalized-action-plan-generation';
+import {
+  generateFeedback,
+  type FeedbackInput,
+  type FeedbackOutput,
+} from './flows/feedback-generation';
 
 export async function generateActionPlanAction(
   input: ActionPlanInput
 ): Promise<ActionPlanOutput> {
   return await generateActionPlan(input);
+}
+
+export async function generateFeedbackAction(
+  input: FeedbackInput
+): Promise<FeedbackOutput> {
+  return await generateFeedback(input);
 }

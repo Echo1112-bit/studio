@@ -90,4 +90,5 @@ export interface AppData {
   darkMode: boolean;
   settings: AppSettings;
   bestStreak: number;
+  finalCelebrationMessage?: string;
 }
