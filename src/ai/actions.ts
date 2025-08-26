@@ -10,11 +10,9 @@ import {
   type ActionPlanInput,
   type ActionPlanOutput,
 } from './flows/personalized-action-plan-generation';
-import {
-  generateFeedback,
-  type FeedbackInput,
-  type FeedbackOutput,
-} from './flows/feedback-generation';
+import { generateFeedback } from './flows/feedback-generation';
+import type { FeedbackInput, FeedbackOutput } from '@/lib/types';
+
 
 export async function generateActionPlanAction(
   input: ActionPlanInput

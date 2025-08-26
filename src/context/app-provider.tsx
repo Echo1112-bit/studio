@@ -286,6 +286,25 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [data.coachId, data.goals, updateData, toast]);
 
+  const markGoalAsComplete = useCallback((goalId: string) => {
+      const newGoals = data.goals.map(g => {
+          if(g.id === goalId) {
+              const allStepNumbers = g.actionPlan.steps.map(s => s.stepNumber);
+              return {
+                  ...g,
+                  status: 'completed' as const,
+                  completedAt: new Date().toISOString(),
+                  completedSteps: allStepNumbers,
+              }
+          }
+          return g;
+      });
+      updateData({ 
+        goals: newGoals,
+        activeGoalId: data.activeGoalId === goalId ? undefined : data.activeGoalId,
+      });
+  }, [data.goals, data.activeGoalId, updateData]);
+
   const startPlan = useCallback(() => {
     if (!data.activeGoalId) return;
     
@@ -622,26 +641,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [data.goals, updateData, toast, data.bestStreak, stats.streak]);
 
-
-  const markGoalAsComplete = useCallback((goalId: string) => {
-      const newGoals = data.goals.map(g => {
-          if(g.id === goalId) {
-              const allStepNumbers = g.actionPlan.steps.map(s => s.stepNumber);
-              return {
-                  ...g,
-                  status: 'completed' as const,
-                  completedAt: new Date().toISOString(),
-                  completedSteps: allStepNumbers,
-              }
-          }
-          return g;
-      });
-      updateData({ 
-        goals: newGoals,
-        activeGoalId: data.activeGoalId === goalId ? undefined : data.activeGoalId,
-      });
-  }, [data.goals, data.activeGoalId, updateData]);
-
   const addTimeToGoal = useCallback((seconds: number) => {
       if (!activeGoal || seconds === 0) return;
       const newGoals = data.goals.map(g => {
@@ -704,3 +703,5 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
+
+    
