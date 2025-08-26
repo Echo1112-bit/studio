@@ -104,11 +104,11 @@ export default function GoalInput() {
                         className="text-base resize-none"
                         rows={3}
                     />
-                    <div className="flex justify-end items-center">
+                    <div className="flex justify-center items-center">
                         <Button
                             onClick={handleGenerate}
                             disabled={!goalText.trim()}
-                            className="font-bold"
+                            className="font-bold w-full"
                             style={{ backgroundColor: displayCoach.colors.primary }}
                         >
                             Create Plan
