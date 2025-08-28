@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -17,10 +18,6 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
     ],
-  },
-  // Adding experimental flag to allow cross-origin requests in development
-  experimental: {
-    allowedDevOrigins: ["https://*.cloudworkstations.dev"],
   },
 };
 
