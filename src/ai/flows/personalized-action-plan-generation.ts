@@ -27,7 +27,7 @@ const ActionPlanOutputSchema = z.object({
       actionTitle: z.string().describe('A clear, concise, and action-oriented instruction for the step, between 6-12 words. It should include a specific action verb and a clear completion standard. Example: "Open email app and type simple subject". For non-essential or optimization steps, you can prefix the title with a "🔧" emoji to mark it as an advanced option.'),
       coachGuidance: z.string().describe("From the coach's perspective, explain WHY this step is important and how it helps the user achieve their ultimate goal, connecting the small action to the larger purpose. For harder steps, seamlessly integrate a practical tip. Keep it between 12-20 words. Example: \"This first small step builds momentum. If you feel stuck, just write one sentence to start.\""),
     })
-  ).min(6).describe('A list of action steps (between 6 and 10) with guidance.'),
+  ).min(6).max(10).describe('A list of action steps (between 6 and 10) with guidance.'),
   totalTimeEstimate: z.string().describe('The estimated total time to complete all steps, phrased as "Takes about X minutes of focused work" (e.g., "Takes about 45 minutes of focused work").'),
   coachComment: z.string().describe('A very concise introductory comment (10-20 words) from the coach that provides both an emotional value and an actionable tip related to the user\'s goal.'),
   targetDate: z.string().describe("The most appropriate date for this goal to be accomplished, in 'YYYY-MM-DD' format. If the goal mentions a specific future date (e.g., 'next Friday', 'tomorrow'), use that date. If it's a general task without a date, assume it's for the current day."),
@@ -122,5 +122,7 @@ const generateActionPlanFlow = ai.defineFlow(
     return output;
   }
 );
+
+    
 
     
