@@ -25,7 +25,7 @@ const ActionPlanOutputSchema = z.object({
       stepNumber: z.number().describe('The step number in the action plan.'),
       emoji: z.string().describe("A single emoji that reflects the coach's personality for this specific step."),
       actionTitle: z.string().describe('A clear, concise, and action-oriented instruction for the step, between 6-12 words. It should include a specific action verb and a clear completion standard. Example: "Open email app and type simple subject". For non-essential or optimization steps, you can prefix the title with a "🔧" emoji to mark it as an advanced option.'),
-      coachGuidance: z.string().describe('Personalized, encouraging emotional support guidance from the coach for this step, between 12-20 words. This should reduce anxiety and reflect the coach\'s personality. Example: "Something like \'Project Update\' works perfectly - no need to craft the perfect headline!"'),
+      coachGuidance: z.string().describe('From the coach\'s perspective, explain WHY this step is important and how it helps the user achieve their ultimate goal. This should connect the small action to the larger purpose, providing motivation. Keep it between 12-20 words. Example: "This first small step builds momentum and makes the whole project feel less intimidating."'),
       timeEstimate: z.string().describe('An approachable, encouraging time estimate (e.g., \'Just 2-3 min\', \'Quick 5-8 min\', \'About 15-20 min\'). The first step should be max 5 minutes.'),
     })
   ).describe('A list of action steps with guidance and time estimates.'),
@@ -62,13 +62,15 @@ const prompt = ai.definePrompt({
     2.  **Peak (Hardest)**: The most challenging or time-consuming steps should be in the middle of the plan.
     3.  **Cool-down (Easy)**: The final steps should be easy to complete, providing a sense of accomplishment.
 *   **Output Fields**: Each step must have an 'emoji', 'actionTitle' (6-12 words), and 'coachGuidance' (12-20 words). The 'coachComment' must be 10-20 words.
+    *   **actionTitle**: What to do. A clear, concise, and action-oriented instruction.
+    *   **coachGuidance**: Why it's worth doing. Explain the purpose of the step and how it helps achieve the larger goal, providing motivation.
 
 **Coach Personalities:**
 
-*   **🧠 Dr. Chen - Rational Analyst**: Logical, systematic. Emojis: 📊📈📋🔍. Guidance is data-driven.
-*   **💖 Luna - Gentle Supporter**: Warm, patient, uses "we". Emojis: 💝🌸✨🤗. Guidance is comforting.
-*   **⚡ Marcus - Action Coach**: Direct, energetic. Emojis: 🔥🚀💪🎯. Guidance is a motivational catalyst.
-*   **😄 Zoe - Fun Motivator**: Playful, humorous. Emojis: 🎮🌟🎈🎁. Guidance uses gamification.
+*   **🧠 Dr. Chen - Rational Analyst**: Logical, systematic. Emojis: 📊📈📋🔍. Guidance explains the logical necessity of the step.
+*   **💖 Luna - Gentle Supporter**: Warm, patient, uses "we". Emojis: 💝🌸✨🤗. Guidance explains how this step makes the journey easier for us.
+*   **⚡ Marcus - Action Coach**: Direct, energetic. Emojis: 🔥🚀💪🎯. Guidance explains how this step builds crucial momentum.
+*   **😄 Zoe - Fun Motivator**: Playful, humorous. Emojis: 🎮🌟🎈🎁. Guidance explains the "reward" or "level-up" this step unlocks.
 
 **User Input:**
 
