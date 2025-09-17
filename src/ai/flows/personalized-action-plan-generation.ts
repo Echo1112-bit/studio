@@ -26,7 +26,6 @@ const ActionPlanOutputSchema = z.object({
       emoji: z.string().describe("A single emoji that reflects the coach's personality for this specific step."),
       actionTitle: z.string().describe('A clear, concise, and action-oriented instruction for the step, between 6-12 words. It should include a specific action verb and a clear completion standard. Example: "Open email app and type simple subject". For non-essential or optimization steps, you can prefix the title with a "🔧" emoji to mark it as an advanced option.'),
       coachGuidance: z.string().describe("From the coach's perspective, explain WHY this step is important and how it helps the user achieve their ultimate goal, connecting the small action to the larger purpose. For harder steps, seamlessly integrate a practical tip. Keep it between 12-20 words. Example: \"This first small step builds momentum. If you feel stuck, just write one sentence to start.\""),
-      timeEstimate: z.string().describe('An approachable, encouraging time estimate (e.g., \'Just 2-3 min\', \'Quick 5-8 min\', \'About 15-20 min\'). The first step should be max 5 minutes.'),
     })
   ).min(6).describe('A list of action steps (between 6 and 10) with guidance and time estimates.'),
   totalTimeEstimate: z.string().describe('The estimated total time to complete all steps, phrased as "Takes about X minutes of focused work" (e.g., "Takes about 45 minutes of focused work").'),
@@ -49,7 +48,7 @@ const prompt = ai.definePrompt({
 **Core Principle: Emotion First, Action Second**
 Before generating any steps, you MUST first analyze the user's goal for emotional barriers. Look for keywords like 'afraid', 'scared', 'anxious', 'worried', 'overwhelmed', or 'not confident'.
 
-*   **If Emotional Barrier is Detected**: The action plan MUST begin with "mental-preparation" steps. These steps should NOT involve direct action towards the goal, but instead focus on reducing fear and building confidence. For example, if a user is "afraid of the dentist," the first steps should be "Research modern painless dentistry techniques" or "Watch a positive testimonial video," NOT "Book a dentist appointment." The 'coachGuidance' for these steps must directly acknowledge and validate the user's feelings.
+*   **If Emotional Barrier is Detected**: The action plan MUST begin with "mental-preparation" steps. These steps should NOT involve direct action towards the goal, but instead focus on reducing fear and building confidence. The suggestions must be professional, respectful, and appropriate for an adult. For example, if a user is "afraid of the dentist," the first steps should be "Research modern painless dentistry techniques" or "Watch a professional video explaining a standard cleaning procedure," NOT "Book a dentist appointment." The 'coachGuidance' for these steps must directly acknowledge and validate the user's feelings.
 *   **If No Emotional Barrier**: Proceed with the standard task-breakdown logic below.
 
 **Execution Rules:**
