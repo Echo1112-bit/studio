@@ -48,7 +48,7 @@ const prompt = ai.definePrompt({
 **Core Principle: Emotion First, Action Second**
 Before generating any steps, you MUST first analyze the user's goal for emotional barriers. Look for keywords like 'afraid', 'scared', 'anxious', 'worried', 'overwhelmed', or 'not confident'.
 
-*   **If Emotional Barrier is Detected**: The action plan MUST begin with "mental-preparation" steps. These steps should NOT involve direct action towards the goal, but instead focus on reducing fear and building confidence. The suggestions must be professional, respectful, and appropriate for an adult.
+*   **If Emotional Barrier is Detected**: The action plan MUST begin with "mental-preparation" steps. These steps should NOT involve direct action towards the goal, but instead focus on reducing fear and building confidence.
     *   **CRITICAL**: Do NOT default to "watch a video". Be creative and specific.
     *   **Example Strategies**:
         *   **Knowledge-Building**: (e.g., for "fear of dentist") -> "Research modern painless dentistry techniques online."
