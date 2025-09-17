@@ -75,7 +75,8 @@ export type AppStatus =
   | 'archive'
   | 'personal_center'
   | 'settings'
-  | 'checklist_execution';
+  | 'checklist_execution'
+  | 'coach_details';
 
 export interface AppSettings {
     showTimer: boolean;

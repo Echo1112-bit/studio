@@ -1,4 +1,3 @@
-
 'use client';
 
 import type { ReactNode } from 'react';
@@ -66,6 +65,8 @@ interface AppContextType {
   exitPersonalCenter: () => void;
   viewSettings: () => void;
   exitSettings: () => void;
+  viewCoachDetails: () => void;
+  exitCoachDetails: () => void;
   deleteGoal: (goalId: string) => void;
   updateSetting: <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => void;
   toggleStepCompletion: (goalId: string, stepNumber: number) => void;
@@ -507,6 +508,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateData({ appStatus: 'goal_input' });
   }, [updateData, data.activeGoalId, data.goals]);
 
+  const viewCoachDetails = useCallback(() => {
+    updateData({ appStatus: 'coach_details' });
+  }, [updateData]);
+
+  const exitCoachDetails = useCallback(() => {
+    updateData({ appStatus: 'goal_input' });
+  }, [updateData]);
+
 
   const deleteGoal = useCallback((goalId: string) => {
     const newGoals = data.goals.filter(g => g.id !== goalId);
@@ -685,6 +694,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     exitPersonalCenter,
     viewSettings,
     exitSettings,
+    viewCoachDetails,
+    exitCoachDetails,
     deleteGoal,
     updateSetting,
     toggleStepCompletion,
@@ -703,5 +714,3 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
-
-    

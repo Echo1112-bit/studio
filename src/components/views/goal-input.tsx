@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -16,7 +15,7 @@ import type { ExecutionMode } from '@/lib/types';
 
 
 export default function GoalInput() {
-  const { data, setGoal, viewArchive, viewPersonalCenter, coach, viewSettings, setCoach, updateSetting } = useAppContext();
+  const { data, setGoal, viewArchive, viewPersonalCenter, coach, viewSettings, setCoach, updateSetting, viewCoachDetails } = useAppContext();
   const [goalText, setGoalText] = useState('');
   const [api, setApi] = useState<CarouselApi>();
   const { toast } = useToast();
@@ -80,13 +79,13 @@ export default function GoalInput() {
                 <CarouselContent>
                     {coachList.map(c => (
                         <CarouselItem key={c.id}>
-                             <div className="text-center mb-4 h-40 flex flex-col justify-end items-center">
-                                <div className="text-6xl bg-background p-2 rounded-full shadow-sm inline-block mb-2">{c.emoji}</div>
+                             <button onClick={viewCoachDetails} className="w-full text-center mb-4 h-40 flex flex-col justify-end items-center group">
+                                <div className="text-6xl bg-background p-2 rounded-full shadow-sm inline-block mb-2 group-hover:scale-110 transition-transform duration-200">{c.emoji}</div>
                                 <p className="font-bold text-2xl">
                                     {c.name}
                                 </p>
                                 <p className="text-muted-foreground text-sm">{c.title}</p>
-                            </div>
+                            </button>
                         </CarouselItem>
                     ))}
                 </CarouselContent>

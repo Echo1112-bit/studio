@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useAppContext } from '@/context/app-provider';
@@ -14,6 +13,7 @@ import PersonalCenter from '@/components/views/personal-center';
 import Settings from '@/components/views/settings';
 import Login from '@/components/views/login';
 import ChecklistExecution from '@/components/views/checklist-execution';
+import CoachDetails from '@/components/views/coach-details';
 import { Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -38,6 +38,8 @@ export default function Home() {
     switch (appStatus) {
       case 'coach_selection':
         return <CoachSelection />;
+      case 'coach_details':
+        return <CoachDetails />;
       case 'goal_input':
         return <GoalInput />;
       case 'generating_plan':
@@ -81,7 +83,7 @@ export default function Home() {
   return (
     <main className={cn(
         "flex flex-1 flex-col",
-        (appStatus === 'goal_input' || appStatus === 'generating_plan' || appStatus === 'checklist_execution') && 'bg-muted'
+        (appStatus === 'goal_input' || appStatus === 'generating_plan' || appStatus === 'checklist_execution' || appStatus === 'coach_details') && 'bg-muted'
     )}>
       {appStatus === 'loading' ? (
         <div className="flex flex-1 flex-col items-center justify-center">
