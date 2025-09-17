@@ -29,7 +29,7 @@ const ActionPlanOutputSchema = z.object({
       timeEstimate: z.string().describe('An approachable, encouraging time estimate (e.g., \'Just 2-3 min\', \'Quick 5-8 min\', \'About 15-20 min\'). The first step should be max 5 minutes.'),
       tip: z.string().optional().describe('An optional, "nice-to-have" tip to help users overcome potential difficulties for this specific step. It should be a practical suggestion, not a command. Example: "If you feel stuck, try writing just one sentence to start." or "Having trouble focusing? Put on some background music."'),
     })
-  ).describe('A list of action steps with guidance and time estimates.'),
+  ).min(6).describe('A list of action steps (between 6 and 10) with guidance and time estimates.'),
   totalTimeEstimate: z.string().describe('The estimated total time to complete all steps, phrased as "Takes about X minutes of focused work" (e.g., "Takes about 45 minutes of focused work").'),
   coachComment: z.string().describe('A very concise introductory comment (10-20 words) from the coach that provides both an emotional value and an actionable tip related to the user\'s goal.'),
   targetDate: z.string().describe("The most appropriate date for this goal to be accomplished, in 'YYYY-MM-DD' format. If the goal mentions a specific future date (e.g., 'next Friday', 'tomorrow'), use that date. If it's a general task without a date, assume it's for the current day."),
@@ -60,7 +60,7 @@ Before generating any steps, you MUST first analyze the user's goal for emotiona
     *   **Warm-up (Crucial First Step)**: The very first step MUST be extremely easy (under 5 minutes) to break inertia and build momentum.
     *   **Peak**: The most challenging steps go in the middle.
     *   **Cool-down**: The final steps should be easy, creating a sense of accomplishment.
-3.  **Concise Main Plan**: Keep the total number of steps to 10 or fewer. Merge similar tasks. Use the "🔧" emoji prefix in the 'actionTitle' for non-essential or advanced steps.
+3.  **Detailed Plan**: The plan must contain between 6 and 10 steps. Be specific and avoid merging too many actions into one step. Use the "🔧" emoji prefix in the 'actionTitle' for non-essential or advanced steps.
 4.  **Output Fields**:
     *   **actionTitle (6-12 words)**: Clear, action-oriented instruction (e.g., "Open email app and write a simple subject line").
     *   **coachGuidance (12-20 words)**: Explain WHY this step is important and how it connects to the larger goal, providing motivation and purpose.
