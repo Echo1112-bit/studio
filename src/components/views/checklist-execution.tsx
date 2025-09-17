@@ -134,11 +134,6 @@ export default function ChecklistExecution() {
                                 <p className="text-sm italic">"{step.coachGuidance}"</p>
                             </div>
                         </div>
-                         {step.tip && (
-                            <div className="pt-2 pl-8">
-                                <p className="text-xs text-muted-foreground p-2 rounded-md bg-secondary/50">💡 Tip: {step.tip}</p>
-                            </div>
-                         )}
                     </div>
                 )
               })}

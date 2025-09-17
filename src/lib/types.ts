@@ -28,7 +28,6 @@ export interface ActionStep {
   coachGuidance: string;
   timeEstimate: string;
   emoji: string;
-  tip?: string;
 }
 
 export type ExecutionMode = 'focus' | 'checklist';

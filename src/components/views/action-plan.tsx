@@ -72,11 +72,6 @@ export default function ActionPlan() {
                        </div>
                        <p className="text-xs font-semibold text-primary/80 whitespace-nowrap self-end mt-2">{step.timeEstimate}</p>
                      </div>
-                     {step.tip && (
-                        <div className="border-t pt-2">
-                            <p className="text-xs text-muted-foreground p-2 rounded-md bg-secondary/50">💡 Tip: {step.tip}</p>
-                        </div>
-                     )}
                   </CardContent>
                 </Card>
               ))}
