@@ -24,7 +24,7 @@ const ActionPlanOutputSchema = z.object({
     z.object({
       stepNumber: z.number().describe('The step number in the action plan.'),
       emoji: z.string().describe("A single emoji that reflects the coach's personality for this specific step."),
-      actionTitle: z.string().describe('A clear, concise, and action-oriented instruction for the step, between 6-10 words. It should include a specific action verb and a clear completion standard. Example: "Open email app and type simple subject". For non-essential or optimization steps, you can prefix the title with a "🔧" emoji to mark it as an advanced option.'),
+      actionTitle: z.string().describe('A clear, concise, and action-oriented instruction for the step, between 6-12 words. It should include a specific action verb and a clear completion standard. Example: "Open email app and type simple subject". For non-essential or optimization steps, you can prefix the title with a "🔧" emoji to mark it as an advanced option.'),
       coachGuidance: z.string().describe('Personalized, encouraging emotional support guidance from the coach for this step, between 12-20 words. This should reduce anxiety and reflect the coach\'s personality. Example: "Something like \'Project Update\' works perfectly - no need to craft the perfect headline!"'),
       timeEstimate: z.string().describe('An approachable, encouraging time estimate (e.g., \'Just 2-3 min\', \'Quick 5-8 min\', \'About 15-20 min\'). The first step should be max 5 minutes.'),
     })
@@ -61,7 +61,7 @@ const prompt = ai.definePrompt({
     1.  **Warm-up (Easy)**: The first couple of steps should be very quick and simple (e.g., under 5 minutes) to build momentum.
     2.  **Peak (Hardest)**: The most challenging or time-consuming steps should be in the middle of the plan.
     3.  **Cool-down (Easy)**: The final steps should be easy to complete, providing a sense of accomplishment.
-*   **Output Fields**: Each step must have an 'emoji', 'actionTitle' (6-10 words), and 'coachGuidance' (12-20 words). The 'coachComment' must be 10-20 words.
+*   **Output Fields**: Each step must have an 'emoji', 'actionTitle' (6-12 words), and 'coachGuidance' (12-20 words). The 'coachComment' must be 10-20 words.
 
 **Coach Personalities:**
 
