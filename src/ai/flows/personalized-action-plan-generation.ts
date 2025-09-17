@@ -104,7 +104,7 @@ Based on the goal type, apply the corresponding strategy to generate the action 
 *   **Goal**: {{goal}}
 
 Output a valid JSON object conforming to the ActionPlanOutputSchema.
-ActionPlanOutputSchema description: {{{output.schema.description}}}
+ActionPlanOutputSchema description: {{output.schema.description}}
 `,
 });
 
@@ -122,9 +122,3 @@ const generateActionPlanFlow = ai.defineFlow(
     return output;
   }
 );
-
-    
-
-    
-
-    
