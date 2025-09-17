@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,7 @@ export default function CoachDetails() {
   if (!coach) return null;
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col cursor-pointer" onClick={exitCoachDetails}>
         <header className="p-4 border-b flex items-center justify-between gap-2 bg-background sticky top-0 z-10">
             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={exitCoachDetails}>
                 <ArrowLeft className="h-5 w-5" />
@@ -42,7 +43,7 @@ export default function CoachDetails() {
             </Card>
         </main>
         
-        <footer className="p-4 border-t mt-auto">
+        <footer className="p-4 border-t mt-auto" onClick={(e) => e.stopPropagation()}>
             {data.coachId === coach.id ? (
                 <Button disabled className="w-full font-bold">
                     <Check className="mr-2 h-4 w-4" />
