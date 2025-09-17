@@ -24,13 +24,13 @@ const ActionPlanOutputSchema = z.object({
     z.object({
       stepNumber: z.number().describe('The step number in the action plan.'),
       emoji: z.string().describe("A single emoji that reflects the coach's personality for this specific step."),
-      actionTitle: z.string().describe('A clear, concise, and action-oriented instruction for the step, between 6-10 words. It should include a specific action verb and a clear completion standard. Example: "Open email app and type simple subject"'),
+      actionTitle: z.string().describe('A clear, concise, and action-oriented instruction for the step, between 6-10 words. It should include a specific action verb and a clear completion standard. Example: "Open email app and type simple subject". For non-essential or optimization steps, you can prefix the title with a "🔧" emoji to mark it as an advanced option.'),
       coachGuidance: z.string().describe('Personalized, encouraging emotional support guidance from the coach for this step, between 12-20 words. This should reduce anxiety and reflect the coach\'s personality. Example: "Something like \'Project Update\' works perfectly - no need to craft the perfect headline!"'),
       timeEstimate: z.string().describe('An approachable, encouraging time estimate (e.g., \'Just 2-3 min\', \'Quick 5-8 min\', \'About 15-20 min\'). The first step should be max 5 minutes.'),
     })
   ).describe('A list of action steps with guidance and time estimates.'),
   totalTimeEstimate: z.string().describe('The estimated total time to complete all steps, phrased as "Takes about X minutes of focused work" (e.g., "Takes about 45 minutes of focused work").'),
-  coachComment: z.string().describe('A very concise introductory comment (10-20 words) from the coach that provides both emotional value and an actionable tip related to the user\'s goal.'),
+  coachComment: z.string().describe('A very concise introductory comment (10-20 words) from the coach that provides both an emotional value and an actionable tip related to the user\'s goal.'),
   targetDate: z.string().describe("The most appropriate date for this goal to be accomplished, in 'YYYY-MM-DD' format. If the goal mentions a specific future date (e.g., 'next Friday', 'tomorrow'), use that date. If it's a general task without a date, assume it's for the current day."),
   recommendedMode: z.enum(['focus', 'checklist']).describe("The recommended execution mode. Use 'focus' for short, simple, or single-session tasks. Use 'checklist' for longer, multi-step projects or tasks that benefit from seeing the full plan."),
 });
@@ -48,13 +48,16 @@ const prompt = ai.definePrompt({
 1.  Analyze the user's goal and the current date ({{currentDate}}).
 2.  Determine the most appropriate target date for this goal. If the user mentions a specific day (e.g., "this Friday", "tomorrow"), calculate that date. Otherwise, assume today.
 3.  Decide the best execution mode: 'focus' for quick, single-session tasks, and 'checklist' for larger projects.
-4.  Break down the goal into 5-20 manageable steps following the "Difficulty Rhythm Curve" (easy -> hard -> easy).
+4.  Break down the goal into a manageable number of steps, keeping the main plan concise and under 10 steps.
 5.  Embody the selected coach's personality in all generated text.
 
 **Execution Rules:**
 
 *   **Target Date & Mode**: First, determine the 'targetDate' and 'recommendedMode'.
-*   **Difficulty Rhythm Curve**: The difficulty of tasks should generally start easy, ramp up to the hardest tasks in the middle, and then cool down with easier tasks at the end. The number of steps can vary based on the complexity of the goal.
+*   **Concise Main Plan**: Keep the total number of steps to 10 or fewer.
+    *   **Merge Similar Steps**: For complex goals, combine related actions into a single step. For example, "Gather info" and "Organize info" should become "Gather and organize info." "Send email" and "Wait for reply" can become "Contact stakeholders and follow up."
+    *   **"🔧 Advanced Option" Steps**: If a step is non-essential, an optimization, or something that can be done later, mark it as an advanced option by prefixing its 'actionTitle' with the "🔧" emoji. This helps keep the core plan lean.
+*   **Difficulty Rhythm Curve**: The difficulty of tasks should generally start easy, ramp up to the hardest tasks in the middle, and then cool down with easier tasks at the end.
     1.  **Warm-up (Easy)**: The first couple of steps should be very quick and simple (e.g., under 5 minutes) to build momentum.
     2.  **Peak (Hardest)**: The most challenging or time-consuming steps should be in the middle of the plan.
     3.  **Cool-down (Easy)**: The final steps should be easy to complete, providing a sense of accomplishment.
