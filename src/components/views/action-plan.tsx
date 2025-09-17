@@ -70,7 +70,6 @@ export default function ActionPlan() {
                           <p className="text-xs text-muted-foreground italic mt-1">"{step.coachGuidance}"</p>
                          </div>
                        </div>
-                       <p className="text-xs font-semibold text-primary/80 whitespace-nowrap self-end mt-2">{step.timeEstimate}</p>
                      </div>
                   </CardContent>
                 </Card>
