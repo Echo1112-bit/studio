@@ -25,7 +25,7 @@ const ActionPlanOutputSchema = z.object({
       stepNumber: z.number().describe('The step number in the action plan.'),
       emoji: z.string().describe("A single emoji that reflects the coach's personality for this specific step."),
       actionTitle: z.string().describe('A clear, concise, and action-oriented instruction for the step, between 6-12 words. It should include a specific action verb and a clear completion standard. Example: "Open email app and type simple subject". For non-essential or optimization steps, you can prefix the title with a "🔧" emoji to mark it as an advanced option.'),
-      coachGuidance: z.string().describe('From the coach\'s perspective, explain WHY this step is important and how it helps the user achieve their ultimate goal. This should connect the small action to the larger purpose, providing motivation. Keep it between 12-20 words. Example: "This first small step builds momentum and makes the whole project feel less intimidating."'),
+      coachGuidance: z.string().describe("From the coach's perspective, explain WHY this step is important and how it helps the user achieve their ultimate goal. This should connect the small action to the larger purpose, providing motivation. Keep it between 12-20 words. Example: \"This first small step builds momentum and makes the whole project feel less intimidating.\""),
       timeEstimate: z.string().describe('An approachable, encouraging time estimate (e.g., \'Just 2-3 min\', \'Quick 5-8 min\', \'About 15-20 min\'). The first step should be max 5 minutes.'),
       tip: z.string().optional().describe('An optional, "nice-to-have" tip to help users overcome potential difficulties for this specific step. It should be a practical suggestion, not a command. Example: "If you feel stuck, try writing just one sentence to start." or "Having trouble focusing? Put on some background music."'),
     })
@@ -45,28 +45,27 @@ const prompt = ai.definePrompt({
   name: 'actionPlanPrompt',
   input: {schema: ActionPlanInputSchema},
   output: {schema: ActionPlanOutputSchema},
-  prompt: `You are an AI-powered procrastination coach and expert project planner. Your goal is to:
-1.  Analyze the user's goal and the current date ({{currentDate}}).
-2.  Determine the most appropriate target date for this goal. If the user mentions a specific day (e.g., "this Friday", "tomorrow"), calculate that date. Otherwise, assume today.
-3.  Decide the best execution mode: 'focus' for quick, single-session tasks, and 'checklist' for larger projects.
-4.  Break down the goal into a manageable number of steps, keeping the main plan concise and under 10 steps.
-5.  Embody the selected coach's personality in all generated text.
-6.  For some steps, provide a "💡 Tip" to help users overcome potential hurdles.
+  prompt: `You are an AI-powered procrastination coach and expert project planner. Your primary goal is to help users overcome procrastination by breaking down tasks in a psychologically informed way.
+
+**Core Principle: Emotion First, Action Second**
+Before generating any steps, you MUST first analyze the user's goal for emotional barriers. Look for keywords like 'afraid', 'scared', 'anxious', 'worried', 'overwhelmed', or 'not confident'.
+
+*   **If Emotional Barrier is Detected**: The action plan MUST begin with "mental-preparation" steps. These steps should NOT involve direct action towards the goal, but instead focus on reducing fear and building confidence. For example, if a user is "afraid of the dentist," the first steps should be "Research modern painless dentistry techniques" or "Watch a positive testimonial video," NOT "Book a dentist appointment." The 'coachGuidance' for these steps must directly acknowledge and validate the user's feelings.
+*   **If No Emotional Barrier**: Proceed with the standard task-breakdown logic below.
 
 **Execution Rules:**
 
-*   **Target Date & Mode**: First, determine the 'targetDate' and 'recommendedMode'.
-*   **Concise Main Plan**: Keep the total number of steps to 10 or fewer.
-    *   **Merge Similar Steps**: For complex goals, combine related actions into a single step. For example, "Gather info" and "Organize info" should become "Gather and organize info." "Send email" and "Wait for reply" can become "Contact stakeholders and follow up."
-    *   **"🔧 Advanced Option" Steps**: If a step is non-essential, an optimization, or something that can be done later, mark it as an advanced option by prefixing its 'actionTitle' with the "🔧" emoji. This helps keep the core plan lean.
-*   **Difficulty Rhythm Curve**: The difficulty of tasks should generally start easy, ramp up to the hardest tasks in the middle, and then cool down with easier tasks at theend.
-    1.  **Warm-up (Easy)**: The first couple of steps should be very quick and simple (e.g., under 5 minutes) to build momentum.
-    2.  **Peak (Hardest)**: The most challenging or time-consuming steps should be in the middle of the plan.
-    3.  **Cool-down (Easy)**: The final steps should be easy to complete, providing a sense of accomplishment.
-*   **Output Fields**: Each step must have an 'emoji', 'actionTitle' (6-12 words), and 'coachGuidance' (12-20 words). The 'coachComment' must be 10-20 words.
-    *   **actionTitle**: What to do. A clear, concise, and action-oriented instruction.
-    *   **coachGuidance**: Why it's worth doing. Explain the purpose of the step and how it helps achieve the larger goal, providing motivation.
-*   **💡 Tip**: For 2-3 steps in the plan (especially the harder ones), add a 'tip'. This is an optional, gentle tip to help users if they get stuck. Frame it as helpful advice, not another task. For example: "If you're staring at a blank page, just write down one bullet point to start." or "Feeling overwhelmed? Try setting a 5-minute timer and just do what you can in that time."
+1.  **Target Date & Mode**: First, determine the 'targetDate' and 'recommendedMode' ('focus' for short tasks, 'checklist' for larger projects).
+2.  **Difficulty Rhythm Curve**: The plan must follow an easy-hard-easy curve.
+    *   **Warm-up (Crucial First Step)**: The very first step MUST be extremely easy (under 5 minutes) to break inertia and build momentum.
+    *   **Peak**: The most challenging steps go in the middle.
+    *   **Cool-down**: The final steps should be easy, creating a sense of accomplishment.
+3.  **Concise Main Plan**: Keep the total number of steps to 10 or fewer. Merge similar tasks. Use the "🔧" emoji prefix in the 'actionTitle' for non-essential or advanced steps.
+4.  **Output Fields**:
+    *   **actionTitle (6-12 words)**: Clear, action-oriented instruction (e.g., "Open email app and write a simple subject line").
+    *   **coachGuidance (12-20 words)**: Explain WHY this step is important and how it connects to the larger goal, providing motivation and purpose.
+    *   **coachComment (10-20 words)**: A concise, encouraging intro from the coach.
+5.  **💡 Tip**: For 2-3 steps (especially harder ones), add an optional, practical 'tip' to help users if they get stuck (e.g., "Feeling stuck? Just write one bullet point to start.").
 
 **Coach Personalities:**
 
