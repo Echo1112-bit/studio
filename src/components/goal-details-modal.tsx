@@ -151,8 +151,8 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
                                 <div className={cn('flex-1 transition-all', isStepCompleted && 'text-muted-foreground line-through opacity-70')}>
                                     <p className="font-semibold">{step.emoji} {step.actionTitle}</p>
                                     <p className="text-sm italic">"{step.coachGuidance}"</p>
-                                    {step.littleSecret && (
-                                        <p className="text-xs mt-2 p-2 rounded-md bg-secondary/70">{step.littleSecret.replace('🌺 Little Secret:', '🤫 Little Secret:')}</p>
+                                    {step.tip && (
+                                        <p className="text-xs mt-2 p-2 rounded-md bg-secondary/70">💡 Tip: {step.tip}</p>
                                     )}
                                 </div>
                             </div>
