@@ -61,7 +61,7 @@ export default function ActionPlan() {
             <div className="space-y-2">
               {activeGoal.actionPlan.steps.map((step) => (
                 <Card key={step.stepNumber} className="bg-background/70">
-                  <CardContent className="p-3">
+                  <CardContent className="p-3 space-y-2">
                      <div className="flex flex-col">
                        <div className="flex items-start gap-3">
                          <span className="text-lg font-bold text-primary mt-0.5">{step.emoji}</span>
@@ -72,6 +72,11 @@ export default function ActionPlan() {
                        </div>
                        <p className="text-xs font-semibold text-primary/80 whitespace-nowrap self-end mt-2">{step.timeEstimate}</p>
                      </div>
+                     {step.littleSecret && (
+                        <div className="border-t pt-2">
+                            <p className="text-xs text-muted-foreground p-2 rounded-md bg-secondary/50">{step.littleSecret}</p>
+                        </div>
+                     )}
                   </CardContent>
                 </Card>
               ))}

@@ -111,7 +111,7 @@ export default function ChecklistExecution() {
                     <div
                         key={step.stepNumber}
                         className={cn(
-                            "flex items-start gap-3 p-3 rounded-lg transition-all duration-200 cursor-pointer hover:bg-card/80 bg-card",
+                            "p-3 rounded-lg transition-all duration-200 cursor-pointer hover:bg-card/80 bg-card",
                         )}
                         onClick={() => {
                             if (!isStepCompleted) {
@@ -121,17 +121,24 @@ export default function ChecklistExecution() {
                             toggleStepInChecklist(activeGoal.id, step.stepNumber)
                         }}
                     >
-                        <div>
-                            {isStepCompleted ? (
-                                <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5" />
-                            ) : (
-                                <Circle className="h-5 w-5 text-muted-foreground/50 mt-0.5" />
-                            )}
+                        <div className="flex items-start gap-3">
+                            <div>
+                                {isStepCompleted ? (
+                                    <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5" />
+                                ) : (
+                                    <Circle className="h-5 w-5 text-muted-foreground/50 mt-0.5" />
+                                )}
+                            </div>
+                            <div className={cn('flex-1 transition-all', isStepCompleted && 'text-muted-foreground line-through opacity-70')}>
+                                <p className="font-semibold">{step.emoji} {step.actionTitle}</p>
+                                <p className="text-sm italic">"{step.coachGuidance}"</p>
+                            </div>
                         </div>
-                        <div className={cn('flex-1 transition-all', isStepCompleted && 'text-muted-foreground line-through opacity-70')}>
-                            <p className="font-semibold">{step.emoji} {step.actionTitle}</p>
-                            <p className="text-sm italic">"{step.coachGuidance}"</p>
-                        </div>
+                         {step.littleSecret && (
+                            <div className="pt-2 pl-8">
+                                <p className="text-xs text-muted-foreground p-2 rounded-md bg-secondary/50">{step.littleSecret}</p>
+                            </div>
+                         )}
                     </div>
                 )
               })}
