@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -102,7 +103,7 @@ export default function GoalInput() {
                     <Textarea
                         value={goalText}
                         onChange={(e) => setGoalText(e.target.value)}
-                        placeholder="I need to..."
+                        placeholder="I want to..."
                         className="text-base resize-none"
                         rows={3}
                     />
@@ -130,11 +131,11 @@ export default function GoalInput() {
                 className="w-full max-w-xs mx-auto pt-4"
             >
                 <TabsList className="grid grid-cols-2">
-                    <TabsTrigger value="checklist">
-                        <CheckSquare className="h-4 w-4 mr-1"/> Checklist
-                    </TabsTrigger>
                     <TabsTrigger value="focus">
                         <Zap className="h-4 w-4 mr-1"/> Focus
+                    </TabsTrigger>
+                    <TabsTrigger value="checklist">
+                        <CheckSquare className="h-4 w-4 mr-1"/> Checklist
                     </TabsTrigger>
                 </TabsList>
             </Tabs>
