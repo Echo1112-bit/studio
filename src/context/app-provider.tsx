@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import type { AppData, AppSettings, AppStatus, Coach, CoachId, Goal } from '@/lib/types';
+import type { AppData, AppSettings, AppStatus, Coach, CoachId, Goal, ActionPlan } from '@/lib/types';
 import { coaches, coachList } from '@/lib/coaches';
 import { generateActionPlanAction, generateFeedbackAction } from '@/ai/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -15,6 +15,7 @@ const defaultSettings: AppSettings = {
     showTimer: true,
     reminderTime: '9:00 AM',
     executionMode: 'focus',
+    useMockData: false,
 };
 
 const defaultAppData: AppData = {
@@ -24,6 +25,23 @@ const defaultAppData: AppData = {
   settings: defaultSettings,
   bestStreak: 0,
 };
+
+// Mock action plan for development when API quota is exceeded
+const mockActionPlan: ActionPlan = {
+    steps: [
+        { stepNumber: 1, emoji: "✏️", actionTitle: "Outline the main sections of the report", coachGuidance: "Just list the big ideas. This creates a map for your thoughts and makes the whole task less scary.", timeEstimate: "5" },
+        { stepNumber: 2, emoji: "🔍", actionTitle: "Gather key data for the first section", coachGuidance: "Focus only on the first part. Finding one or two key stats builds momentum.", timeEstimate: "10" },
+        { stepNumber: 3, emoji: "✍️", actionTitle: "Write a rough draft of the introduction", coachGuidance: "Don't worry about perfect wording. Just get your main point across in a few sentences.", timeEstimate: "10" },
+        { stepNumber: 4, emoji: "📊", actionTitle: "Create one chart or table for the main data", coachGuidance: "Visuals make your report powerful. Making one now breaks up the writing task.", timeEstimate: "15" },
+        { stepNumber: 5, emoji: "📄", actionTitle: "Draft the body paragraphs based on your outline", coachGuidance: "Tackle one section at a time. Follow your map and just get the information down.", timeEstimate: "20" },
+        { stepNumber: 6, emoji: "🏁", actionTitle: "Write a simple concluding paragraph", coachGuidance: "Summarize your key finding in a sentence or two. You're so close to the finish line!", timeEstimate: "5" },
+    ],
+    totalTimeEstimate: "Takes about 65 minutes of focused work",
+    coachComment: "This looks like a big task, but we'll conquer it by breaking it down into small, manageable chunks.",
+    targetDate: new Date().toISOString().split('T')[0],
+    recommendedMode: 'checklist',
+};
+
 
 interface AppContextType {
   data: AppData;
@@ -247,13 +265,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const setGoal = useCallback(async (title: string) => {
     if (!data.coachId) return;
     updateData({ appStatus: 'generating_plan' });
+    
     try {
-      const currentDate = new Date().toISOString().split('T')[0];
-      const plan = await generateActionPlanAction({ 
-        goal: title, 
-        coachPersonality: coaches[data.coachId].name as any,
-        currentDate: currentDate,
-      });
+      let plan: ActionPlan;
+      if (data.settings.useMockData) {
+        plan = mockActionPlan;
+        // Simulate network delay for a better UX
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        toast({
+          title: "Mock Mode Enabled",
+          description: "Using sample data. Turn off in settings for real AI.",
+        });
+      } else {
+        const currentDate = new Date().toISOString().split('T')[0];
+        plan = await generateActionPlanAction({ 
+          goal: title, 
+          coachPersonality: coaches[data.coachId].name as any,
+          currentDate: currentDate,
+        });
+      }
+
       const newGoal: Goal = {
         id: new Date().toISOString(),
         title,
@@ -276,16 +307,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         appStatus: targetStatus
       });
 
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to generate action plan', error);
+      
+      let description = 'Could not generate an action plan. Please try again.';
+      if (error.message && error.message.includes('429')) {
+        description = 'API quota exceeded. Please try again later or enable Mock Mode in settings.';
+      }
+
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Could not generate an action plan. Please try again.',
+        description: description,
       });
       updateData({ appStatus: 'goal_input' });
     }
-  }, [data.coachId, data.goals, updateData, toast]);
+  }, [data.coachId, data.goals, data.settings.useMockData, updateData, toast]);
 
   const markGoalAsComplete = useCallback((goalId: string) => {
       const newGoals = data.goals.map(g => {

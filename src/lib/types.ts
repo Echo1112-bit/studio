@@ -82,6 +82,7 @@ export interface AppSettings {
     showTimer: boolean;
     reminderTime: string;
     executionMode: ExecutionMode;
+    useMockData: boolean;
 }
 
 export interface AppData {

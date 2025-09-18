@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -21,7 +20,7 @@ import { useAppContext } from '@/context/app-provider';
 import { useAuth } from '@/context/auth-provider';
 import { coachList, coaches } from '@/lib/coaches';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut } from 'lucide-react';
+import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut, TestTube2 } from 'lucide-react';
 import { TimePickerSheet } from '@/components/time-picker-sheet';
 
 export default function Settings() {
@@ -93,6 +92,23 @@ export default function Settings() {
                 id="show-timer"
                 checked={data.settings.showTimer}
                 onCheckedChange={(value) => updateSetting('showTimer', value)}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2 rounded-lg border p-3 bg-background">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="mock-data" className="font-normal flex items-center gap-2 text-foreground">
+                <TestTube2 className="h-4 w-4" />
+                <div>
+                  <p>Mock Mode</p>
+                  <p className="text-xs text-muted-foreground">Bypass AI and use sample data to avoid rate limits.</p>
+                </div>
+              </Label>
+              <Switch
+                id="mock-data"
+                checked={data.settings.useMockData}
+                onCheckedChange={(value) => updateSetting('useMockData', value)}
               />
             </div>
           </div>
