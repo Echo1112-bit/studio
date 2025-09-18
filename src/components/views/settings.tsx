@@ -95,23 +95,6 @@ export default function Settings() {
               />
             </div>
           </div>
-
-          <div className="space-y-2 rounded-lg border p-3 bg-background">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="mock-data" className="font-normal flex items-center gap-2 text-foreground">
-                <TestTube2 className="h-4 w-4" />
-                <div>
-                  <p>Mock Mode</p>
-                  <p className="text-xs text-muted-foreground">Bypass AI and use sample data to avoid rate limits.</p>
-                </div>
-              </Label>
-              <Switch
-                id="mock-data"
-                checked={data.settings.useMockData}
-                onCheckedChange={(value) => updateSetting('useMockData', value)}
-              />
-            </div>
-          </div>
         
           <AlertDialog>
             <AlertDialogTrigger asChild>
