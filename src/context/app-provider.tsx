@@ -16,7 +16,7 @@ const defaultSettings: AppSettings = {
     showTimer: true,
     reminderTime: '9:00 AM',
     executionMode: 'focus',
-    useMockData: true,
+    useMockData: false,
 };
 
 const defaultAppData: AppData = {
@@ -266,8 +266,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const setGoal = useCallback(async (title: string) => {
     if (!data.coachId) return;
     updateData({ appStatus: 'generating_plan' });
-    
-    console.log(`[App] Generating plan. Mock Mode: ${data.settings.useMockData}`);
 
     try {
       let plan: ActionPlan;
@@ -445,17 +443,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       updateData({ appStatus: 'execution', goals: newGoals });
     } else {
         let finalCelebrationMessage = coach.celebrations.final;
-        if (!data.settings.useMockData) {
-            try {
-                const feedback = await generateFeedbackAction({
-                    coachPersonality: coach.name as any,
-                    feedbackType: 'macro',
-                    goalTitle: activeGoal.title,
-                });
-                finalCelebrationMessage = feedback.feedbackMessage;
-            } catch (error) {
-                console.error("Failed to get final celebration message", error);
-            }
+        try {
+            const feedback = await generateFeedbackAction({
+                coachPersonality: coach.name as any,
+                feedbackType: 'macro',
+                goalTitle: activeGoal.title,
+            });
+            finalCelebrationMessage = feedback.feedbackMessage;
+        } catch (error) {
+            console.error("Failed to get final celebration message", error);
         }
 
        const newGoals = data.goals.map(g => 
@@ -473,7 +469,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           finalCelebrationMessage: finalCelebrationMessage,
       });
     }
-  }, [activeGoal, coach, data.goals, data.activeGoalId, data.settings.useMockData, updateData, data.bestStreak, stats.streak]);
+  }, [activeGoal, coach, data.goals, data.activeGoalId, updateData, data.bestStreak, stats.streak]);
 
   const setNewGoal = useCallback(() => {
     updateData({
@@ -773,5 +769,7 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
+
+    
 
     
