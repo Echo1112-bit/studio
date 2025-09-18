@@ -96,7 +96,7 @@ export default function Archive() {
         <div className="space-y-4">
             {filteredGoals.map(goal => {
             const goalCoach = coaches[goal.coachId];
-            const progress = goal.status === 'completed' ? 100 : Math.round(((goal.currentStepIndex) / goal.actionPlan.steps.length) * 100);
+            const progress = goal.status === 'completed' || !goal.actionPlan ? 100 : Math.round(((goal.currentStepIndex) / goal.actionPlan.steps.length) * 100);
             const timeAgo = formatDistanceToNow(new Date(goal.status === 'completed' ? goal.completedAt! : goal.createdAt), { addSuffix: true });
             const totalTimeMinutes = Math.floor(goal.totalTimeSpent / 60);
 
@@ -118,34 +118,41 @@ export default function Archive() {
                     </h3>
                 </CardHeader>
                 <CardContent className="p-3">
-                    <div className="flex justify-between items-center text-sm mb-3">
-                    <p>{goalCoach.name}</p>
-                    {goal.status === 'in-progress' ? (
-                        <p className="text-muted-foreground">{goal.currentStepIndex < 0 ? 0 : goal.currentStepIndex}/{goal.actionPlan.steps.length} steps</p>
-                    ) : (
-                        <div className="flex items-center gap-1 text-muted-foreground">
-                        <Clock className="h-4 w-4" />
-                        {totalTimeMinutes} min focus
-                        </div>
-                    )}
-                    </div>
-                    {goal.status === 'in-progress' && <Progress value={progress} />}
+                  {goal.actionPlan && (
+                    <>
+                      <div className="flex justify-between items-center text-sm mb-3">
+                        <p>{goalCoach.name}</p>
+                        {goal.status === 'in-progress' ? (
+                            <p className="text-muted-foreground">{goal.currentStepIndex < 0 ? 0 : goal.currentStepIndex}/{goal.actionPlan.steps.length} steps</p>
+                        ) : (
+                            <div className="flex items-center gap-1 text-muted-foreground">
+                            <Clock className="h-4 w-4" />
+                            {totalTimeMinutes} min focus
+                            </div>
+                        )}
+                      </div>
+                      {goal.status === 'in-progress' && <Progress value={progress} />}
+                    </>
+                  )}
                     
                     <div className="flex gap-2 mt-4">
-                    {goal.status === 'in-progress' && (
+                    {goal.status === 'in-progress' && goal.actionPlan && (
                         <Button onClick={() => continueGoal(goal.id)} className="flex-1" style={{backgroundColor: goalCoach.colors.primary}}>Continue</Button>
                     )}
-                    {goal.status === 'completed' && (
-                        <Button onClick={() => setSelectedGoal(goal)} variant="secondary" className="flex-1">
-                            <View className="mr-2 h-4 w-4" />
-                            View Details
-                        </Button>
-                    )}
-                    {goal.status === 'in-progress' && (
-                        <Button onClick={() => setSelectedGoal(goal)} variant="outline" className="flex-1">
-                        <View className="mr-2 h-4 w-4" />
-                        View
-                        </Button>
+                    {goal.actionPlan && (
+                      <>
+                        {goal.status === 'completed' ? (
+                            <Button onClick={() => setSelectedGoal(goal)} variant="secondary" className="flex-1">
+                                <View className="mr-2 h-4 w-4" />
+                                View Details
+                            </Button>
+                        ) : (
+                            <Button onClick={() => setSelectedGoal(goal)} variant="outline" className="flex-1">
+                                <View className="mr-2 h-4 w-4" />
+                                View
+                            </Button>
+                        )}
+                      </>
                     )}
                     <Button onClick={() => setGoalToDelete(goal)} variant="ghost" size="icon">
                         <Trash2 className="h-4 w-4 text-destructive" />
