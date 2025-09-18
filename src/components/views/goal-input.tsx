@@ -130,11 +130,11 @@ export default function GoalInput() {
                 className="w-full max-w-xs mx-auto pt-4"
             >
                 <TabsList className="grid grid-cols-2">
-                    <TabsTrigger value="focus">
-                        <Zap className="h-4 w-4 mr-1"/> Focus
-                    </TabsTrigger>
                     <TabsTrigger value="checklist">
                         <CheckSquare className="h-4 w-4 mr-1"/> Checklist
+                    </TabsTrigger>
+                    <TabsTrigger value="focus">
+                        <Zap className="h-4 w-4 mr-1"/> Focus
                     </TabsTrigger>
                 </TabsList>
             </Tabs>
