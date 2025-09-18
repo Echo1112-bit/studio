@@ -23,15 +23,15 @@ import { format, isToday, isThisWeek, parseISO } from 'date-fns';
 const TargetDateDisplay = ({ dateString }: { dateString: string }) => {
     try {
         const date = parseISO(dateString);
-        let icon = <Calendar className="h-4 w-4" />;
-        let text = `Our Pace: ${format(date, 'MMM d')}`;
+        let icon = <Calendar className="h-4 w-4 text-muted-foreground" />;
+        let text = `我们的节奏: ${format(date, 'MMM d')}`;
 
         if (isToday(date)) {
-            icon = <Sparkles className="h-4 w-4" />;
-            text = 'Our Focus: Today';
+            icon = <Sparkles className="h-4 w-4 text-muted-foreground" />;
+            text = '我们的约定: 今天';
         } else if (isThisWeek(date, { weekStartsOn: 1 })) {
-            icon = <Calendar className="h-4 w-4" />;
-            text = `Our Rhythm: This ${format(date, 'EEEE')}`;
+            icon = <Calendar className="h-4 w-4 text-muted-foreground" />;
+            text = `我们的节奏: 本${format(date, 'EEEE')}`;
         }
         
         return (
@@ -41,7 +41,12 @@ const TargetDateDisplay = ({ dateString }: { dateString: string }) => {
         );
     } catch (error) {
         // Fallback for invalid date string
-        return null;
+        return (
+            <p className="text-sm font-semibold flex items-center gap-2">
+                <Calendar className="h-4 w-4 text-muted-foreground" />
+                {dateString}
+            </p>
+        );
     }
 };
 
@@ -78,10 +83,10 @@ export default function ActionPlan() {
             </div>
             
              <Card>
-                <CardContent className="p-3 grid grid-cols-2 gap-2">
+                <CardContent className="p-3 grid grid-cols-2 gap-2 text-sm">
                     <TargetDateDisplay dateString={activeGoal.actionPlan.targetDate} />
-                    <p className="text-sm font-semibold flex items-center gap-2">
-                        <Clock className="h-4 w-4" /> {activeGoal.actionPlan.totalTimeEstimate}
+                    <p className="font-semibold flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-muted-foreground" /> {activeGoal.actionPlan.totalTimeEstimate}
                     </p>
                 </CardContent>
             </Card>
