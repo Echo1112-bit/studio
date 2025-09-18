@@ -98,6 +98,7 @@ interface AppContextType {
   exitCoachDetails: () => void;
   viewUpsell: (mode: UpsellMode) => void;
   exitUpsell: () => void;
+  upgradeToPro: () => Promise<void>;
   deleteGoal: (goalId: string) => void;
   updateSetting: <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => void;
   toggleStepCompletion: (goalId: string, stepNumber: number) => void;
@@ -124,9 +125,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     return `${LOCAL_STORAGE_KEY_PREFIX}-${user.uid}`;
   }, [user]);
 
+  const updateData = useCallback((newData: Partial<AppData>) => {
+    setData((prev) => {
+        if(newData.appStatus && newData.appStatus !== prev.appStatus) {
+            setPreviousAppStatus(prev.appStatus);
+        }
+        return { ...prev, ...newData };
+    });
+  }, []);
+
   const viewUpsell = useCallback((mode: UpsellMode) => {
     updateData({ appStatus: 'upsell', upsellMode: mode });
-  }, []);
+  }, [updateData]);
 
   const simulateHabitToast = useCallback(() => {
      toast({
@@ -303,15 +313,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [data.goals, data.bestStreak]);
 
 
-  const updateData = useCallback((newData: Partial<AppData>) => {
-    setData((prev) => {
-        if(newData.appStatus && newData.appStatus !== prev.appStatus) {
-            setPreviousAppStatus(prev.appStatus);
-        }
-        return { ...prev, ...newData };
-    });
-  }, []);
-
   const todayGoals = useMemo(() => {
     return data.goals.filter(goal => 
       goal.status === 'in-progress' && 
@@ -454,7 +455,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if(goalToContinue){
       let goalUpdate = { ...goalToContinue };
       const actionPlan = goalToContinue.actionPlan; // Use the direct actionPlan
-      if (!actionPlan) return; // Should not happen for continuable goals
+      if (!actionPlan) {
+         updateData({ appStatus: 'goal_input', activeGoalId: undefined });
+         toast({ title: "Cannot Continue", description: "This goal doesn't have a valid action plan."});
+         return;
+      }
 
       let firstUncompletedIndex = -1;
       for (let i = 0; i < actionPlan.steps.length; i++) {
@@ -478,7 +483,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         updateData({ goals: newGoals, activeGoalId: goalId, appStatus: targetStatus, coachId: goalToContinue.coachId });
       }
     }
-  }, [data.goals, updateData, data.settings.executionMode]);
+  }, [data.goals, updateData, data.settings.executionMode, toast]);
   
   const completeStep = useCallback((timeSpent: number) => {
     if (!activeGoal || !activeGoal.actionPlan) return;
@@ -644,8 +649,27 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [updateData, data.activeGoalId, data.goals, data.settings.executionMode]);
   
   const exitUpsell = useCallback(() => {
-    updateData({ appStatus: previousAppStatus, upsellMode: 'generic' });
+    updateData({ appStatus: previousAppStatus || 'goal_input', upsellMode: 'generic' });
   }, [updateData, previousAppStatus]);
+
+  const upgradeToPro = useCallback(async () => {
+    return new Promise<void>((resolve) => {
+      setTimeout(() => {
+        updateData({
+          settings: {
+            ...data.settings,
+            subscriptionStatus: 'pro',
+          },
+          appStatus: 'settings'
+        });
+        toast({
+            title: "🎉 Congratulations!",
+            description: "You've successfully upgraded to Pro.",
+        });
+        resolve();
+      }, 1500);
+    });
+  }, [updateData, data.settings, toast]);
 
 
   const viewCoachDetails = useCallback(() => {
@@ -873,6 +897,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     exitCoachDetails,
     viewUpsell,
     exitUpsell,
+    upgradeToPro,
     deleteGoal,
     updateSetting,
     toggleStepCompletion,

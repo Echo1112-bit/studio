@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
-import { Check, Star, Gem, X } from 'lucide-react';
+import { Check, Star, Gem, X, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '../ui/badge';
 
@@ -50,8 +50,9 @@ const planDetails = {
 };
 
 export default function Upsell() {
-  const { data, exitUpsell } = useAppContext();
+  const { data, exitUpsell, upgradeToPro } = useAppContext();
   const [selectedPlan, setSelectedPlan] = useState<Plan>('monthly');
+  const [isUpgrading, setIsUpgrading] = useState(false);
   const details = planDetails[selectedPlan];
 
   const getTitle = () => {
@@ -74,6 +75,13 @@ export default function Upsell() {
     }
   }
   const { main: title, sub: subtitle } = getTitle();
+
+  const handleUpgrade = async () => {
+    setIsUpgrading(true);
+    await upgradeToPro();
+    // The loading state will be reset when the component unmounts on navigation
+  };
+
 
   const PlanSelectorButton = ({ plan, isSelected, onSelect }: { plan: Plan; isSelected: boolean; onSelect: (plan: Plan) => void; }) => {
     const { name, price, period, discount } = planDetails[plan];
@@ -146,8 +154,13 @@ export default function Upsell() {
       </main>
 
       <footer className="p-4 border-t bg-background mt-auto sticky bottom-0">
-        <Button className="w-full h-12 font-bold text-lg" onClick={() => alert('Proceed to payment gateway...')}>
-          Upgrade to Pro
+        <Button 
+          className="w-full h-12 font-bold text-lg" 
+          onClick={handleUpgrade}
+          disabled={isUpgrading}
+        >
+          {isUpgrading && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
+          {isUpgrading ? "Processing..." : "Upgrade to Pro"}
         </Button>
         <div className='flex justify-between items-center text-xs text-muted-foreground mt-2 px-2'>
             <button className='hover:underline'>Terms of Service</button>
