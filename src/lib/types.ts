@@ -1,3 +1,4 @@
+
 import {z} from 'genkit';
 
 export type CoachId = 'dr-chen' | 'luna' | 'marcus' | 'zoe';
@@ -79,6 +80,8 @@ export type AppStatus =
   | 'coach_details'
   | 'upsell';
 
+export type UpsellMode = 'generic' | 'streak' | 'habit';
+
 export interface AppSettings {
     showTimer: boolean;
     reminderTime: string;
@@ -101,6 +104,7 @@ export interface AppData {
   bestStreak: number;
   finalCelebrationMessage?: string;
   showStreakUpsell?: boolean;
+  upsellMode?: UpsellMode;
 }
 
 

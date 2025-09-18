@@ -16,12 +16,11 @@ const planDetails = {
     name: 'Weekly',
     price: '$2.99',
     period: '/ week',
-    discount: null,
     tagline: "For the price of a weekly coffee, change your life of procrastination.",
     features: [
       '50 AI Plans per week',
-      'Access to All Coaches',
-      'Full Goal History',
+      'Full access to all AI coaches',
+      'A great way to start',
     ],
   },
   monthly: {
@@ -32,7 +31,7 @@ const planDetails = {
     tagline: "Real change begins with consistency. Witness a procrastination-free you in 30 days.",
     features: [
       '250 AI Plans per month',
-      'Access to All Coaches',
+      'Full access to all AI coaches',
       'Advanced personal statistics',
     ],
   },
@@ -51,20 +50,40 @@ const planDetails = {
 };
 
 export default function Upsell() {
-  const { exitUpsell } = useAppContext();
+  const { data, exitUpsell } = useAppContext();
   const [selectedPlan, setSelectedPlan] = useState<Plan>('monthly');
   const details = planDetails[selectedPlan];
+
+  const getTitle = () => {
+    switch (data.upsellMode) {
+      case 'streak':
+        return {
+          main: "You're on a 3-Goal Streak! 🔥",
+          sub: "Lock in your winning momentum with Pro."
+        };
+      case 'habit':
+        return {
+          main: "Keep Your 7-Day Habit Going! 💪",
+          sub: "Pro features are designed to help you stay on track."
+        };
+      default:
+        return {
+          main: "Upgrade to Pro",
+          sub: "Choose your plan to get unlimited AI-powered coaching."
+        };
+    }
+  }
+  const { main: title, sub: subtitle } = getTitle();
 
   const PlanSelectorButton = ({ plan, isSelected, onSelect }: { plan: Plan; isSelected: boolean; onSelect: (plan: Plan) => void; }) => {
     const { name, price, period, discount } = planDetails[plan];
     const isMonthly = plan === 'monthly';
-    const isYearly = plan === 'yearly';
     
     return (
       <button
         onClick={() => onSelect(plan)}
         className={cn(
-          'relative flex items-center justify-between flex-1 p-3 rounded-lg border-2 transition-all duration-200 text-left w-full',
+          'relative flex items-center justify-between p-3 rounded-lg border-2 transition-all duration-200 text-left w-full',
           isSelected ? 'bg-primary/10 border-primary shadow-lg' : 'bg-secondary border-transparent hover:bg-secondary/80'
         )}
       >
@@ -97,14 +116,14 @@ export default function Upsell() {
       </header>
 
       <main className="flex-1 flex flex-col items-center justify-center p-4 text-center">
-        <h1 className="text-3xl font-extrabold tracking-tight mb-2">Upgrade to Pro</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight mb-2">{title}</h1>
         <p className="text-muted-foreground max-w-xs mb-8">
-          Choose your plan to get unlimited AI-powered coaching.
+          {subtitle}
         </p>
 
         <Card className="w-full max-w-sm">
           <CardHeader>
-            <div className="flex flex-col gap-3">
+             <div className="flex flex-col gap-3">
               <PlanSelectorButton plan="weekly" isSelected={selectedPlan === 'weekly'} onSelect={setSelectedPlan} />
               <PlanSelectorButton plan="monthly" isSelected={selectedPlan === 'monthly'} onSelect={setSelectedPlan} />
               <PlanSelectorButton plan="yearly" isSelected={selectedPlan === 'yearly'} onSelect={setSelectedPlan} />

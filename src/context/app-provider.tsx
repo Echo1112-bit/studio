@@ -1,13 +1,15 @@
+
 'use client';
 
 import type { ReactNode } from 'react';
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import type { AppData, AppSettings, AppStatus, Coach, CoachId, Goal, ActionPlan } from '@/lib/types';
+import type { AppData, AppSettings, AppStatus, Coach, CoachId, Goal, ActionPlan, UpsellMode } from '@/lib/types';
 import { coaches, coachList } from '@/lib/coaches';
 import { generateActionPlanAction, generateFeedbackAction } from '@/ai/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from './auth-provider';
 import { isSameDay, startOfWeek, differenceInCalendarDays, startOfToday, parseISO, format } from 'date-fns';
+import { Button } from '@/components/ui/button';
 
 const LOCAL_STORAGE_KEY_PREFIX = 'pro-coach-ai-data-v4';
 const FREE_PLANS_LIMIT = 8;
@@ -91,7 +93,7 @@ interface AppContextType {
   exitSettings: () => void;
   viewCoachDetails: () => void;
   exitCoachDetails: () => void;
-  viewUpsell: () => void;
+  viewUpsell: (mode: UpsellMode) => void;
   exitUpsell: () => void;
   deleteGoal: (goalId: string) => void;
   updateSetting: <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => void;
@@ -99,6 +101,9 @@ interface AppContextType {
   toggleStepInChecklist: (goalId: string, stepNumber: number) => void;
   markGoalAsComplete: (goalId: string) => void;
   addTimeToGoal: (seconds: number) => void;
+  // Developer/Simulation functions
+  simulateStreak: () => void;
+  simulateHabitToast: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -115,6 +120,27 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (!user) return null;
     return `${LOCAL_STORAGE_KEY_PREFIX}-${user.uid}`;
   }, [user]);
+
+  const viewUpsell = useCallback((mode: UpsellMode) => {
+    updateData({ appStatus: 'upsell', upsellMode: mode });
+  }, []);
+
+  const simulateHabitToast = useCallback(() => {
+     toast({
+        title: `🗓️ Welcome back for Day 7!`,
+        description: "You're building an amazing habit. Ready to lock it in with Pro?",
+        duration: 10000,
+        action: (
+            <Button
+                variant="outline"
+                size="sm"
+                onClick={() => viewUpsell('habit')}
+            >
+                Learn More
+            </Button>
+        ),
+    });
+  }, [toast, viewUpsell]);
 
   useEffect(() => {
     const key = getLocalStorageKey();
@@ -155,26 +181,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const diffDays = differenceInCalendarDays(today, lastActiveDate);
 
     let consecutiveDays = loadedData.settings.consecutiveActiveDays;
+    let habitToastShown = false;
     if (diffDays === 1) {
       consecutiveDays++;
     } else if (diffDays > 1) {
       consecutiveDays = 1;
     }
     
-    if (consecutiveDays >= 7 && loadedData.settings.subscriptionStatus === 'free') {
-        toast({
-            title: `Welcome back for Day ${consecutiveDays}!`,
-            description: "You're building an amazing habit. Ready to lock it in with Pro?",
-            duration: 10000,
-            action: (
-                <button
-                    className="text-sm font-bold text-primary"
-                    onClick={() => updateData({ appStatus: 'upsell' })}
-                >
-                    Upgrade
-                </button>
-            ),
-        });
+    if (consecutiveDays >= 7 && loadedData.settings.subscriptionStatus === 'free' && !habitToastShown) {
+        simulateHabitToast();
+        habitToastShown = true;
     }
     
     loadedData.settings.consecutiveActiveDays = consecutiveDays;
@@ -185,7 +201,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (user) {
         setIsInitialized(true);
     }
-  }, [user, getLocalStorageKey, isInitialized, toast]);
+  }, [user, getLocalStorageKey, isInitialized, simulateHabitToast]);
 
   useEffect(() => {
     const key = getLocalStorageKey();
@@ -309,7 +325,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (!data.coachId) return;
 
     if (data.settings.subscriptionStatus === 'free' && data.settings.freePlansUsed >= FREE_PLANS_LIMIT) {
-        updateData({ appStatus: 'upsell' });
+        viewUpsell('generic');
         return;
     }
 
@@ -373,7 +389,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       });
       updateData({ appStatus: 'goal_input' });
     }
-  }, [data.coachId, data.goals, data.settings, updateData, toast]);
+  }, [data.coachId, data.goals, data.settings, updateData, toast, viewUpsell]);
 
   const markGoalAsComplete = useCallback((goalId: string) => {
       const newGoals = data.goals.map(g => {
@@ -607,12 +623,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateData({ appStatus: 'goal_input' });
   }, [updateData, data.activeGoalId, data.goals]);
   
-  const viewUpsell = useCallback(() => {
-    updateData({ appStatus: 'upsell' });
-  }, [updateData]);
-
   const exitUpsell = useCallback(() => {
-    updateData({ appStatus: previousAppStatus });
+    updateData({ appStatus: previousAppStatus, upsellMode: 'generic' });
   }, [updateData, previousAppStatus]);
 
 
@@ -801,6 +813,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       updateData({ goals: newGoals });
   }, [activeGoal, data.goals, updateData]);
 
+  const simulateStreak = useCallback(() => {
+    updateData({
+        appStatus: 'final_celebration',
+        showStreakUpsell: true,
+        finalCelebrationMessage: "You're on a roll! Great job finishing another goal."
+    });
+  }, [updateData]);
+
   const value: AppContextType = {
     data,
     coach,
@@ -836,6 +856,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     toggleStepInChecklist,
     markGoalAsComplete,
     addTimeToGoal,
+    simulateStreak,
+    simulateHabitToast,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

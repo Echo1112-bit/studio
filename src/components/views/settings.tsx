@@ -21,12 +21,12 @@ import { useAppContext } from '@/context/app-provider';
 import { useAuth } from '@/context/auth-provider';
 import { coachList, coaches } from '@/lib/coaches';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut, TestTube2, Sparkles } from 'lucide-react';
+import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut, TestTube2, Sparkles, Wand2, PartyPopper, CalendarDays } from 'lucide-react';
 import { TimePickerSheet } from '@/components/time-picker-sheet';
 import { Card } from '../ui/card';
 
 export default function Settings() {
-  const { data, coach: currentCoach, toggleDarkMode, setCoach, resetApp, updateSetting, exitSettings, viewUpsell } = useAppContext();
+  const { data, coach: currentCoach, toggleDarkMode, setCoach, resetApp, updateSetting, exitSettings, viewUpsell, simulateStreak, simulateHabitToast } = useAppContext();
   const { signOut } = useAuth();
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
 
@@ -49,7 +49,7 @@ export default function Settings() {
         {data.settings.subscriptionStatus === 'free' && (
           <Card 
             className="p-4 bg-gradient-to-tr from-primary/10 to-transparent border-primary/50 cursor-pointer hover:shadow-lg transition-shadow"
-            onClick={viewUpsell}
+            onClick={() => viewUpsell('generic')}
           >
             <div className='flex items-center justify-between'>
               <div>
@@ -118,8 +118,14 @@ export default function Settings() {
                 <TestTube2 className="h-4 w-4" />
                 Developer
               </h3>
-              <Button variant="outline" className="w-full justify-start bg-background" onClick={viewUpsell}>
-                  Trigger Upsell Screen
+              <Button variant="outline" className="w-full justify-start gap-2 bg-background" onClick={() => viewUpsell('generic')}>
+                  <Wand2 /> Trigger Generic Upsell
+              </Button>
+              <Button variant="outline" className="w-full justify-start gap-2 bg-background" onClick={simulateStreak}>
+                  <PartyPopper /> Simulate 3-Win Streak
+              </Button>
+               <Button variant="outline" className="w-full justify-start gap-2 bg-background" onClick={simulateHabitToast}>
+                  <CalendarDays /> Simulate 7-Day Habit
               </Button>
           </div>
         

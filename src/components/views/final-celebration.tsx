@@ -1,3 +1,4 @@
+
 'use client';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -66,7 +67,7 @@ export default function FinalCelebration() {
         <div className="grid grid-cols-1 gap-3">
           {showStreakUpsell && (
              <Button
-                onClick={viewUpsell}
+                onClick={() => viewUpsell('streak')}
                 size="lg"
                 className="w-full h-14 text-lg font-bold animate-pulse"
                 style={{
