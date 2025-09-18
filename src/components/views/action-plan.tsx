@@ -83,7 +83,7 @@ export default function ActionPlan() {
             </div>
             
              <Card>
-                <CardContent className="p-3 grid grid-cols-2 gap-2 text-sm">
+                <CardContent className="p-3 space-y-2 text-sm">
                     <TargetDateDisplay dateString={activeGoal.actionPlan.targetDate} />
                     <p className="font-semibold flex items-center gap-2">
                         <Clock className="h-4 w-4 text-muted-foreground" /> {activeGoal.actionPlan.totalTimeEstimate}
