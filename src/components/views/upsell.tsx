@@ -71,9 +71,6 @@ export default function Upsell() {
         {isMonthly && (
             <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs">⭐ Most Popular</Badge>
         )}
-         {isYearly && (
-            <Badge variant="outline" className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs">💎 Best Value</Badge>
-        )}
         <div className="flex items-center gap-3">
              <div className={cn(
                 "h-5 w-5 rounded-full border-2 border-muted-foreground flex items-center justify-center",
