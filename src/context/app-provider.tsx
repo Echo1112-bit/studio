@@ -129,7 +129,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
      toast({
         title: `🗓️ 7-Day Streak! Don't Lose Your Momentum!`,
         description: "You've built a solid habit. It's time to make it permanent. Upgrade to Pro and never break the chain.",
-        duration: 10000,
+        duration: 3000,
         action: (
             <Button
                 variant="outline"
@@ -870,3 +870,5 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
+
+    
