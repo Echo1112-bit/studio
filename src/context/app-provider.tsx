@@ -267,6 +267,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (!data.coachId) return;
     updateData({ appStatus: 'generating_plan' });
     
+    console.log(`[App] Generating plan. Mock Mode: ${data.settings.useMockData}`);
+
     try {
       let plan: ActionPlan;
       if (data.settings.useMockData) {
@@ -425,9 +427,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [updateData, activeGoal, data.goals, data.activeGoalId]);
 
   const nextStep = useCallback(async () => {
-    if (!activeGoal) return;
+    if (!activeGoal || !coach) return;
     
-    // Find the next uncompleted step
     let nextUncompletedIndex = -1;
     for(let i = 0; i < activeGoal.actionPlan.steps.length; i++) {
         const step = activeGoal.actionPlan.steps[i];
@@ -443,28 +444,36 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       );
       updateData({ appStatus: 'execution', goals: newGoals });
     } else {
-       const finalCelebrationMessage = await generateFeedbackAction({
-            coachPersonality: coach!.name as any,
-            feedbackType: 'macro',
-            goalTitle: activeGoal.title,
-        });
+        let finalCelebrationMessage = coach.celebrations.final;
+        if (!data.settings.useMockData) {
+            try {
+                const feedback = await generateFeedbackAction({
+                    coachPersonality: coach.name as any,
+                    feedbackType: 'macro',
+                    goalTitle: activeGoal.title,
+                });
+                finalCelebrationMessage = feedback.feedbackMessage;
+            } catch (error) {
+                console.error("Failed to get final celebration message", error);
+            }
+        }
 
        const newGoals = data.goals.map(g => 
         g.id === data.activeGoalId ? {
             ...g, 
             status: 'completed' as 'completed', 
             completedAt: new Date().toISOString(),
-            currentStepIndex: -1 // No active step
+            currentStepIndex: -1
         } : g
       );
       updateData({ 
           appStatus: 'final_celebration', 
           goals: newGoals,
           bestStreak: Math.max(data.bestStreak || 0, stats.streak),
-          finalCelebrationMessage: finalCelebrationMessage.feedbackMessage,
+          finalCelebrationMessage: finalCelebrationMessage,
       });
     }
-  }, [activeGoal, coach, data.goals, data.activeGoalId, updateData, data.bestStreak, stats.streak]);
+  }, [activeGoal, coach, data.goals, data.activeGoalId, data.settings.useMockData, updateData, data.bestStreak, stats.streak]);
 
   const setNewGoal = useCallback(() => {
     updateData({
@@ -627,66 +636,78 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     if (isCompleting) {
         setShowConfetti(true);
-        try {
-            const updatedGoal = optimisticGoals.find(g => g.id === goalId)!;
-            const completedStep = updatedGoal.actionPlan.steps.find(s => s.stepNumber === stepNumber)!;
-            const remainingStepsCount = updatedGoal.actionPlan.steps.length - updatedGoal.completedSteps.length;
-            const coachForGoal = coaches[updatedGoal.coachId];
-
-            if (remainingStepsCount > 0) {
-                 // Micro-feedback
-                const feedback = await generateFeedbackAction({
-                    coachPersonality: coachForGoal.name as any,
-                    feedbackType: 'micro',
-                    goalTitle: updatedGoal.title,
-                    completedStepTitle: completedStep.actionTitle,
-                    remainingStepsCount: remainingStepsCount,
-                });
-                toast({
-                    title: `${coachForGoal.emoji} ${coachForGoal.name} says:`,
-                    description: feedback.feedbackMessage,
-                });
-            }
-
-            // Final check for completion
-            const allStepsCompleted = updatedGoal.actionPlan.steps.every(step =>
-                updatedGoal.completedSteps.includes(step.stepNumber)
-            );
-
-            if (allStepsCompleted) {
-                const finalCelebrationMessage = await generateFeedbackAction({
-                    coachPersonality: coachForGoal.name as any,
-                    feedbackType: 'macro',
-                    goalTitle: updatedGoal.title,
-                });
-                const finalGoals = optimisticGoals.map(g => g.id === goalId ? {
-                    ...g,
-                    status: 'completed' as const,
-                    completedAt: new Date().toISOString(),
-                } : g);
-                updateData({
-                    goals: finalGoals,
-                    appStatus: 'final_celebration',
-                    bestStreak: Math.max(data.bestStreak || 0, stats.streak),
-                    finalCelebrationMessage: finalCelebrationMessage.feedbackMessage,
-                });
-            } else {
-                 // If not all completed, just confirm the optimistic update
-                 updateData({ goals: optimisticGoals });
-            }
-
-        } catch (error) {
-            console.error("Failed to generate feedback:", error);
-            // Revert optimistic update on error
-            updateData({ goals: data.goals });
+        if (data.settings.useMockData) {
             toast({
-                variant: 'destructive',
-                title: 'Error',
-                description: 'Could not get feedback from coach.',
+                title: `🎉 Great job!`,
+                description: "You're one step closer to your goal.",
+            });
+        } else {
+            try {
+                const updatedGoal = optimisticGoals.find(g => g.id === goalId)!;
+                const completedStep = updatedGoal.actionPlan.steps.find(s => s.stepNumber === stepNumber)!;
+                const remainingStepsCount = updatedGoal.actionPlan.steps.length - updatedGoal.completedSteps.length;
+                const coachForGoal = coaches[updatedGoal.coachId];
+
+                if (remainingStepsCount > 0) {
+                    const feedback = await generateFeedbackAction({
+                        coachPersonality: coachForGoal.name as any,
+                        feedbackType: 'micro',
+                        goalTitle: updatedGoal.title,
+                        completedStepTitle: completedStep.actionTitle,
+                        remainingStepsCount: remainingStepsCount,
+                    });
+                    toast({
+                        title: `${coachForGoal.emoji} ${coachForGoal.name} says:`,
+                        description: feedback.feedbackMessage,
+                    });
+                }
+            } catch (error) {
+                console.error("Failed to generate feedback:", error);
+                // Don't revert, but notify the user
+                toast({
+                    variant: 'destructive',
+                    title: 'Feedback Error',
+                    description: 'Could not get feedback, but your progress was saved!',
+                });
+            }
+        }
+        
+        // Final check for completion, happens regardless of feedback success
+        const finalUpdatedGoal = optimisticGoals.find(g => g.id === goalId)!;
+        const allStepsCompleted = finalUpdatedGoal.actionPlan.steps.every(step =>
+            finalUpdatedGoal.completedSteps.includes(step.stepNumber)
+        );
+
+        if (allStepsCompleted) {
+            let finalCelebrationMessage = coaches[finalUpdatedGoal.coachId].celebrations.final;
+            if (!data.settings.useMockData) {
+                try {
+                    const feedback = await generateFeedbackAction({
+                        coachPersonality: coaches[finalUpdatedGoal.coachId].name as any,
+                        feedbackType: 'macro',
+                        goalTitle: finalUpdatedGoal.title,
+                    });
+                    finalCelebrationMessage = feedback.feedbackMessage;
+                } catch (error) {
+                    console.error("Failed to get final celebration message", error);
+                }
+            }
+
+            const finalGoals = optimisticGoals.map(g => g.id === goalId ? {
+                ...g,
+                status: 'completed' as const,
+                completedAt: new Date().toISOString(),
+            } : g);
+
+            updateData({
+                goals: finalGoals,
+                appStatus: 'final_celebration',
+                bestStreak: Math.max(data.bestStreak || 0, stats.streak),
+                finalCelebrationMessage: finalCelebrationMessage,
             });
         }
     }
-  }, [data.goals, updateData, toast, data.bestStreak, stats.streak]);
+  }, [data.goals, data.settings.useMockData, updateData, toast, data.bestStreak, stats.streak]);
 
   const addTimeToGoal = useCallback((seconds: number) => {
       if (!activeGoal || seconds === 0) return;
@@ -752,7 +773,3 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
-
-    
-
-    
