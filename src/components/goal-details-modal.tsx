@@ -48,7 +48,7 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
     // Always get the latest version of the goal from the context
     const goal = data.goals.find(g => g.id === initialGoal.id);
 
-    if (!goal) {
+    if (!goal || !goal.actionPlan) {
         // The goal might have been deleted, so close the modal.
         if (typeof onClose === 'function') {
             onClose();

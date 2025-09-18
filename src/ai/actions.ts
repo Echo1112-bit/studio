@@ -7,9 +7,8 @@
 
 import {
   generateActionPlan,
-  type ActionPlanInput,
-  type ActionPlanOutput,
 } from './flows/personalized-action-plan-generation';
+import type { ActionPlanInput, ActionPlanOutput } from '@/lib/types';
 import { generateFeedback } from './flows/feedback-generation';
 import type { FeedbackInput, FeedbackOutput } from '@/lib/types';
 

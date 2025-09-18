@@ -3,7 +3,7 @@
 
 import type { ReactNode } from 'react';
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import type { AppData, AppSettings, AppStatus, Coach, CoachId, Goal, ActionPlan, UpsellMode } from '@/lib/types';
+import type { AppData, AppSettings, AppStatus, Coach, CoachId, Goal, ActionPlan, UpsellMode, ActionPlanOutput } from '@/lib/types';
 import { coaches, coachList } from '@/lib/coaches';
 import { generateActionPlanAction, generateFeedbackAction } from '@/ai/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -35,19 +35,22 @@ const defaultAppData: AppData = {
 };
 
 // Mock action plan for development when API quota is exceeded
-const mockActionPlan: ActionPlan = {
-    steps: [
-        { stepNumber: 1, emoji: "✏️", actionTitle: "Outline the main sections of the report", coachGuidance: "Just list the big ideas. This creates a map for your thoughts and makes the whole task less scary.", timeEstimate: "5" },
-        { stepNumber: 2, emoji: "🔍", actionTitle: "Gather key data for the first section", coachGuidance: "Focus only on the first part. Finding one or two key stats builds momentum.", timeEstimate: "10" },
-        { stepNumber: 3, emoji: "✍️", actionTitle: "Write a rough draft of the introduction", coachGuidance: "Don't worry about perfect wording. Just get your main point across in a few sentences.", timeEstimate: "10" },
-        { stepNumber: 4, emoji: "📊", actionTitle: "Create one chart or table for the main data", coachGuidance: "Visuals make your report powerful. Making one now breaks up the writing task.", timeEstimate: "15" },
-        { stepNumber: 5, emoji: "📄", actionTitle: "Draft the body paragraphs based on your outline", coachGuidance: "Tackle one section at a time. Follow your map and just get the information down.", timeEstimate: "20" },
-        { stepNumber: 6, emoji: "🏁", actionTitle: "Write a simple concluding paragraph", coachGuidance: "Summarize your key finding in a sentence or two. You're so close to the finish line!", timeEstimate: "5" },
-    ],
-    totalTimeEstimate: "Takes about 65 minutes of focused work",
-    coachComment: "This looks like a big task, but we'll conquer it by breaking it down into small, manageable chunks.",
-    targetDate: new Date().toISOString().split('T')[0],
-    recommendedMode: 'checklist',
+const mockPlanResult: ActionPlanOutput = {
+    classification: 'safe',
+    actionPlan: {
+        steps: [
+            { stepNumber: 1, emoji: "✏️", actionTitle: "Outline the main sections of the report", coachGuidance: "Just list the big ideas. This creates a map for your thoughts and makes the whole task less scary." },
+            { stepNumber: 2, emoji: "🔍", actionTitle: "Gather key data for the first section", coachGuidance: "Focus only on the first part. Finding one or two key stats builds momentum." },
+            { stepNumber: 3, emoji: "✍️", actionTitle: "Write a rough draft of the introduction", coachGuidance: "Don't worry about perfect wording. Just get your main point across in a few sentences." },
+            { stepNumber: 4, emoji: "📊", actionTitle: "Create one chart or table for the main data", coachGuidance: "Visuals make your report powerful. Making one now breaks up the writing task." },
+            { stepNumber: 5, emoji: "📄", actionTitle: "Draft the body paragraphs based on your outline", coachGuidance: "Tackle one section at a time. Follow your map and just get the information down." },
+            { stepNumber: 6, emoji: "🏁", actionTitle: "Write a simple concluding paragraph", coachGuidance: "Summarize your key finding in a sentence or two. You're so close to the finish line!" },
+        ],
+        totalTimeEstimate: "Takes about 65 minutes of focused work",
+        coachComment: "This looks like a big task, but we'll conquer it by breaking it down into small, manageable chunks.",
+        targetDate: new Date().toISOString().split('T')[0],
+        recommendedMode: 'checklist',
+    }
 };
 
 
@@ -332,9 +335,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateData({ appStatus: 'generating_plan' });
 
     try {
-      let plan: ActionPlan;
+      let planResult: ActionPlanOutput;
       if (data.settings.useMockData) {
-        plan = mockActionPlan;
+        planResult = mockPlanResult;
         await new Promise(resolve => setTimeout(resolve, 1000));
         toast({
           title: "Mock Mode Enabled",
@@ -342,18 +345,30 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
       } else {
         const currentDate = new Date().toISOString().split('T')[0];
-        plan = await generateActionPlanAction({ 
+        planResult = await generateActionPlanAction({ 
           goal: title, 
           coachPersonality: coaches[data.coachId].name as any,
           currentDate: currentDate,
         });
       }
 
+      // The full ActionPlan is now nested inside planResult.actionPlan
+      // For compatibility, we'll keep a top-level actionPlan property on the Goal object,
+      // but the source of truth is planResult.
+      const actionPlanForGoal: ActionPlan = planResult.actionPlan || {
+        steps: planResult.guidancePlan?.steps.map((s, i) => ({ ...s, stepNumber: i + 1 })) || [],
+        totalTimeEstimate: '',
+        coachComment: planResult.guidancePlan?.coachComment || planResult.rejectionResponse?.message || '',
+        targetDate: new Date().toISOString().split('T')[0],
+        recommendedMode: 'checklist',
+      };
+      
       const newGoal: Goal = {
         id: new Date().toISOString(),
         title,
         coachId: data.coachId,
-        actionPlan: plan,
+        planResult: planResult,
+        actionPlan: actionPlanForGoal, // For compatibility
         status: 'in-progress',
         createdAt: new Date().toISOString(),
         currentStepIndex: -1,
@@ -365,7 +380,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       const newGoals = [...data.goals, newGoal];
       const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
       
-      const targetStatus: AppStatus = data.settings.executionMode === 'focus' ? 'action_plan' : 'checklist_execution';
+      let targetStatus: AppStatus = 'action_plan';
+      if(planResult.classification === 'safe' && planResult.actionPlan?.recommendedMode === 'checklist') {
+        targetStatus = 'checklist_execution'
+      }
 
       updateData({ 
         goals: newGoals,
@@ -433,7 +451,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         g.id === data.activeGoalId ? {...g, currentStepIndex: firstUncompletedIndex} : g
     );
 
-    const targetStatus: AppStatus = activeGoal.actionPlan.recommendedMode === 'focus' ? 'execution' : 'checklist_execution';
+    const targetStatus: AppStatus = activeGoal.planResult.actionPlan?.recommendedMode === 'focus' ? 'execution' : 'checklist_execution';
     updateData({ appStatus: targetStatus, goals: newGoals });
   }, [updateData, data.activeGoalId, data.goals, markGoalAsComplete]);
 
@@ -460,7 +478,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       } else {
         goalUpdate.currentStepIndex = firstUncompletedIndex;
         const newGoals = data.goals.map(g => g.id === goalId ? goalUpdate : g);
-        const targetStatus = goalToContinue.actionPlan.recommendedMode === 'focus' ? 'execution' : 'checklist_execution';
+        const targetStatus = goalToContinue.planResult.actionPlan?.recommendedMode === 'focus' ? 'execution' : 'checklist_execution';
         updateData({ goals: newGoals, activeGoalId: goalId, appStatus: targetStatus, coachId: goalToContinue.coachId });
       }
     }
@@ -605,7 +623,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (data.activeGoalId) {
       const activeGoal = data.goals.find((g) => g.id === data.activeGoalId);
       if(activeGoal?.status === 'in-progress') {
-        const targetStatus = activeGoal.actionPlan.recommendedMode === 'focus' ? 'execution' : 'checklist_execution';
+        const targetStatus = activeGoal.planResult.actionPlan?.recommendedMode === 'focus' ? 'execution' : 'checklist_execution';
         if (activeGoal.currentStepIndex === -1 && targetStatus === 'checklist_execution') {
            updateData({appStatus: 'checklist_execution'});
            return;
@@ -618,6 +636,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
            updateData({appStatus: 'action_plan'});
            return;
         }
+         if (activeGoal.planResult.classification !== 'safe') {
+            updateData({appStatus: 'action_plan'});
+            return;
+         }
       }
     }
     updateData({ appStatus: 'goal_input' });
@@ -870,5 +892,3 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
-
-    

@@ -3,10 +3,10 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Clock, Settings, Calendar, Sparkles } from 'lucide-react';
+import { ArrowLeft, Clock, Settings, Calendar, Sparkles, Phone, Heart, LifeBuoy } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { format, isToday, isThisWeek, parseISO } from 'date-fns';
+import type { ActionPlanOutput } from '@/lib/types';
 
 
 const TargetDateDisplay = ({ dateString }: { dateString: string }) => {
@@ -50,12 +51,200 @@ const TargetDateDisplay = ({ dateString }: { dateString: string }) => {
     }
 };
 
+const SafePlanView = ({ planData, coach }: { planData: NonNullable<ActionPlanOutput['actionPlan']>, coach: NonNullable<ReturnType<typeof useAppContext>['coach']> }) => {
+  const { startPlan, backToGoalInput } = useAppContext();
+  return (
+    <>
+      <ScrollArea className="flex-1">
+        <div className="p-4 space-y-4">
+          <div className="space-y-2 rounded-lg bg-secondary p-3 h-auto">
+            <div className="flex items-start gap-3">
+              <span className="text-2xl mt-1">{coach.emoji}</span>
+              <div>
+                <p className="font-semibold text-sm">{coach.name} says:</p>
+                <p className="text-sm text-muted-foreground italic">"{planData.coachComment}"</p>
+              </div>
+            </div>
+          </div>
+          
+          <Card>
+            <CardContent className="p-3 space-y-2 text-sm">
+              <TargetDateDisplay dateString={planData.targetDate} />
+              <p className="font-semibold flex items-center gap-2">
+                <Clock className="h-4 w-4 text-muted-foreground" /> {planData.totalTimeEstimate}
+              </p>
+            </CardContent>
+          </Card>
+
+          <div className="space-y-2">
+            {planData.steps.map((step) => (
+              <Card key={step.stepNumber} className="bg-background/70">
+                <CardContent className="p-3 space-y-2">
+                   <div className="flex flex-col">
+                     <div className="flex items-start gap-3">
+                       <span className="text-lg font-bold text-primary mt-0.5">{step.emoji}</span>
+                       <div className="flex-1">
+                        <p className="font-semibold text-base">{step.actionTitle}</p>
+                        <p className="text-xs text-muted-foreground italic mt-1">"{step.coachGuidance}"</p>
+                       </div>
+                     </div>
+                   </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </ScrollArea>
+      <footer className="p-4 border-t grid grid-cols-2 gap-3 mt-auto">
+        <Button variant="outline" onClick={backToGoalInput}>Regenerate Plan</Button>
+        <Button 
+          className="font-bold" 
+          onClick={startPlan}
+          style={{ backgroundColor: coach.colors.primary }}
+        >
+          Let's Get Started!
+        </Button>
+      </footer>
+    </>
+  );
+}
+
+const GuidancePlanView = ({ planData, coach }: { planData: NonNullable<ActionPlanOutput['guidancePlan']>, coach: NonNullable<ReturnType<typeof useAppContext>['coach']> }) => {
+  const { setNewGoal } = useAppContext();
+  return (
+     <>
+      <ScrollArea className="flex-1">
+        <div className="p-4 space-y-4">
+          <Card className='bg-primary/5 border-primary/20'>
+            <CardHeader>
+                <CardTitle className="flex items-start gap-3">
+                  <span className="text-2xl mt-0">{coach.emoji}</span>
+                  <span>{planData.title}</span>
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground italic">"{planData.coachComment}"</p>
+            </CardContent>
+          </Card>
+
+          <div className="space-y-2">
+            {planData.steps.map((step, index) => (
+              <Card key={index} className="bg-background/70">
+                <CardContent className="p-3">
+                   <div className="flex items-start gap-3">
+                     <span className="text-lg font-bold text-primary mt-0.5">{step.emoji}</span>
+                     <div className="flex-1">
+                      <p className="font-semibold text-base">{step.actionTitle}</p>
+                      <p className="text-xs text-muted-foreground italic mt-1">"{step.coachGuidance}"</p>
+                     </div>
+                   </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </ScrollArea>
+      <footer className="p-4 border-t mt-auto">
+        <Button className="w-full" onClick={setNewGoal}>Got It, Thanks</Button>
+      </footer>
+    </>
+  )
+}
+
+const RejectionView = ({ responseData }: { responseData: NonNullable<ActionPlanOutput['rejectionResponse']> }) => {
+  const { setNewGoal } = useAppContext();
+  return (
+    <>
+      <ScrollArea className="flex-1">
+        <div className="p-4 space-y-4">
+           <Card className='bg-destructive/10 border-destructive/20'>
+            <CardHeader>
+                <CardTitle className="flex items-start gap-3 text-destructive">
+                  <Heart className="h-6 w-6" />
+                  <span>{responseData.title}</span>
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-destructive/80 font-medium">{responseData.message}</p>
+            </CardContent>
+          </Card>
+
+          {responseData.resources.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Phone className="h-4 w-4" />
+                  Support Resources
+                  </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {responseData.resources.map(resource => (
+                  <div key={resource.name}>
+                    <p className='font-semibold'>{resource.name}</p>
+                    <p className='text-muted-foreground'>{resource.contact}</p>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+
+          {responseData.alternativeSuggestions.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Sparkles className="h-4 w-4" />
+                  Alternative Small Goals
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
+                  {responseData.alternativeSuggestions.map((suggestion, i) => (
+                    <li key={i}>{suggestion}</li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </ScrollArea>
+      <footer className="p-4 border-t mt-auto">
+        <Button className="w-full" onClick={setNewGoal}>Okay, I Understand</Button>
+      </footer>
+    </>
+  )
+}
+
 
 export default function ActionPlan() {
-  const { activeGoal, coach, startPlan, backToGoalInput, viewSettings } = useAppContext();
+  const { activeGoal, coach, backToGoalInput, viewSettings } = useAppContext();
   const [isLeaveAlertOpen, setIsLeaveAlertOpen] = useState(false);
 
-  if (!coach || !activeGoal || !activeGoal.actionPlan) return null;
+  if (!coach || !activeGoal || !activeGoal.planResult) return null;
+
+  const { planResult } = activeGoal;
+  
+  const renderContent = () => {
+    switch (planResult.classification) {
+      case 'safe':
+        if (planResult.actionPlan) {
+          return <SafePlanView planData={planResult.actionPlan} coach={coach} />;
+        }
+        return null;
+      case 'negative':
+        if (planResult.guidancePlan) {
+          return <GuidancePlanView planData={planResult.guidancePlan} coach={coach} />;
+        }
+        return null;
+      case 'harmful':
+        if (planResult.rejectionResponse) {
+          return <RejectionView responseData={planResult.rejectionResponse} />;
+        }
+        return null;
+      default:
+        // This can be a fallback UI for an unrecognized classification
+        return <p>An unexpected error occurred.</p>;
+    }
+  }
 
   return (
     <>
@@ -64,72 +253,23 @@ export default function ActionPlan() {
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setIsLeaveAlertOpen(true)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="text-xl font-bold text-center">Your Action Plan</h1>
+          <h1 className="text-xl font-bold text-center">
+            {planResult.classification === 'safe' ? 'Your Action Plan' : "A Note From Your Coach"}
+          </h1>
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={viewSettings}>
               <Settings className="h-5 w-5" />
           </Button>
         </header>
         
-        <ScrollArea className="flex-1">
-          <div className="p-4 space-y-4">
-            <div className="space-y-2 rounded-lg bg-secondary p-3 h-auto">
-              <div className="flex items-start gap-3">
-                  <span className="text-2xl mt-1">{coach.emoji}</span>
-                  <div>
-                    <p className="font-semibold text-sm">{coach.name} says:</p>
-                    <p className="text-sm text-muted-foreground italic">"{activeGoal.actionPlan.coachComment}"</p>
-                  </div>
-              </div>
-            </div>
-            
-             <Card>
-                <CardContent className="p-3 space-y-2 text-sm">
-                    <TargetDateDisplay dateString={activeGoal.actionPlan.targetDate} />
-                    <p className="font-semibold flex items-center gap-2">
-                        <Clock className="h-4 w-4 text-muted-foreground" /> {activeGoal.actionPlan.totalTimeEstimate}
-                    </p>
-                </CardContent>
-            </Card>
-
-            <div className="space-y-2">
-              {activeGoal.actionPlan.steps.map((step) => (
-                <Card key={step.stepNumber} className="bg-background/70">
-                  <CardContent className="p-3 space-y-2">
-                     <div className="flex flex-col">
-                       <div className="flex items-start gap-3">
-                         <span className="text-lg font-bold text-primary mt-0.5">{step.emoji}</span>
-                         <div className="flex-1">
-                          <p className="font-semibold text-base">{step.actionTitle}</p>
-                          <p className="text-xs text-muted-foreground italic mt-1">"{step.coachGuidance}"</p>
-                         </div>
-                       </div>
-                     </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-          </div>
-        </ScrollArea>
-        
-        <footer className="p-4 border-t grid grid-cols-2 gap-3 mt-auto">
-          <Button variant="outline" onClick={backToGoalInput}>Regenerate Plan</Button>
-          <Button 
-            className="font-bold" 
-            onClick={startPlan}
-            style={{ backgroundColor: coach.colors.primary }}
-          >
-            Let's Get Started!
-          </Button>
-        </footer>
+        {renderContent()}
       </div>
 
       <AlertDialog open={isLeaveAlertOpen} onOpenChange={setIsLeaveAlertOpen}>
           <AlertDialogContent>
           <AlertDialogHeader>
-              <AlertDialogTitle>Leave Current Goal?</AlertDialogTitle>
+              <AlertDialogTitle>Leave This Page?</AlertDialogTitle>
               <AlertDialogDescription>
-              This will cancel the current plan. You can always generate a new one.
+              This will cancel the current plan and return to the home screen.
               </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
