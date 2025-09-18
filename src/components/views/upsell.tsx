@@ -17,11 +17,11 @@ const planDetails = {
     price: '$2.99',
     period: '/ week',
     discount: null,
-    tagline: 'For the price of a weekly coffee, start overcoming procrastination.',
+    tagline: "For the price of a weekly coffee, change your life of procrastination.",
     features: [
       '50 AI Plans per week',
-      'Full access to all AI coaches',
-      'A great way to start',
+      'Access to All Coaches',
+      'Full Goal History',
     ],
   },
   monthly: {
@@ -29,10 +29,10 @@ const planDetails = {
     price: '$9.99',
     period: '/ month',
     discount: 'Save 23%',
-    tagline: 'Real change begins with consistency. Witness a procrastination-free you in 30 days.',
+    tagline: "Real change begins with consistency. Witness a procrastination-free you in 30 days.",
     features: [
       '250 AI Plans per month',
-      'Full access to all AI coaches',
+      'Access to All Coaches',
       'Advanced personal statistics',
     ],
   },
@@ -41,7 +41,7 @@ const planDetails = {
     price: '$99.99',
     period: '/ year',
     discount: 'Save 36%',
-    tagline: 'A single commitment to make productivity your second nature.',
+    tagline: "One commitment to make 'highly effective' your second nature.",
     features: [
       'Unlimited AI Plans',
       'All features from Monthly plan',
@@ -58,24 +58,34 @@ export default function Upsell() {
   const PlanSelectorButton = ({ plan, isSelected, onSelect }: { plan: Plan; isSelected: boolean; onSelect: (plan: Plan) => void; }) => {
     const { name, price, period, discount } = planDetails[plan];
     const isMonthly = plan === 'monthly';
+    const isYearly = plan === 'yearly';
+    
     return (
       <button
         onClick={() => onSelect(plan)}
         className={cn(
-          'relative flex flex-col items-center justify-between flex-1 p-3 rounded-lg border-2 transition-all duration-200 text-center h-28',
+          'relative flex items-center justify-between flex-1 p-3 rounded-lg border-2 transition-all duration-200 text-left w-full',
           isSelected ? 'bg-primary/10 border-primary shadow-lg' : 'bg-secondary border-transparent hover:bg-secondary/80'
         )}
       >
         {isMonthly && (
-            <Badge className="absolute -top-3 text-xs">⭐ Most Popular</Badge>
+            <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs">⭐ Most Popular</Badge>
         )}
-        <p className="font-semibold text-sm">{name}</p>
-        <div className="text-center">
-            <p className="font-bold text-lg">{price}</p>
-            <p className="text-xs text-muted-foreground">{period}</p>
+         {isYearly && (
+            <Badge variant="outline" className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs">💎 Best Value</Badge>
+        )}
+        <div className="flex items-center gap-3">
+             <div className={cn(
+                "h-5 w-5 rounded-full border-2 border-muted-foreground flex items-center justify-center",
+                isSelected && "border-primary bg-primary"
+             )}>
+                {isSelected && <Check className="h-3 w-3 text-primary-foreground" />}
+             </div>
+            <p className="font-semibold text-base">{name}</p>
         </div>
-        <div className="h-4">
-            {discount && <Badge variant={isSelected ? 'default' : 'outline'} className="text-xs">{discount}</Badge>}
+        <div className="text-right">
+            <p className="font-bold text-lg">{price} <span className="text-sm font-normal text-muted-foreground">{period}</span></p>
+            {discount && <p className="text-xs font-semibold text-primary">{discount}</p>}
         </div>
       </button>
     );
@@ -97,17 +107,17 @@ export default function Upsell() {
 
         <Card className="w-full max-w-sm">
           <CardHeader>
-            <div className="flex justify-center gap-2">
+            <div className="flex flex-col gap-3">
               <PlanSelectorButton plan="weekly" isSelected={selectedPlan === 'weekly'} onSelect={setSelectedPlan} />
               <PlanSelectorButton plan="monthly" isSelected={selectedPlan === 'monthly'} onSelect={setSelectedPlan} />
               <PlanSelectorButton plan="yearly" isSelected={selectedPlan === 'yearly'} onSelect={setSelectedPlan} />
             </div>
           </CardHeader>
           <CardContent className="space-y-6 text-center">
-            <div className='h-12'>
+            <div className='h-12 flex items-center justify-center'>
                  <p className="text-sm font-semibold italic text-foreground/80 px-2">{details.tagline}</p>
             </div>
-            <ul className="space-y-3 text-left h-32 pt-4">
+            <ul className="space-y-3 text-left h-24 pt-2">
               {details.features.map((feature, i) => (
                 <li key={i} className="flex items-start gap-3">
                   <Check className="h-5 w-5 text-green-500 mt-0.5 shrink-0" />
