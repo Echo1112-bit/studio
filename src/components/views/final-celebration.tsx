@@ -7,15 +7,42 @@ import { useAppContext } from '@/context/app-provider';
 import { Check, Clock, Goal as GoalIcon, Sparkles } from 'lucide-react';
 import Confetti from 'react-confetti';
 import { useWindowSize } from '@uidotdev/usehooks';
+import type { Goal } from '@/lib/types';
+
+const mockGoal: Goal = {
+    id: 'mock-goal',
+    title: 'Simulated Goal for Streak',
+    coachId: 'marcus',
+    actionPlan: {
+        steps: [
+            { stepNumber: 1, actionTitle: 'Step 1', coachGuidance: '', emoji: '1️⃣', timeEstimate: '5' },
+            { stepNumber: 2, actionTitle: 'Step 2', coachGuidance: '', emoji: '2️⃣', timeEstimate: '5' },
+            { stepNumber: 3, actionTitle: 'Step 3', coachGuidance: '', emoji: '3️⃣', timeEstimate: '5' },
+        ],
+        totalTimeEstimate: '15 minutes',
+        coachComment: '',
+        targetDate: new Date().toISOString(),
+        recommendedMode: 'focus',
+    },
+    status: 'completed',
+    createdAt: new Date().toISOString(),
+    completedAt: new Date().toISOString(),
+    currentStepIndex: -1,
+    totalTimeSpent: 900,
+    stepHistory: [],
+    completedSteps: [1, 2, 3],
+};
 
 export default function FinalCelebration() {
   const { data, activeGoal, coach, setNewGoal, viewArchive, viewUpsell } = useAppContext();
   const { width, height } = useWindowSize();
 
-  if (!coach || !activeGoal) return null;
+  const goalToDisplay = activeGoal || (data.showStreakUpsell ? mockGoal : null);
 
-  const totalSteps = activeGoal.actionPlan.steps.length;
-  const totalTimeMinutes = Math.floor(activeGoal.totalTimeSpent / 60);
+  if (!coach || !goalToDisplay) return null;
+
+  const totalSteps = goalToDisplay.actionPlan.steps.length;
+  const totalTimeMinutes = Math.floor(goalToDisplay.totalTimeSpent / 60);
   const finalCelebrationMessage = data.finalCelebrationMessage || coach.celebrations.final;
 
   const showStreakUpsell = data.showStreakUpsell;
@@ -44,7 +71,7 @@ export default function FinalCelebration() {
               <GoalIcon className="h-5 w-5 text-primary" />
               <div>
                 <p className="text-sm text-muted-foreground">Achievement</p>
-                <p className="font-semibold">{activeGoal.title}</p>
+                <p className="font-semibold">{goalToDisplay.title}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
