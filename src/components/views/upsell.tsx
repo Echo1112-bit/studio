@@ -17,6 +17,7 @@ const planDetails = {
     price: '$2.99',
     period: '/ week',
     discount: null,
+    tagline: 'For the price of a weekly coffee, start overcoming procrastination.',
     features: [
       '50 AI Plans per week',
       'Full access to all AI coaches',
@@ -28,6 +29,7 @@ const planDetails = {
     price: '$9.99',
     period: '/ month',
     discount: 'Save 23%',
+    tagline: 'Real change begins with consistency. Witness a procrastination-free you in 30 days.',
     features: [
       '250 AI Plans per month',
       'Full access to all AI coaches',
@@ -39,6 +41,7 @@ const planDetails = {
     price: '$99.99',
     period: '/ year',
     discount: 'Save 36%',
+    tagline: 'A single commitment to make productivity your second nature.',
     features: [
       'Unlimited AI Plans',
       'All features from Monthly plan',
@@ -54,21 +57,25 @@ export default function Upsell() {
 
   const PlanSelectorButton = ({ plan, isSelected, onSelect }: { plan: Plan; isSelected: boolean; onSelect: (plan: Plan) => void; }) => {
     const { name, price, period, discount } = planDetails[plan];
+    const isMonthly = plan === 'monthly';
     return (
       <button
         onClick={() => onSelect(plan)}
         className={cn(
-          'flex flex-col items-center justify-between flex-1 p-3 rounded-lg border-2 transition-all duration-200 text-center h-28',
+          'relative flex flex-col items-center justify-between flex-1 p-3 rounded-lg border-2 transition-all duration-200 text-center h-28',
           isSelected ? 'bg-primary/10 border-primary shadow-lg' : 'bg-secondary border-transparent hover:bg-secondary/80'
         )}
       >
+        {isMonthly && (
+            <Badge className="absolute -top-3 text-xs">⭐ Most Popular</Badge>
+        )}
         <p className="font-semibold text-sm">{name}</p>
         <div className="text-center">
             <p className="font-bold text-lg">{price}</p>
             <p className="text-xs text-muted-foreground">{period}</p>
         </div>
         <div className="h-4">
-            {discount && isSelected && <Badge variant="default" className="text-xs">{discount}</Badge>}
+            {discount && <Badge variant={isSelected ? 'default' : 'outline'} className="text-xs">{discount}</Badge>}
         </div>
       </button>
     );
@@ -97,6 +104,9 @@ export default function Upsell() {
             </div>
           </CardHeader>
           <CardContent className="space-y-6 text-center">
+            <div className='h-12'>
+                 <p className="text-sm font-semibold italic text-foreground/80 px-2">{details.tagline}</p>
+            </div>
             <ul className="space-y-3 text-left h-32 pt-4">
               {details.features.map((feature, i) => (
                 <li key={i} className="flex items-start gap-3">
