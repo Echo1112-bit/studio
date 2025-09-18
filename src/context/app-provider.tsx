@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { ReactNode } from 'react';
@@ -15,7 +16,7 @@ const defaultSettings: AppSettings = {
     showTimer: true,
     reminderTime: '9:00 AM',
     executionMode: 'focus',
-    useMockData: false,
+    useMockData: true,
 };
 
 const defaultAppData: AppData = {
@@ -751,3 +752,7 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
+
+    
+
+    
