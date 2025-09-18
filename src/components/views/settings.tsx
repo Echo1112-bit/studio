@@ -86,17 +86,6 @@ export default function Settings() {
           </div>
           
           <div className="space-y-2 rounded-lg border p-3 bg-background">
-             <div className="flex items-center justify-between">
-                <Label className="font-normal flex items-center gap-2 text-foreground">
-                    <Bell className="h-4 w-4" /> Daily Reminder: {data.settings.reminderTime}
-                </Label>
-                <Button variant="link" className="text-xs h-auto p-0" onClick={() => setIsTimePickerOpen(true)}>
-                  Change
-                </Button>
-             </div>
-          </div>
-          
-          <div className="space-y-2 rounded-lg border p-3 bg-background">
             <div className="flex items-center justify-between">
               <Label htmlFor="show-timer" className="font-normal flex items-center gap-2 text-foreground">
                 <Clock className="h-4 w-4" />
