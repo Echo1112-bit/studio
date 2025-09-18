@@ -52,19 +52,28 @@ export default function Upsell() {
   const [selectedPlan, setSelectedPlan] = useState<Plan>('monthly');
   const details = planDetails[selectedPlan];
 
-  const PlanSelectorButton = ({ plan, icon, label }: { plan: Plan; icon: React.ReactNode; label: string }) => (
-    <button
-      onClick={() => setSelectedPlan(plan)}
-      className={cn(
-        'flex-1 p-3 rounded-lg border-2 transition-all duration-200 text-center',
-        selectedPlan === plan ? 'bg-primary/10 border-primary shadow-lg' : 'bg-secondary border-transparent hover:bg-secondary/80'
-      )}
-    >
-      <div className="text-xl mb-1">{icon}</div>
-      <p className="font-semibold text-sm">{label}</p>
-    </button>
-  );
-
+  const PlanSelectorButton = ({ plan, isSelected, onSelect }: { plan: Plan; isSelected: boolean; onSelect: (plan: Plan) => void; }) => {
+    const { name, price, period, discount } = planDetails[plan];
+    return (
+      <button
+        onClick={() => onSelect(plan)}
+        className={cn(
+          'flex flex-col items-center justify-between flex-1 p-3 rounded-lg border-2 transition-all duration-200 text-center h-28',
+          isSelected ? 'bg-primary/10 border-primary shadow-lg' : 'bg-secondary border-transparent hover:bg-secondary/80'
+        )}
+      >
+        <p className="font-semibold text-sm">{name}</p>
+        <div className="text-center">
+            <p className="font-bold text-lg">{price}</p>
+            <p className="text-xs text-muted-foreground">{period}</p>
+        </div>
+        <div className="h-4">
+            {discount && isSelected && <Badge variant="default" className="text-xs">{discount}</Badge>}
+        </div>
+      </button>
+    );
+  };
+  
   return (
     <div className="flex flex-1 flex-col bg-muted relative">
       <header className="absolute top-0 right-0 p-2 z-10">
@@ -82,20 +91,13 @@ export default function Upsell() {
         <Card className="w-full max-w-sm">
           <CardHeader>
             <div className="flex justify-center gap-2">
-              <PlanSelectorButton plan="weekly" icon="👋" label="Weekly" />
-              <PlanSelectorButton plan="monthly" icon={<Star className="mx-auto" size={24} />} label="Monthly" />
-              <PlanSelectorButton plan="yearly" icon={<Gem className="mx-auto" size={24} />} label="Yearly" />
+              <PlanSelectorButton plan="weekly" isSelected={selectedPlan === 'weekly'} onSelect={setSelectedPlan} />
+              <PlanSelectorButton plan="monthly" isSelected={selectedPlan === 'monthly'} onSelect={setSelectedPlan} />
+              <PlanSelectorButton plan="yearly" isSelected={selectedPlan === 'yearly'} onSelect={setSelectedPlan} />
             </div>
           </CardHeader>
           <CardContent className="space-y-6 text-center">
-            <div className="h-24 flex flex-col items-center justify-center">
-                <div className='flex items-baseline gap-2'>
-                    <p className="text-5xl font-extrabold">{details.price}</p>
-                    <span className="text-muted-foreground font-semibold">{details.period}</span>
-                </div>
-                {details.discount && <Badge className="mt-2">{details.discount}</Badge>}
-            </div>
-            <ul className="space-y-3 text-left">
+            <ul className="space-y-3 text-left h-32 pt-4">
               {details.features.map((feature, i) => (
                 <li key={i} className="flex items-start gap-3">
                   <Check className="h-5 w-5 text-green-500 mt-0.5 shrink-0" />
