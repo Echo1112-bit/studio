@@ -17,7 +17,7 @@ const FREE_PLANS_LIMIT = 8;
 const defaultSettings: AppSettings = {
     showTimer: true,
     reminderTime: '9:00 AM',
-    executionMode: 'focus',
+    executionMode: 'checklist',
     useMockData: false,
     subscriptionStatus: 'free',
     freePlansUsed: 0,
@@ -280,7 +280,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }, 0);
     
     const totalGoals = allGoals.length;
-    const totalSteps = allGoals.reduce((sum, goal) => sum + goal.actionPlan.steps.length, 0);
+    const totalSteps = allGoals.reduce((sum, goal) => sum + (goal.actionPlan?.steps.length || 0), 0);
     const avgStepsPerGoal = totalGoals > 0 ? totalSteps / totalGoals : 0;
     const totalCompletedSteps = allGoals.reduce((sum, goal) => sum + goal.completedSteps.length, 0);
 
@@ -351,24 +351,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           currentDate: currentDate,
         });
       }
-
-      // The full ActionPlan is now nested inside planResult.actionPlan
-      // For compatibility, we'll keep a top-level actionPlan property on the Goal object,
-      // but the source of truth is planResult.
-      const actionPlanForGoal: ActionPlan = planResult.actionPlan || {
-        steps: planResult.guidancePlan?.steps.map((s, i) => ({ ...s, stepNumber: i + 1 })) || [],
-        totalTimeEstimate: '',
-        coachComment: planResult.guidancePlan?.coachComment || planResult.rejectionResponse?.message || '',
-        targetDate: new Date().toISOString().split('T')[0],
-        recommendedMode: 'checklist',
-      };
       
       const newGoal: Goal = {
         id: new Date().toISOString(),
         title,
         coachId: data.coachId,
         planResult: planResult,
-        actionPlan: actionPlanForGoal, // For compatibility
         status: 'in-progress',
         createdAt: new Date().toISOString(),
         currentStepIndex: -1,
@@ -381,8 +369,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
       
       let targetStatus: AppStatus = 'action_plan';
-      if(planResult.classification === 'safe' && planResult.actionPlan?.recommendedMode === 'checklist') {
-        targetStatus = 'checklist_execution'
+      if (planResult.classification === 'safe') {
+        const recommendedMode = planResult.actionPlan?.recommendedMode || data.settings.executionMode;
+        if (recommendedMode === 'checklist') {
+            targetStatus = 'checklist_execution';
+        } else {
+            targetStatus = 'action_plan'; // Will go to execution from action_plan view
+        }
       }
 
       updateData({ 
@@ -412,7 +405,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const markGoalAsComplete = useCallback((goalId: string) => {
       const newGoals = data.goals.map(g => {
           if(g.id === goalId) {
-              const allStepNumbers = g.actionPlan.steps.map(s => s.stepNumber);
+              const allStepNumbers = g.planResult.actionPlan?.steps.map(s => s.stepNumber) || [];
               return {
                   ...g,
                   status: 'completed' as const,
@@ -432,11 +425,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (!data.activeGoalId) return;
     
     const activeGoal = data.goals.find(g => g.id === data.activeGoalId);
-    if (!activeGoal) return;
+    if (!activeGoal || !activeGoal.planResult.actionPlan) return;
 
     let firstUncompletedIndex = -1;
-    for (let i = 0; i < activeGoal.actionPlan.steps.length; i++) {
-        if (!activeGoal.completedSteps.includes(activeGoal.actionPlan.steps[i].stepNumber)) {
+    for (let i = 0; i < activeGoal.planResult.actionPlan.steps.length; i++) {
+        if (!activeGoal.completedSteps.includes(activeGoal.planResult.actionPlan.steps[i].stepNumber)) {
             firstUncompletedIndex = i;
             break;
         }
@@ -451,18 +444,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         g.id === data.activeGoalId ? {...g, currentStepIndex: firstUncompletedIndex} : g
     );
 
-    const targetStatus: AppStatus = activeGoal.planResult.actionPlan?.recommendedMode === 'focus' ? 'execution' : 'checklist_execution';
+    const targetStatus: AppStatus = data.settings.executionMode === 'focus' ? 'execution' : 'checklist_execution';
     updateData({ appStatus: targetStatus, goals: newGoals });
-  }, [updateData, data.activeGoalId, data.goals, markGoalAsComplete]);
+  }, [updateData, data.activeGoalId, data.goals, markGoalAsComplete, data.settings.executionMode]);
 
   const continueGoal = useCallback((goalId: string) => {
     const goalToContinue = data.goals.find(g => g.id === goalId);
     if(goalToContinue){
       let goalUpdate = { ...goalToContinue };
+      const actionPlan = goalToContinue.planResult.actionPlan;
+      if (!actionPlan) return; // Should not happen for continuable goals
 
       let firstUncompletedIndex = -1;
-      for (let i = 0; i < goalUpdate.actionPlan.steps.length; i++) {
-        if (!goalUpdate.completedSteps.includes(goalUpdate.actionPlan.steps[i].stepNumber)) {
+      for (let i = 0; i < actionPlan.steps.length; i++) {
+        if (!goalUpdate.completedSteps.includes(actionPlan.steps[i].stepNumber)) {
           firstUncompletedIndex = i;
           break;
         }
@@ -478,17 +473,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       } else {
         goalUpdate.currentStepIndex = firstUncompletedIndex;
         const newGoals = data.goals.map(g => g.id === goalId ? goalUpdate : g);
-        const targetStatus = goalToContinue.planResult.actionPlan?.recommendedMode === 'focus' ? 'execution' : 'checklist_execution';
+        const targetStatus = data.settings.executionMode === 'focus' ? 'execution' : 'checklist_execution';
         updateData({ goals: newGoals, activeGoalId: goalId, appStatus: targetStatus, coachId: goalToContinue.coachId });
       }
     }
-  }, [data.goals, updateData]);
+  }, [data.goals, updateData, data.settings.executionMode]);
   
   const completeStep = useCallback((timeSpent: number) => {
-    if (!activeGoal) return;
+    if (!activeGoal || !activeGoal.planResult.actionPlan) return;
     const newGoals = data.goals.map(g => {
         if (g.id === data.activeGoalId) {
-            const completedStepNumber = g.actionPlan.steps[g.currentStepIndex].stepNumber;
+            const completedStepNumber = g.planResult.actionPlan!.steps[g.currentStepIndex].stepNumber;
             const updatedCompletedSteps = [...g.completedSteps, completedStepNumber];
             return {
                 ...g,
@@ -507,11 +502,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [updateData, activeGoal, data.goals, data.activeGoalId]);
 
   const nextStep = useCallback(async () => {
-    if (!activeGoal || !coach) return;
+    if (!activeGoal || !coach || !activeGoal.planResult.actionPlan) return;
     
     let nextUncompletedIndex = -1;
-    for(let i = 0; i < activeGoal.actionPlan.steps.length; i++) {
-        const step = activeGoal.actionPlan.steps[i];
+    for(let i = 0; i < activeGoal.planResult.actionPlan.steps.length; i++) {
+        const step = activeGoal.planResult.actionPlan.steps[i];
         if(!activeGoal.completedSteps.includes(step.stepNumber)) {
             nextUncompletedIndex = i;
             break;
@@ -685,6 +680,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [data.settings, updateData]);
   
   const toggleStepCompletion = useCallback((goalId: string, stepNumber: number) => {
+    const goal = data.goals.find(g => g.id === goalId);
+    if (!goal || !goal.planResult.actionPlan) return;
+
     const newGoals = data.goals.map(g => {
         if (g.id === goalId) {
             const completedSteps = g.completedSteps || [];
@@ -693,7 +691,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 ? completedSteps.filter(sn => sn !== stepNumber) 
                 : [...completedSteps, stepNumber];
             
-            const allStepsCompleted = g.actionPlan.steps.every(step => newCompletedSteps.includes(step.stepNumber));
+            const allStepsCompleted = g.planResult.actionPlan!.steps.every(step => newCompletedSteps.includes(step.stepNumber));
             
             let status: Goal['status'] = g.status;
             let completedAt = g.completedAt;
@@ -720,7 +718,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const toggleStepInChecklist = useCallback(async (goalId: string, stepNumber: number) => {
     const goal = data.goals.find(g => g.id === goalId);
-    if (!goal) return;
+    if (!goal || !goal.planResult.actionPlan) return;
 
     const isCompleting = !goal.completedSteps.includes(stepNumber);
     
@@ -745,8 +743,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         } else {
             try {
                 const updatedGoal = optimisticGoals.find(g => g.id === goalId)!;
-                const completedStep = updatedGoal.actionPlan.steps.find(s => s.stepNumber === stepNumber)!;
-                const remainingStepsCount = updatedGoal.actionPlan.steps.length - updatedGoal.completedSteps.length;
+                const completedStep = updatedGoal.planResult.actionPlan!.steps.find(s => s.stepNumber === stepNumber)!;
+                const remainingStepsCount = updatedGoal.planResult.actionPlan!.steps.length - updatedGoal.completedSteps.length;
                 const coachForGoal = coaches[updatedGoal.coachId];
 
                 if (remainingStepsCount > 0) {
@@ -773,7 +771,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
         
         const finalUpdatedGoal = optimisticGoals.find(g => g.id === goalId)!;
-        const allStepsCompleted = finalUpdatedGoal.actionPlan.steps.every(step =>
+        const allStepsCompleted = finalUpdatedGoal.planResult.actionPlan!.steps.every(step =>
             finalUpdatedGoal.completedSteps.includes(step.stepNumber)
         );
 
