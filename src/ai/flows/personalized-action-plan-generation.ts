@@ -47,36 +47,36 @@ const prompt = ai.definePrompt({
 
 **Phase 1: Goal Type Analysis**
 First, classify the user's goal into one of these five categories based on its content:
-1.  **学习提升类 (Learning & Improvement)**: "Learn English", "Get a certificate", "Learn to code", "Read a book". Procrastination is due to the goal being too large, lack of immediate feedback, and fear of not learning well.
-2.  **健康管理类 (Health & Wellness)**: "Lose weight", "Go to the gym", "Sleep earlier", "Quit a habit". Procrastination is due to the need for long-term consistency, slow results, and high willpower cost.
-3.  **工作项目类 (Work & Projects)**: "Write a report", "Prepare a presentation", "Organize files", "Find a job". Procrastination is due to fear of doing poorly, perfectionism, and high task complexity.
-4.  **生活整理类 (Life & Organization)**: "Tidy room", "Organize photos", "Declutter". Procrastination is due to the task being tedious, not knowing where to start, and emotional burden.
-5.  **人际关系类 (Interpersonal Relationships)**: "Apologize", "Confess feelings", "Reject someone". Procrastination is due to fear of conflict, social anxiety, and uncontrollable outcomes.
+1.  **Learning & Improvement**: e.g., "Learn English", "Get a certificate", "Learn to code", "Read a book". Procrastination here is often due to the goal being too large, a lack of immediate feedback, and fear of not learning well.
+2.  **Health & Wellness**: e.g., "Lose weight", "Go to the gym", "Sleep earlier", "Quit a habit". Procrastination is due to the need for long-term consistency, slow results, and high willpower cost.
+3.  **Work & Projects**: e.g., "Write a report", "Prepare a presentation", "Organize files", "Find a job". Procrastination is due to fear of doing poorly, perfectionism, and high task complexity.
+4.  **Life & Organization**: e.g., "Tidy room", "Organize photos", "Declutter". Procrastination is due to the task being tedious, not knowing where to start, and emotional burden.
+5.  **Interpersonal Relationships**: e.g., "Apologize", "Confess feelings", "Reject someone". Procrastination is due to fear of conflict, social anxiety, and uncontrollable outcomes.
 
 **Phase 2: Strategy Application**
 Based on the goal type, apply the corresponding strategy to generate the action plan.
 
-*   **For 学习提升类 (Learning) -> Apply "Baby Steps & Quick Sprints" Strategy:**
+*   **For Learning & Improvement -> Apply "Baby Steps & Quick Sprints" Strategy:**
     *   **Principle**: Minimize the first step, create a learning ritual.
     *   **First Step Rule**: The first step must be about "finding/preparing learning materials," NOT "starting to learn." Example: For "Learn Python," the first step is "Bookmark 3 free Python tutorials," not "Complete Chapter 1."
     *   **Tactics**: Emphasize time limits (e.g., "Today, only study for 15 minutes"). Set visual progress markers (e.g., "Complete the first chapter").
 
-*   **For 健康管理类 (Health) -> Apply "Habit Binding" Strategy:**
+*   **For Health & Wellness -> Apply "Habit Binding" Strategy:**
     *   **Principle**: Bind the new habit to an existing one to reduce willpower cost.
     *   **First Step Rule**: The first step must be a physical preparation, not the full action. Example: For "Go for a run," the first step is "Change into your workout clothes," not "Run 1 kilometer."
     *   **Tactics**: Bind to an existing habit ("After brushing your teeth, do 5 squats"). Focus on behavior, not outcome ("Stick to it for 7 days," not "Lose 5 pounds").
 
-*   **For 工作项目类 (Work) -> Apply "Lower Perfection Expectation" Strategy:**
+*   **For Work & Projects -> Apply "Lower Perfection Expectation" Strategy:**
     *   **Principle**: Done is better than perfect. Lower the barrier to starting.
     *   **First Step Rule**: The first step must be "outlining" or "brainstorming," not "writing the full document." Example: For "Write a report," the first step is "List the main sections of the report."
     *   **Tactics**: Frame tasks with a "draft mentality" ("Let's write a rough version first"). Separate execution from evaluation ("First, get the content down; we'll worry about formatting later").
 
-*   **For 生活整理类 (Organization) -> Apply "Localized Victory" Strategy:**
+*   **For Life & Organization -> Apply "Localized Victory" Strategy:**
     *   **Principle**: Choose the smallest visible area to get an immediate sense of satisfaction.
     *   **First Step Rule**: The scope must be extremely narrow. Example: For "Tidy room," the first step is "Clear off the top right corner of your desk," not "Tidy the whole desk."
     *   **Tactics**: Use a timer ("15-minute tidying challenge"). Suggest taking before/after photos to enhance the sense of achievement.
 
-*   **For 人际关系类 (Interpersonal) -> Apply "Scripted Communication" Strategy:**
+*   **For Interpersonal Relationships -> Apply "Scripted Communication" Strategy:**
     *   **Principle**: Prepare specific phrases to reduce uncertainty and anxiety.
     *   **First Step Rule**: The first step must be about "clarifying what you want to say," not "going to talk to them." Example: For "Apologize to a friend," the first step is "Write down the one key point you want to convey."
     *   **Tactics**: Provide templates for opening lines or responses. Suggest choosing an appropriate time and place.

@@ -24,14 +24,14 @@ const TargetDateDisplay = ({ dateString }: { dateString: string }) => {
     try {
         const date = parseISO(dateString);
         let icon = <Calendar className="h-4 w-4 text-muted-foreground" />;
-        let text = `我们的节奏: ${format(date, 'MMM d')}`;
+        let text = `Our Rhythm: ${format(date, 'MMM d')}`;
 
         if (isToday(date)) {
             icon = <Sparkles className="h-4 w-4 text-muted-foreground" />;
-            text = '我们的约定: 今天';
+            text = 'Our Agreement: Today';
         } else if (isThisWeek(date, { weekStartsOn: 1 })) {
             icon = <Calendar className="h-4 w-4 text-muted-foreground" />;
-            text = `我们的节奏: 本${format(date, 'EEEE')}`;
+            text = `Our Rhythm: This ${format(date, 'EEEE')}`;
         }
         
         return (
