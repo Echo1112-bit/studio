@@ -1,4 +1,3 @@
-
 'use client';
 
 import type { ReactNode } from 'react';
@@ -11,12 +10,18 @@ import { useAuth } from './auth-provider';
 import { isSameDay, startOfWeek, differenceInCalendarDays, startOfToday, parseISO, format } from 'date-fns';
 
 const LOCAL_STORAGE_KEY_PREFIX = 'pro-coach-ai-data-v4';
+const FREE_PLANS_LIMIT = 8;
 
 const defaultSettings: AppSettings = {
     showTimer: true,
     reminderTime: '9:00 AM',
     executionMode: 'focus',
     useMockData: false,
+    subscriptionStatus: 'free',
+    freePlansUsed: 0,
+    consecutiveActiveDays: 0,
+    lastActiveDate: new Date(0).toISOString().split('T')[0],
+    completedGoalsInaRow: 0,
 };
 
 const defaultAppData: AppData = {
@@ -86,6 +91,8 @@ interface AppContextType {
   exitSettings: () => void;
   viewCoachDetails: () => void;
   exitCoachDetails: () => void;
+  viewUpsell: () => void;
+  exitUpsell: () => void;
   deleteGoal: (goalId: string) => void;
   updateSetting: <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => void;
   toggleStepCompletion: (goalId: string, stepNumber: number) => void;
@@ -102,6 +109,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [isInitialized, setIsInitialized] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const { toast } = useToast();
+  const [previousAppStatus, setPreviousAppStatus] = useState<AppStatus>('loading');
 
   const getLocalStorageKey = useCallback(() => {
     if (!user) return null;
@@ -120,35 +128,64 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     if (isInitialized && user) return;
 
+    let loadedData: AppData;
     try {
       const storedData = localStorage.getItem(key);
       if (storedData) {
         const parsedData: AppData = JSON.parse(storedData);
-        // Always start at goal input page after login
-        parsedData.appStatus = parsedData.coachId ? 'goal_input' : 'coach_selection';
-        parsedData.activeGoalId = undefined; // Clear any active goal from previous session
-        
-        parsedData.goals.forEach(g => {
-            if(!g.completedSteps) {
-                g.completedSteps = g.stepHistory.map(h => h.stepIndex + 1);
-            }
-        });
-
         parsedData.settings = { ...defaultSettings, ...parsedData.settings };
-        parsedData.bestStreak = parsedData.bestStreak || 0;
-        setData(parsedData);
+        loadedData = parsedData;
       } else {
-        const initialStatus = coachList.length > 0 ? 'coach_selection' : 'loading';
-        setData({ ...defaultAppData, appStatus: initialStatus });
+        loadedData = { ...defaultAppData, appStatus: 'coach_selection' };
       }
     } catch (error) {
       console.error('Failed to load data from local storage', error);
-      setData({ ...defaultAppData, appStatus: 'coach_selection' });
+      loadedData = { ...defaultAppData, appStatus: 'coach_selection' };
     }
+
+    // Always start at goal input page after login
+    loadedData.appStatus = loadedData.coachId ? 'goal_input' : 'coach_selection';
+    loadedData.activeGoalId = undefined; // Clear any active goal from previous session
+    loadedData.showStreakUpsell = false;
+
+    // Check for 7-day streak
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
+    const lastActiveDate = new Date(loadedData.settings.lastActiveDate);
+    const diffDays = differenceInCalendarDays(today, lastActiveDate);
+
+    let consecutiveDays = loadedData.settings.consecutiveActiveDays;
+    if (diffDays === 1) {
+      consecutiveDays++;
+    } else if (diffDays > 1) {
+      consecutiveDays = 1;
+    }
+    
+    if (consecutiveDays >= 7 && loadedData.settings.subscriptionStatus === 'free') {
+        toast({
+            title: `Welcome back for Day ${consecutiveDays}!`,
+            description: "You're building an amazing habit. Ready to lock it in with Pro?",
+            duration: 10000,
+            action: (
+                <button
+                    className="text-sm font-bold text-primary"
+                    onClick={() => updateData({ appStatus: 'upsell' })}
+                >
+                    Upgrade
+                </button>
+            ),
+        });
+    }
+    
+    loadedData.settings.consecutiveActiveDays = consecutiveDays;
+    loadedData.settings.lastActiveDate = todayStr;
+    
+    setData(loadedData);
+
     if (user) {
         setIsInitialized(true);
     }
-  }, [user, getLocalStorageKey, isInitialized]);
+  }, [user, getLocalStorageKey, isInitialized, toast]);
 
   useEffect(() => {
     const key = getLocalStorageKey();
@@ -248,7 +285,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
 
   const updateData = useCallback((newData: Partial<AppData>) => {
-    setData((prev) => ({ ...prev, ...newData }));
+    setData((prev) => {
+        if(newData.appStatus && newData.appStatus !== prev.appStatus) {
+            setPreviousAppStatus(prev.appStatus);
+        }
+        return { ...prev, ...newData };
+    });
   }, []);
 
   const todayGoals = useMemo(() => {
@@ -265,13 +307,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const setGoal = useCallback(async (title: string) => {
     if (!data.coachId) return;
+
+    if (data.settings.subscriptionStatus === 'free' && data.settings.freePlansUsed >= FREE_PLANS_LIMIT) {
+        updateData({ appStatus: 'upsell' });
+        return;
+    }
+
     updateData({ appStatus: 'generating_plan' });
 
     try {
       let plan: ActionPlan;
       if (data.settings.useMockData) {
         plan = mockActionPlan;
-        // Simulate network delay for a better UX
         await new Promise(resolve => setTimeout(resolve, 1000));
         toast({
           title: "Mock Mode Enabled",
@@ -300,13 +347,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       };
       
       const newGoals = [...data.goals, newGoal];
+      const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
       
       const targetStatus: AppStatus = data.settings.executionMode === 'focus' ? 'action_plan' : 'checklist_execution';
 
       updateData({ 
         goals: newGoals,
         activeGoalId: newGoal.id,
-        appStatus: targetStatus
+        appStatus: targetStatus,
+        settings: newSettings,
       });
 
     } catch (error: any) {
@@ -360,8 +409,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
     
     if (firstUncompletedIndex === -1) {
-        // This case should ideally not happen if startPlan is called on an in-progress goal,
-        // but as a fallback, we can treat it as completed.
         markGoalAsComplete(data.activeGoalId);
         return;
     }
@@ -455,27 +502,34 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             console.error("Failed to get final celebration message", error);
         }
 
-       const newGoals = data.goals.map(g => 
-        g.id === data.activeGoalId ? {
-            ...g, 
-            status: 'completed' as 'completed', 
-            completedAt: new Date().toISOString(),
-            currentStepIndex: -1
-        } : g
-      );
-      updateData({ 
-          appStatus: 'final_celebration', 
-          goals: newGoals,
-          bestStreak: Math.max(data.bestStreak || 0, stats.streak),
-          finalCelebrationMessage: finalCelebrationMessage,
-      });
+        const newGoalsInaRow = data.settings.completedGoalsInaRow + 1;
+        const showStreakUpsell = newGoalsInaRow >= 3 && data.settings.subscriptionStatus === 'free';
+        
+        const newGoals = data.goals.map(g => 
+            g.id === data.activeGoalId ? {
+                ...g, 
+                status: 'completed' as 'completed', 
+                completedAt: new Date().toISOString(),
+                currentStepIndex: -1
+            } : g
+        );
+
+        updateData({ 
+            appStatus: 'final_celebration', 
+            goals: newGoals,
+            bestStreak: Math.max(data.bestStreak || 0, stats.streak),
+            finalCelebrationMessage: finalCelebrationMessage,
+            settings: { ...data.settings, completedGoalsInaRow: newGoalsInaRow },
+            showStreakUpsell,
+        });
     }
-  }, [activeGoal, coach, data.goals, data.activeGoalId, updateData, data.bestStreak, stats.streak]);
+  }, [activeGoal, coach, data.goals, data.activeGoalId, data.settings, updateData, data.bestStreak, stats.streak]);
 
   const setNewGoal = useCallback(() => {
     updateData({
       appStatus: 'goal_input',
       activeGoalId: undefined,
+      showStreakUpsell: false,
     });
   }, [updateData]);
   
@@ -485,7 +539,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         appStatus: 'goal_input', 
         activeGoalId: undefined, 
         coachId: currentCoachId,
-        bestStreak: Math.max(data.bestStreak || 0, stats.streak)
+        bestStreak: Math.max(data.bestStreak || 0, stats.streak),
+        showStreakUpsell: false,
     });
   }, [updateData, data.coachId, data.bestStreak, stats.streak]);
 
@@ -551,6 +606,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
     updateData({ appStatus: 'goal_input' });
   }, [updateData, data.activeGoalId, data.goals]);
+  
+  const viewUpsell = useCallback(() => {
+    updateData({ appStatus: 'upsell' });
+  }, [updateData]);
+
+  const exitUpsell = useCallback(() => {
+    updateData({ appStatus: previousAppStatus });
+  }, [updateData, previousAppStatus]);
+
 
   const viewCoachDetails = useCallback(() => {
     updateData({ appStatus: 'coach_details' });
@@ -567,8 +631,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (data.activeGoalId === goalId) {
       newActiveGoalId = undefined;
     }
-    updateData({ goals: newGoals, activeGoalId: newActiveGoalId });
-  }, [data.goals, data.activeGoalId, updateData]);
+    // If a completed goal is deleted, we reset the consecutive completed counter
+    const goalToDelete = data.goals.find(g => g.id === goalId);
+    const newSettings = {...data.settings};
+    if (goalToDelete?.status === 'completed') {
+        newSettings.completedGoalsInaRow = 0;
+    }
+
+    updateData({ goals: newGoals, activeGoalId: newActiveGoalId, settings: newSettings });
+  }, [data.goals, data.activeGoalId, data.settings, updateData]);
 
   const updateSetting = useCallback(<K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
     updateData({
@@ -619,7 +690,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     const isCompleting = !goal.completedSteps.includes(stepNumber);
     
-    // Optimistically update UI first
     const optimisticGoals = data.goals.map(g => {
         if (g.id === goalId) {
             const newCompletedSteps = isCompleting
@@ -660,7 +730,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 }
             } catch (error) {
                 console.error("Failed to generate feedback:", error);
-                // Don't revert, but notify the user
                 toast({
                     variant: 'destructive',
                     title: 'Feedback Error',
@@ -669,7 +738,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             }
         }
         
-        // Final check for completion, happens regardless of feedback success
         const finalUpdatedGoal = optimisticGoals.find(g => g.id === goalId)!;
         const allStepsCompleted = finalUpdatedGoal.actionPlan.steps.every(step =>
             finalUpdatedGoal.completedSteps.includes(step.stepNumber)
@@ -689,6 +757,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     console.error("Failed to get final celebration message", error);
                 }
             }
+            
+            const newGoalsInaRow = data.settings.completedGoalsInaRow + 1;
+            const showStreakUpsell = newGoalsInaRow >= 3 && data.settings.subscriptionStatus === 'free';
 
             const finalGoals = optimisticGoals.map(g => g.id === goalId ? {
                 ...g,
@@ -701,10 +772,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 appStatus: 'final_celebration',
                 bestStreak: Math.max(data.bestStreak || 0, stats.streak),
                 finalCelebrationMessage: finalCelebrationMessage,
+                settings: { ...data.settings, completedGoalsInaRow: newGoalsInaRow },
+                showStreakUpsell,
             });
         }
+    } else {
+        // If un-checking a step, reset the consecutive completed goals counter
+        updateData({ settings: { ...data.settings, completedGoalsInaRow: 0 } });
     }
-  }, [data.goals, data.settings.useMockData, updateData, toast, data.bestStreak, stats.streak]);
+  }, [data.goals, data.settings, updateData, toast, data.bestStreak, stats.streak]);
 
   const addTimeToGoal = useCallback((seconds: number) => {
       if (!activeGoal || seconds === 0) return;
@@ -752,6 +828,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     exitSettings,
     viewCoachDetails,
     exitCoachDetails,
+    viewUpsell,
+    exitUpsell,
     deleteGoal,
     updateSetting,
     toggleStepCompletion,
@@ -770,7 +848,3 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
-
-    
-
-    

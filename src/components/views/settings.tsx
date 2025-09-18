@@ -20,11 +20,12 @@ import { useAppContext } from '@/context/app-provider';
 import { useAuth } from '@/context/auth-provider';
 import { coachList, coaches } from '@/lib/coaches';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut, TestTube2 } from 'lucide-react';
+import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut, TestTube2, Sparkles } from 'lucide-react';
 import { TimePickerSheet } from '@/components/time-picker-sheet';
+import { Card } from '../ui/card';
 
 export default function Settings() {
-  const { data, coach: currentCoach, toggleDarkMode, setCoach, resetApp, updateSetting, exitSettings } = useAppContext();
+  const { data, coach: currentCoach, toggleDarkMode, setCoach, resetApp, updateSetting, exitSettings, viewUpsell } = useAppContext();
   const { signOut } = useAuth();
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
 
@@ -43,7 +44,22 @@ export default function Settings() {
         </Button>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 space-y-6">
+        {data.settings.subscriptionStatus === 'free' && (
+          <Card 
+            className="p-4 bg-gradient-to-tr from-primary/10 to-transparent border-primary/50 cursor-pointer hover:shadow-lg transition-shadow"
+            onClick={viewUpsell}
+          >
+            <div className='flex items-center justify-between'>
+              <div>
+                <h3 className="font-bold text-lg flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> Upgrade to Pro</h3>
+                <p className="text-sm text-muted-foreground">Unlock unlimited plans and advanced features.</p>
+              </div>
+              <Button size="sm">Upgrade</Button>
+            </div>
+          </Card>
+        )}
+        
         <div className="space-y-4">
             <h3 className="font-semibold text-foreground px-1">Switch Coach</h3>
             <div className="grid grid-cols-2 gap-2">

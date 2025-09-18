@@ -14,6 +14,7 @@ import Settings from '@/components/views/settings';
 import Login from '@/components/views/login';
 import ChecklistExecution from '@/components/views/checklist-execution';
 import CoachDetails from '@/components/views/coach-details';
+import Upsell from '@/components/views/upsell';
 import { Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -71,6 +72,8 @@ export default function Home() {
         return <PersonalCenter />;
       case 'settings':
         return <Settings />;
+      case 'upsell':
+        return <Upsell />;
       default:
         return (
            <div className="flex flex-1 flex-col items-center justify-center">

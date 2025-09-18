@@ -14,6 +14,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { ExecutionMode } from '@/lib/types';
 
 
+const FREE_PLANS_LIMIT = 8;
+
 export default function GoalInput() {
   const { data, setGoal, viewArchive, viewPersonalCenter, coach, viewSettings, setCoach, updateSetting, viewCoachDetails } = useAppContext();
   const [goalText, setGoalText] = useState('');
@@ -21,6 +23,7 @@ export default function GoalInput() {
   const { toast } = useToast();
 
   const displayCoach = coach || (data.coachId ? coaches[data.coachId] : coachList[0]);
+  const plansLeft = FREE_PLANS_LIMIT - data.settings.freePlansUsed;
 
   const handleGenerate = () => {
     if (goalText.trim()) {
@@ -103,7 +106,7 @@ export default function GoalInput() {
                         className="text-base resize-none"
                         rows={3}
                     />
-                    <div className="flex justify-center items-center">
+                    <div className="space-y-2">
                         <Button
                             onClick={handleGenerate}
                             disabled={!goalText.trim()}
@@ -112,6 +115,11 @@ export default function GoalInput() {
                         >
                             Create Plan
                         </Button>
+                        {data.settings.subscriptionStatus === 'free' && plansLeft <= 3 && (
+                            <p className="text-center text-xs text-muted-foreground">
+                                You have {plansLeft} free plan{plansLeft === 1 ? '' : 's'} left.
+                            </p>
+                        )}
                     </div>
                 </CardContent>
             </Card>

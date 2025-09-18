@@ -76,13 +76,19 @@ export type AppStatus =
   | 'personal_center'
   | 'settings'
   | 'checklist_execution'
-  | 'coach_details';
+  | 'coach_details'
+  | 'upsell';
 
 export interface AppSettings {
     showTimer: boolean;
     reminderTime: string;
     executionMode: ExecutionMode;
     useMockData: boolean;
+    subscriptionStatus: 'free' | 'pro';
+    freePlansUsed: number;
+    consecutiveActiveDays: number;
+    lastActiveDate: string; // ISO date string YYYY-MM-DD
+    completedGoalsInaRow: number;
 }
 
 export interface AppData {
@@ -94,6 +100,7 @@ export interface AppData {
   settings: AppSettings;
   bestStreak: number;
   finalCelebrationMessage?: string;
+  showStreakUpsell?: boolean;
 }
 
 
