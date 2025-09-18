@@ -2,12 +2,11 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Clock, Settings } from 'lucide-react';
+import { ArrowLeft, Clock, Settings, Calendar, Sparkles } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,6 +17,34 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { format, isToday, isThisWeek, parseISO } from 'date-fns';
+
+
+const TargetDateDisplay = ({ dateString }: { dateString: string }) => {
+    try {
+        const date = parseISO(dateString);
+        let icon = <Calendar className="h-4 w-4" />;
+        let text = `Our Pace: ${format(date, 'MMM d')}`;
+
+        if (isToday(date)) {
+            icon = <Sparkles className="h-4 w-4" />;
+            text = 'Our Focus: Today';
+        } else if (isThisWeek(date, { weekStartsOn: 1 })) {
+            icon = <Calendar className="h-4 w-4" />;
+            text = `Our Rhythm: This ${format(date, 'EEEE')}`;
+        }
+        
+        return (
+             <p className="text-sm font-semibold flex items-center gap-2">
+                {icon} {text}
+            </p>
+        );
+    } catch (error) {
+        // Fallback for invalid date string
+        return null;
+    }
+};
+
 
 export default function ActionPlan() {
   const { activeGoal, coach, startPlan, backToGoalInput, viewSettings } = useAppContext();
@@ -51,7 +78,8 @@ export default function ActionPlan() {
             </div>
             
              <Card>
-                <CardContent className="p-3">
+                <CardContent className="p-3 grid grid-cols-2 gap-2">
+                    <TargetDateDisplay dateString={activeGoal.actionPlan.targetDate} />
                     <p className="text-sm font-semibold flex items-center gap-2">
                         <Clock className="h-4 w-4" /> {activeGoal.actionPlan.totalTimeEstimate}
                     </p>

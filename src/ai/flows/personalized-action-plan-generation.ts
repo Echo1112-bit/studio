@@ -30,7 +30,7 @@ const ActionPlanOutputSchema = z.object({
   ).min(6).max(10).describe('A list of action steps (between 6 and 10) with guidance.'),
   totalTimeEstimate: z.string().describe('The estimated total time to complete all steps, phrased as "Takes about X minutes of focused work" (e.g., "Takes about 45 minutes of focused work").'),
   coachComment: z.string().describe('A very concise introductory comment (10-20 words) from the coach that provides both an emotional value and an actionable tip related to the user\'s goal.'),
-  targetDate: z.string().describe("The most appropriate date for this goal to be accomplished, in 'YYYY-MM-DD' format. If the goal mentions a specific future date (e.g., 'next Friday', 'tomorrow'), use that date. If it's a general task without a date, assume it's for the current day."),
+  targetDate: z.string().describe("The most appropriate date for this goal to be accomplished, in 'YYYY-MM-DD' format. First, check if the goal mentions a specific future date (e.g., 'next Friday', 'tomorrow'). If so, calculate and use that date. If the goal is general without a date, analyze its scope. For small, quick tasks (e.g., 'answer an email'), set it to the current day. For medium tasks (e.g., 'clean the house'), set it a few days in the future or for the upcoming weekend. For large, long-term goals (e.g., 'learn a new language'), set a date for the end of the week or month."),
   recommendedMode: z.enum(['focus', 'checklist']).describe("The recommended execution mode. Use 'focus' for short, simple, or single-session tasks. Use 'checklist' for longer, multi-step projects or tasks that benefit from seeing the full plan."),
 });
 export type ActionPlanOutput = z.infer<typeof ActionPlanOutputSchema>;
