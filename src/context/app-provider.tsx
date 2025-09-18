@@ -301,7 +301,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       
       const newGoals = [...data.goals, newGoal];
       
-      const targetStatus: AppStatus = plan.recommendedMode === 'focus' ? 'action_plan' : 'checklist_execution';
+      const targetStatus: AppStatus = data.settings.executionMode === 'focus' ? 'action_plan' : 'checklist_execution';
+
       updateData({ 
         goals: newGoals,
         activeGoalId: newGoal.id,
@@ -323,7 +324,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       });
       updateData({ appStatus: 'goal_input' });
     }
-  }, [data.coachId, data.goals, data.settings.useMockData, updateData, toast]);
+  }, [data.coachId, data.goals, data.settings, updateData, toast]);
 
   const markGoalAsComplete = useCallback((goalId: string) => {
       const newGoals = data.goals.map(g => {
