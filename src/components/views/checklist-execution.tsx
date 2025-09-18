@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Clock, Settings, CheckCircle2, Circle, Pause, Play } from 'lucide-react';
+import { ArrowLeft, Clock, Settings, CheckCircle2, Circle, Pause, Play, Calendar, Sparkles } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,6 +20,38 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
+import { format, isToday, isThisWeek, parseISO } from 'date-fns';
+
+
+const TargetDateDisplay = ({ dateString }: { dateString: string }) => {
+    try {
+        const date = parseISO(dateString);
+        let icon = <Calendar className="h-4 w-4 text-muted-foreground" />;
+        let text = `Our Rhythm: ${format(date, 'MMM d')}`;
+
+        if (isToday(date)) {
+            icon = <Sparkles className="h-4 w-4 text-muted-foreground" />;
+            text = 'Our Agreement: Today';
+        } else if (isThisWeek(date, { weekStartsOn: 1 })) {
+            icon = <Calendar className="h-4 w-4 text-muted-foreground" />;
+            text = `Our Rhythm: This ${format(date, 'EEEE')}`;
+        }
+        
+        return (
+             <p className="text-sm font-semibold flex items-center gap-2">
+                {icon} {text}
+            </p>
+        );
+    } catch (error) {
+        // Fallback for invalid date string
+        return (
+            <p className="text-sm font-semibold flex items-center gap-2">
+                <Calendar className="h-4 w-4 text-muted-foreground" />
+                {dateString}
+            </p>
+        );
+    }
+};
 
 
 export default function ChecklistExecution() {
@@ -85,10 +117,11 @@ export default function ChecklistExecution() {
               </div>
             </div>
             
-             <Card>
-                <CardContent className="p-3">
-                    <p className="text-sm font-semibold flex items-center gap-2">
-                        <Clock className="h-4 w-4" /> {activeGoal.actionPlan.totalTimeEstimate}
+            <Card>
+                <CardContent className="p-3 space-y-2 text-sm">
+                    <TargetDateDisplay dateString={activeGoal.actionPlan.targetDate} />
+                    <p className="font-semibold flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-muted-foreground" /> {activeGoal.actionPlan.totalTimeEstimate}
                     </p>
                 </CardContent>
             </Card>
