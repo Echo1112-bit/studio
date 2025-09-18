@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -110,6 +111,16 @@ export default function Settings() {
                 onCheckedChange={(value) => updateSetting('showTimer', value)}
               />
             </div>
+          </div>
+
+          <div className="space-y-3">
+              <h3 className="font-semibold text-foreground px-1 flex items-center gap-2">
+                <TestTube2 className="h-4 w-4" />
+                Developer
+              </h3>
+              <Button variant="outline" className="w-full justify-start bg-background" onClick={viewUpsell}>
+                  Trigger Upsell Screen
+              </Button>
           </div>
         
           <AlertDialog>
