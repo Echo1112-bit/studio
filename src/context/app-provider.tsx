@@ -127,8 +127,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const simulateHabitToast = useCallback(() => {
      toast({
-        title: `🗓️ Welcome back for Day 7!`,
-        description: "You're building an amazing habit. Ready to lock it in with Pro?",
+        title: `🗓️ 7-Day Streak! Don't Lose Your Momentum!`,
+        description: "You've built a solid habit. It's time to make it permanent. Upgrade to Pro and never break the chain.",
         duration: 10000,
         action: (
             <Button
@@ -136,7 +136,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 size="sm"
                 onClick={() => viewUpsell('habit')}
             >
-                Learn More
+                Upgrade Now
             </Button>
         ),
     });
