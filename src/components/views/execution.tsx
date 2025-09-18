@@ -37,7 +37,7 @@ export default function Execution() {
     return () => clearInterval(interval);
   }, [activeGoal?.currentStepIndex, isPaused]);
 
-  if (!coach || !activeGoal || activeGoal.currentStepIndex === -1) return null;
+  if (!coach || !activeGoal || activeGoal.currentStepIndex === -1 || !activeGoal.actionPlan) return null;
 
   const currentStep = activeGoal.actionPlan.steps[activeGoal.currentStepIndex];
   const upcomingSteps = activeGoal.actionPlan.steps.slice(activeGoal.currentStepIndex + 1);

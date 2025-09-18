@@ -74,7 +74,7 @@ export default function ChecklistExecution() {
         addTimeToGoal(seconds);
         setSeconds(0);
     };
-  }, [isPaused]);
+  }, [isPaused, addTimeToGoal]);
 
   useEffect(() => {
     if(showConfetti) {

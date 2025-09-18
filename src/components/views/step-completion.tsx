@@ -32,7 +32,7 @@ export default function StepCompletion() {
     }
   }, [coach]);
   
-  if (!coach || !activeGoal) return null;
+  if (!coach || !activeGoal || !activeGoal.actionPlan) return null;
 
   const completedStepIndex = activeGoal.currentStepIndex;
   const completedStep = activeGoal.actionPlan.steps[completedStepIndex];

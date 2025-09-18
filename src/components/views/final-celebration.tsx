@@ -13,11 +13,12 @@ const mockGoal: Goal = {
     id: 'mock-goal',
     title: 'Simulated Goal for Streak',
     coachId: 'marcus',
+    planResult: { classification: 'safe' },
     actionPlan: {
         steps: [
-            { stepNumber: 1, actionTitle: 'Step 1', coachGuidance: '', emoji: '1️⃣', timeEstimate: '5' },
-            { stepNumber: 2, actionTitle: 'Step 2', coachGuidance: '', emoji: '2️⃣', timeEstimate: '5' },
-            { stepNumber: 3, actionTitle: 'Step 3', coachGuidance: '', emoji: '3️⃣', timeEstimate: '5' },
+            { stepNumber: 1, actionTitle: 'Step 1', coachGuidance: '', emoji: '1️⃣' },
+            { stepNumber: 2, actionTitle: 'Step 2', coachGuidance: '', emoji: '2️⃣' },
+            { stepNumber: 3, actionTitle: 'Step 3', coachGuidance: '', emoji: '3️⃣' },
         ],
         totalTimeEstimate: '15 minutes',
         coachComment: '',
@@ -39,7 +40,7 @@ export default function FinalCelebration() {
 
   const goalToDisplay = activeGoal || (data.showStreakUpsell ? mockGoal : null);
 
-  if (!coach || !goalToDisplay) return null;
+  if (!coach || !goalToDisplay || !goalToDisplay.actionPlan) return null;
 
   const totalSteps = goalToDisplay.actionPlan.steps.length;
   const totalTimeMinutes = Math.floor(goalToDisplay.totalTimeSpent / 60);

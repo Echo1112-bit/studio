@@ -1,7 +1,7 @@
 
 import {z} from 'genkit';
 
-export type CoachId = 'dr-chen' | 'luna' | 'marcus' | 'zoe';
+export type CoachId = 'luna' | 'zoe' | 'marcus' | 'dr-chen';
 
 export interface Coach {
   id: CoachId;
@@ -109,8 +109,8 @@ export interface Goal {
     id: string;
     title: string;
     coachId: CoachId;
-    planResult: ActionPlanOutput; // Replaces actionPlan
-    actionPlan: ActionPlan; // Keep for compatibility where used, but planResult is the source of truth
+    planResult: ActionPlanOutput; // Source of truth
+    actionPlan?: ActionPlan; // Keep for compatibility where used, will be populated if planResult.classification is 'safe'
     status: GoalStatus;
     createdAt: string;
     completedAt?: string;
