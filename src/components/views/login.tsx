@@ -27,7 +27,7 @@ export default function Login() {
     <div className="flex flex-1 flex-col items-center justify-center bg-muted p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Welcome to ProCoach AI</CardTitle>
+          <CardTitle className="text-2xl">Welcome to DoNext</CardTitle>
           <CardDescription>Sign in to continue to your personal coach.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
