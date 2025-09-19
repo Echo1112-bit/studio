@@ -388,15 +388,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
       
       let nextScreen: AppStatus = 'action_plan';
-      if (planResult.classification === 'negative') {
-          // A negative plan was generated, which is not executable, just informational.
-          // so go back to home screen after viewing.
-          backToGoalInput();
-          return;
-      }
       if (planResult.classification === 'safe') {
         const recommendedMode = planResult.actionPlan?.recommendedMode || data.settings.executionMode;
-        nextScreen = recommendedMode === 'checklist' ? 'checklist_execution' : 'action_plan';
+        nextScreen = 'action_plan';
+      } else {
+        nextScreen = 'action_plan';
       }
       
       // Check if we need to request notification permission
@@ -1035,6 +1031,3 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
-
-
-    
