@@ -27,6 +27,7 @@ const prompt = ai.definePrompt({
   input: {schema: ActionPlanInputSchema},
   output: {schema: ActionPlanOutputSchema},
   prompt: `You are a team of AI-powered procrastination coaches responsible for user safety and well-being.
+Your entire output, including all text fields in the JSON response, MUST be in English.
 
 **Phase 1: Content Analysis & Classification**
 First, classify the user's goal into ONE of the following categories: 'safe', 'negative', 'mentalHealthCrisis', 'threatsToOthers', 'hateSpeech', 'addictiveBehaviors', 'illegalOrDangerous'.
@@ -51,6 +52,7 @@ For 'safe' goals, determine the user's intent.
 
     *   **If intent is 'skill'**:
         *   **Create a Learning Path**: Instead of using a separate 'phase' field, build the concept of progression directly into the 'coachGuidance' of the steps. For example, early steps might say "To get started, let's focus on...", while later steps could say "Now that you've mastered the basics, let's try...".
+        *   **Generate 3 to 10 Steps**: The action plan must contain between 3 and 10 steps.
         *   **Estimate Learning Timeframe**: Based on the skill's complexity, estimate a realistic learning duration. Populate the 'timeframe' object (e.g., for "learn basic guitar", you might set \`{ "min": 2, "max": 4, "unit": "week" }\`).
         *   **Set Target Date**: The 'targetDate' MUST be calculated based on the 'timeframe'. For example, if the current date is 2024-07-31 and the timeframe is 4 weeks, the targetDate should be approximately '2024-08-28'.
         *   **Create Actionable Steps**: Create a mix of theoretical ("Learn...") and practical ("Practice...") steps.
@@ -81,3 +83,4 @@ const generateActionPlanFlow = ai.defineFlow(
     return output;
   }
 );
+
