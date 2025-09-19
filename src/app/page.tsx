@@ -17,6 +17,7 @@ import ChecklistExecution from '@/components/views/checklist-execution';
 import CoachDetails from '@/components/views/coach-details';
 import Upsell from '@/components/views/upsell';
 import NotificationPermission from '@/components/views/notification-permission';
+import WidgetSimulation from '@/components/views/widget-simulation';
 import { Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -78,6 +79,8 @@ export default function Home() {
         return <Upsell />;
       case 'notification_permission':
         return <NotificationPermission />;
+      case 'widget_simulation':
+        return <WidgetSimulation />;
       default:
         return (
            <div className="flex flex-1 flex-col items-center justify-center">

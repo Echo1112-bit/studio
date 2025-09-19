@@ -35,6 +35,7 @@ const defaultAppData: AppData = {
   darkMode: false,
   settings: defaultSettings,
   bestStreak: 0,
+  focusGoalInput: false,
 };
 
 // Mock action plan for development when API quota is exceeded
@@ -108,6 +109,9 @@ interface AppContextType {
   toggleStepInChecklist: (goalId: string, stepNumber: number) => void;
   markGoalAsComplete: (goalId: string) => void;
   addTimeToGoal: (seconds: number) => void;
+  viewWidgetSimulation: () => void;
+  returnToGoalInputWithFocus: () => void;
+  resetFocusGoalInput: () => void;
   // Notification Permission
   requestNotificationPermission: () => void;
   skipNotificationPermission: () => void;
@@ -204,6 +208,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     loadedData.appStatus = loadedData.coachId ? 'goal_input' : 'coach_selection';
     loadedData.activeGoalId = undefined; // Clear any active goal from previous session
     loadedData.showStreakUpsell = false;
+    loadedData.focusGoalInput = false;
 
     // Check for 7-day streak
     const today = new Date();
@@ -689,7 +694,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       }
     }
     const previous = previousAppStatus;
-    if (previous === 'notification_permission' || previous === 'settings') {
+    if (previous === 'notification_permission' || previous === 'settings' || previous === 'widget_simulation') {
         updateData({ appStatus: 'goal_input' });
         return;
     }
@@ -971,6 +976,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateData({ appStatus: 'notification_permission', nextScreen: 'goal_input' });
   }, [updateData]);
 
+  const viewWidgetSimulation = useCallback(() => {
+    updateData({ appStatus: 'widget_simulation' });
+  }, [updateData]);
+
+  const returnToGoalInputWithFocus = useCallback(() => {
+    updateData({ appStatus: 'goal_input', focusGoalInput: true });
+  }, [updateData]);
+
+  const resetFocusGoalInput = useCallback(() => {
+    updateData({ focusGoalInput: false });
+  }, [updateData]);
+
   const value: AppContextType = {
     data,
     coach,
@@ -1007,6 +1024,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     toggleStepInChecklist,
     markGoalAsComplete,
     addTimeToGoal,
+    viewWidgetSimulation,
+    returnToGoalInputWithFocus,
+    resetFocusGoalInput,
     requestNotificationPermission,
     skipNotificationPermission,
     simulateStreak,

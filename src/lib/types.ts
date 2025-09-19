@@ -145,7 +145,8 @@ export type AppStatus =
   | 'checklist_execution'
   | 'coach_details'
   | 'upsell'
-  | 'notification_permission';
+  | 'notification_permission'
+  | 'widget_simulation';
 
 export type UpsellMode = 'generic' | 'streak' | 'habit';
 
@@ -176,6 +177,7 @@ export interface AppData {
   showStreakUpsell?: boolean;
   upsellMode?: UpsellMode;
   nextScreen?: AppStatus;
+  focusGoalInput?: boolean;
 }
 
 

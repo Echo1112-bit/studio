@@ -21,7 +21,7 @@ import { useAppContext } from '@/context/app-provider';
 import { useAuth } from '@/context/auth-provider';
 import { coachList, coaches } from '@/lib/coaches';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut, TestTube2, Sparkles, Wand2, PartyPopper, CalendarDays, CheckSquare, Zap, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut, TestTube2, Sparkles, Wand2, PartyPopper, CalendarDays, CheckSquare, Zap, ChevronRight, SquareArrowOutUpRight } from 'lucide-react';
 import { TimePickerSheet } from '@/components/time-picker-sheet';
 import { Card, CardContent } from '@/components/ui/card';
 import { ExecutionModeSheet } from '@/components/execution-mode-sheet';
@@ -39,7 +39,7 @@ const executionModeMap = {
 
 
 export default function Settings() {
-  const { data, coach: currentCoach, toggleDarkMode, setCoach, resetApp, updateSetting, exitSettings, viewUpsell, simulateStreak, simulateHabitToast, simulateNotificationPermission } = useAppContext();
+  const { data, coach: currentCoach, toggleDarkMode, setCoach, resetApp, updateSetting, exitSettings, viewUpsell, simulateStreak, simulateHabitToast, simulateNotificationPermission, viewWidgetSimulation } = useAppContext();
   const { signOut } = useAuth();
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
   const [isExecutionSheetOpen, setIsExecutionSheetOpen] = useState(false);
@@ -143,6 +143,9 @@ export default function Settings() {
                 <TestTube2 className="h-4 w-4" />
                 Developer
               </h3>
+              <Button variant="outline" className="w-full justify-start gap-2 bg-background" onClick={viewWidgetSimulation}>
+                  <SquareArrowOutUpRight /> Simulate Widget View
+              </Button>
               <Button variant="outline" className="w-full justify-start gap-2 bg-background" onClick={() => viewUpsell('generic')}>
                   <Wand2 /> Trigger Generic Upsell
               </Button>

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Settings, BookOpen, User, Zap, CheckSquare, X, ChevronRight, Info } from 'lucide-react';
@@ -39,12 +39,21 @@ const executionModeMap = {
 }
 
 export default function GoalInput() {
-  const { data, setGoal, viewArchive, viewPersonalCenter, coach, viewSettings, setCoach, updateSetting, viewCoachDetails } = useAppContext();
+  const { data, setGoal, viewArchive, viewPersonalCenter, coach, viewSettings, setCoach, updateSetting, viewCoachDetails, resetFocusGoalInput } = useAppContext();
   const [goalText, setGoalText] = useState('');
   const [api, setApi] = useState<CarouselApi>();
   const [currentPlaceholderIndex, setCurrentPlaceholderIndex] = useState(0);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+
+  useEffect(() => {
+    if (data.focusGoalInput && textareaRef.current) {
+      textareaRef.current.focus();
+      resetFocusGoalInput();
+    }
+  }, [data.focusGoalInput, resetFocusGoalInput]);
 
   useEffect(() => {
     // Only show the hint if the user hasn't seen it before
@@ -148,6 +157,7 @@ export default function GoalInput() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <Textarea
+                        ref={textareaRef}
                         value={goalText}
                         onChange={(e) => setGoalText(e.target.value)}
                         placeholder={placeholders[currentPlaceholderIndex]}
@@ -187,7 +197,7 @@ export default function GoalInput() {
                         </div>
                         <Button variant="ghost" size="sm" className="text-muted-foreground">
                             
-                            <ChevronRight className="h-4 w-4 ml-1" />
+                            <ChevronRight className="h-4 w-4" />
                         </Button>
                     </CardContent>
                 </Card>
