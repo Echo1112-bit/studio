@@ -112,6 +112,7 @@ interface AppContextType {
   // Developer/Simulation functions
   simulateStreak: () => void;
   simulateHabitToast: () => void;
+  simulateNotificationPermission: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -383,10 +384,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
       // Check if we need to request notification permission
       const softDenialCount = data.settings.notificationPromptSoftDenialCount || 0;
+      const denialCooldowns = [1, 7, 30]; // 1 day, 7 days, 30 days
+      const lastDenialDate = data.settings.notificationPromptLastDenialDate ? new Date(data.settings.notificationPromptLastDenialDate) : new Date(0);
+      const daysSinceLastDenial = differenceInCalendarDays(new Date(), lastDenialDate);
+      
+      const cooldownPeriod = softDenialCount > 0 && softDenialCount <= denialCooldowns.length 
+        ? denialCooldowns[softDenialCount - 1] 
+        : 0;
+
       const shouldAskForPermission = 
         'Notification' in window &&
         Notification.permission === 'default' &&
-        softDenialCount < 3;
+        softDenialCount < 3 &&
+        daysSinceLastDenial >= cooldownPeriod;
+
 
       if (shouldAskForPermission) {
         updateData({ 
@@ -663,8 +674,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
       }
     }
-    updateData({ appStatus: 'goal_input' });
-  }, [updateData, data.activeGoalId, data.goals, data.settings.executionMode]);
+    const previous = previousAppStatus;
+    if (previous === 'notification_permission') {
+        updateData({ appStatus: 'goal_input' });
+        return;
+    }
+    updateData({ appStatus: previous || 'goal_input' });
+  }, [updateData, data.activeGoalId, data.goals, data.settings.executionMode, previousAppStatus]);
   
   const exitUpsell = useCallback(() => {
     updateData({ appStatus: previousAppStatus || 'goal_input', upsellMode: 'generic' });
@@ -920,8 +936,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const skipNotificationPermission = useCallback(() => {
     const denialCount = data.settings.notificationPromptSoftDenialCount || 0;
     updateSetting('notificationPromptSoftDenialCount', denialCount + 1);
+    updateSetting('notificationPromptLastDenialDate', new Date().toISOString());
     proceedToNextScreen();
   }, [data.settings.notificationPromptSoftDenialCount, updateSetting, proceedToNextScreen]);
+
+  const simulateNotificationPermission = useCallback(() => {
+    updateData({ appStatus: 'notification_permission' });
+  }, [updateData]);
+
 
   const value: AppContextType = {
     data,
@@ -963,6 +985,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     skipNotificationPermission,
     simulateStreak,
     simulateHabitToast,
+    simulateNotificationPermission,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
@@ -975,3 +998,5 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
+
+    

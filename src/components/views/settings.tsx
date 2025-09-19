@@ -26,7 +26,7 @@ import { TimePickerSheet } from '@/components/time-picker-sheet';
 import { Card } from '../ui/card';
 
 export default function Settings() {
-  const { data, coach: currentCoach, toggleDarkMode, setCoach, resetApp, updateSetting, exitSettings, viewUpsell, simulateStreak, simulateHabitToast } = useAppContext();
+  const { data, coach: currentCoach, toggleDarkMode, setCoach, resetApp, updateSetting, exitSettings, viewUpsell, simulateStreak, simulateHabitToast, simulateNotificationPermission } = useAppContext();
   const { signOut } = useAuth();
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
 
@@ -116,6 +116,9 @@ export default function Settings() {
                <Button variant="outline" className="w-full justify-start gap-2 bg-background" onClick={simulateHabitToast}>
                   <CalendarDays /> Simulate 7-Day Habit
               </Button>
+               <Button variant="outline" className="w-full justify-start gap-2 bg-background" onClick={simulateNotificationPermission}>
+                  <Bell /> Simulate Notification Request
+              </Button>
           </div>
         
           <AlertDialog>
@@ -160,3 +163,5 @@ export default function Settings() {
     </>
   );
 }
+
+    
