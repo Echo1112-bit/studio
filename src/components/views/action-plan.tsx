@@ -94,11 +94,13 @@ const SafePlanView = ({ planData, coach }: { planData: ActionPlan, coach: NonNul
                     Learning Cycle: {planData.timeframe.min}-{planData.timeframe.max} {planData.timeframe.unit}s
                 </p>
               ) : (
-                <p className="font-semibold flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-muted-foreground" /> {planData.totalTimeEstimate}
-                </p>
+                <>
+                  <p className="font-semibold flex items-center gap-2">
+                      <Clock className="h-4 w-4 text-muted-foreground" /> {planData.totalTimeEstimate}
+                  </p>
+                  <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
+                </>
               )}
-              <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
             </CardContent>
           </Card>
           
