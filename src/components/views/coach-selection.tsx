@@ -13,7 +13,7 @@ export default function CoachSelection() {
     <div className="flex flex-1 flex-col justify-center bg-muted p-4">
       <div className="text-center mb-6">
         <h1 className="text-2xl font-bold tracking-tight">Welcome to Your Coach Team! 🎯</h1>
-        <p className="text-muted-foreground">Choose the coach that suits you best:</p>
+        <p className="text-muted-foreground">choose one coach that suits you best</p>
       </div>
       <div className="space-y-3">
         {coachList.map((coach: Coach) => (
