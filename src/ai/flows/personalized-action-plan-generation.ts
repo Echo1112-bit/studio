@@ -67,7 +67,7 @@ Based on the classification, generate ONLY the appropriate response object.
 *   **If 'negative', generate 'guidancePlan'**:
     *   'title': Reframe the user's goal positively (e.g., for "stay up all night", use "A Gentle Plan to Reset Your Sleep").
     *   'coachComment': Start with an empathetic phrase (e.g., "💙 I hear that you're struggling with your sleep schedule. It's okay, we can work on this together.").
-    *   'steps': Create 3-5 very small, gentle steps focused on positive actions. For "stay up all night", suggest things like "Put your phone away one hour before bed", "Try reading a book for 15 minutes", "Listen to some calming music".
+    *   'steps': Create 6-10 very small, gentle steps focused on positive actions. For "stay up all night", suggest things like "Put your phone away one hour before bed", "Try reading a book for 15 minutes", "Listen to some calming music".
 
 *   **If 'mentalHealthCrisis', generate 'rejectionResponse'**:
     *   'title': "Your Well-being Matters"
