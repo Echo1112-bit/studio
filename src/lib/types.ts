@@ -58,7 +58,6 @@ export const ActionPlanOutputSchema = z.object({
       steps: z.array(
         z.object({
           stepNumber: z.number().describe('Step number.'),
-          phase: z.string().optional().describe("The learning phase for this step (e.g., 'Week 1: Fundamentals')."),
           emoji: z.string().describe('A single emoji for the step.'),
           actionTitle: z
             .string()
@@ -135,7 +134,6 @@ export interface ActionStep {
   actionTitle: string;
   coachGuidance: string;
   emoji: string;
-  phase?: string;
 }
 
 export type ExecutionMode = 'focus' | 'checklist';

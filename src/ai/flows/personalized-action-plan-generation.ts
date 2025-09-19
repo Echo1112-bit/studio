@@ -50,10 +50,10 @@ For 'safe' goals, determine the user's intent.
         *   Set a 'targetDate' that is appropriate for the task's length (e.g., same day for small tasks, a few days out for larger ones).
 
     *   **If intent is 'skill'**:
-        *   **Create a Learning Path**: Structure the plan into logical phases (e.g., "Week 1: Fundamentals", "Weeks 2-3: Core Concepts"). Use the 'phase' field for each step.
+        *   **Create a Learning Path**: Instead of using a separate 'phase' field, build the concept of progression directly into the 'coachGuidance' of the steps. For example, early steps might say "To get started, let's focus on...", while later steps could say "Now that you've mastered the basics, let's try...".
         *   **Estimate Learning Timeframe**: Based on the skill's complexity, estimate a realistic learning duration. Populate the 'timeframe' object (e.g., for "learn basic guitar", you might set \`{ "min": 2, "max": 4, "unit": "week" }\`).
         *   **Set Target Date**: The 'targetDate' MUST be calculated based on the 'timeframe'. For example, if the current date is 2024-07-31 and the timeframe is 4 weeks, the targetDate should be approximately '2024-08-28'.
-        *   **Create Actionable Steps**: For each phase, create a mix of theoretical ("Learn...") and practical ("Practice...") steps.
+        *   **Create Actionable Steps**: Create a mix of theoretical ("Learn...") and practical ("Practice...") steps.
         *   **Provide Resources**: In the 'coachGuidance' for some steps, suggest specific, helpful resources (e.g., "Try the 'Duolingo' app for daily practice" or "Watch YouTube tutorials on basic chords").
         *   Populate all other 'actionPlan' fields, ensuring the 'coachComment' reflects a learning journey.
 

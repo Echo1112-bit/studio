@@ -25,7 +25,7 @@ const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: C
     try {
         const date = parseISO(dateString);
         
-        const copyMap = {
+        const copyMap: Record<CoachId, { icon: React.ReactNode; text: string }> = {
             luna: { icon: <Sparkles className="h-4 w-4 text-muted-foreground" />, text: `If we start now, we can finish around {date}.` },
             marcus: { icon: <Zap className="h-4 w-4 text-muted-foreground" />, text: `Start now and you can crush this by {date}!` },
             zoe: { icon: <Trophy className="h-4 w-4 text-muted-foreground" />, text: `Let's go! We can hit this goal by {date}!` },
@@ -62,16 +62,6 @@ const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: C
 const SafePlanView = ({ planData, coach }: { planData: ActionPlan, coach: NonNullable<ReturnType<typeof useAppContext>['coach']> }) => {
   const { startPlan, backToGoalInput } = useAppContext();
 
-  const groupedSteps = planData.steps.reduce((acc, step) => {
-    const phase = step.phase || 'Action Steps';
-    if (!acc[phase]) {
-      acc[phase] = [];
-    }
-    acc[phase].push(step);
-    return acc;
-  }, {} as Record<string, typeof planData.steps>);
-
-
   return (
     <>
       <ScrollArea className="flex-1">
@@ -107,26 +97,23 @@ const SafePlanView = ({ planData, coach }: { planData: ActionPlan, coach: NonNul
             </CardContent>
           </Card>
           
-          {Object.entries(groupedSteps).map(([phase, steps]) => (
-            <div key={phase} className="space-y-2">
-                <h3 className="font-bold text-lg text-primary px-1">{phase}</h3>
-                {steps.map((step) => (
-                <Card key={step.stepNumber} className="bg-background/70">
-                    <CardContent className="p-3 space-y-2">
-                    <div className="flex flex-col">
-                        <div className="flex items-start gap-3">
-                        <span className="text-lg font-bold text-primary mt-0.5">{step.emoji}</span>
-                        <div className="flex-1">
-                            <p className="font-semibold text-base">{step.actionTitle}</p>
-                            <p className="text-xs text-muted-foreground italic mt-1">"{step.coachGuidance}"</p>
-                        </div>
-                        </div>
+          <div className="space-y-2">
+            {planData.steps.map((step) => (
+            <Card key={step.stepNumber} className="bg-background/70">
+                <CardContent className="p-3 space-y-2">
+                <div className="flex flex-col">
+                    <div className="flex items-start gap-3">
+                    <span className="text-lg font-bold text-primary mt-0.5">{step.emoji}</span>
+                    <div className="flex-1">
+                        <p className="font-semibold text-base">{step.actionTitle}</p>
+                        <p className="text-xs text-muted-foreground italic mt-1">"{step.coachGuidance}"</p>
                     </div>
-                    </CardContent>
-                </Card>
-                ))}
-            </div>
-          ))}
+                    </div>
+                </div>
+                </CardContent>
+            </Card>
+            ))}
+          </div>
 
         </div>
       </ScrollArea>
@@ -322,6 +309,3 @@ export default function ActionPlan() {
     </>
   );
 }
-
-    
-    
