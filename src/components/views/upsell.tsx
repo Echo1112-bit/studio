@@ -18,7 +18,7 @@ const planDetails = {
     period: '/ week',
     tagline: "For the price of a weekly coffee, change your life of procrastination.",
     features: [
-      '50 AI Plans per week',
+      'Unlimited AI Plans',
       'Full access to all AI coaches',
       'A great way to start',
     ],
@@ -30,7 +30,7 @@ const planDetails = {
     discount: 'Save 23%',
     tagline: "Real change begins with consistency. Witness a procrastination-free you in 30 days.",
     features: [
-      '250 AI Plans per month',
+      'Unlimited AI Plans',
       'Full access to all AI coaches',
       'Advanced personal statistics',
     ],
