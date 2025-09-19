@@ -181,7 +181,7 @@ export default function GoalInput() {
                         <div className="flex items-center gap-3">
                             <CurrentModeIcon className="h-5 w-5 shrink-0 text-muted-foreground" />
                             <div>
-                                <p className="text-sm text-muted-foreground">Current Mode</p>
+                                <p className="text-sm text-muted-foreground">Execution Style</p>
                                 <p className="font-semibold">{currentModeTitle}</p>
                             </div>
                         </div>
