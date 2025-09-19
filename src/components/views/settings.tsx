@@ -117,8 +117,7 @@ export default function Settings() {
                         </div>
                     </div>
                     <Button variant="ghost" size="sm" className="text-muted-foreground">
-                        Switch
-                        <ChevronRight className="h-4 w-4 ml-1" />
+                        <ChevronRight className="h-4 w-4" />
                     </Button>
                 </CardContent>
             </Card>

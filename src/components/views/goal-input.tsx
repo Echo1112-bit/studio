@@ -186,7 +186,7 @@ export default function GoalInput() {
                             </div>
                         </div>
                         <Button variant="ghost" size="sm" className="text-muted-foreground">
-                            Switch
+                            
                             <ChevronRight className="h-4 w-4 ml-1" />
                         </Button>
                     </CardContent>
@@ -199,7 +199,7 @@ export default function GoalInput() {
                         <div className="flex items-start gap-2">
                              <Info className="h-4 w-4 mt-0.5 shrink-0" />
                             <p>
-                                **Pro Tip:** You can switch your execution style here or in Settings to find what works best for you!
+                                Pro Tip: You can switch your execution style here or in Settings to find what works best for you!
                             </p>
                         </div>
                     </div>
