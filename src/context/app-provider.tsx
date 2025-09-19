@@ -114,6 +114,12 @@ interface AppContextType {
   simulateStreak: () => void;
   simulateHabitToast: () => void;
   simulateNotificationPermission: () => void;
+  toast: (options: {
+    title: string;
+    description?: string;
+    variant?: 'default' | 'destructive';
+    action?: React.ReactElement;
+  }) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -949,6 +955,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateData({ appStatus: 'notification_permission', nextScreen: 'goal_input' });
   }, [updateData]);
 
+  const contextToast = useCallback((options: { title: string; description?: string; variant?: 'default' | 'destructive'; action?: React.ReactElement; }) => {
+    toast(options);
+  }, [toast]);
 
   const value: AppContextType = {
     data,
@@ -991,6 +1000,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     simulateStreak,
     simulateHabitToast,
     simulateNotificationPermission,
+    toast: contextToast,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
@@ -1003,6 +1013,8 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
+
+    
 
     
 
