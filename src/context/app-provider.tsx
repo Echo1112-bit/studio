@@ -903,7 +903,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [updateData]);
 
   const proceedToNextScreen = useCallback(() => {
-    const nextScreen = data.nextScreen || 'action_plan';
+    const nextScreen = data.nextScreen || 'goal_input';
     updateData({ appStatus: nextScreen, nextScreen: undefined });
   }, [data.nextScreen, updateData]);
 
@@ -999,4 +999,5 @@ export const useAppContext = (): AppContextType => {
   return context;
 };
 
+    
     
