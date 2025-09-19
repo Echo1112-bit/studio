@@ -88,16 +88,17 @@ const SafePlanView = ({ planData, coach }: { planData: ActionPlan, coach: NonNul
           
           <Card>
             <CardContent className="p-3 space-y-2 text-sm">
-              {planData.intent === 'skill' && planData.timeframe && (
+              {planData.intent === 'skill' && planData.timeframe ? (
                  <p className="font-semibold flex items-center gap-2">
                     <BookOpen className="h-4 w-4 text-muted-foreground" /> 
                     Learning Cycle: {planData.timeframe.min}-{planData.timeframe.max} {planData.timeframe.unit}s
                 </p>
+              ) : (
+                <p className="font-semibold flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-muted-foreground" /> {planData.totalTimeEstimate}
+                </p>
               )}
               <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
-              <p className="font-semibold flex items-center gap-2">
-                <Clock className="h-4 w-4 text-muted-foreground" /> {planData.totalTimeEstimate}
-              </p>
             </CardContent>
           </Card>
           
@@ -316,3 +317,5 @@ export default function ActionPlan() {
     </>
   );
 }
+
+    
