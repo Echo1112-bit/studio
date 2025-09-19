@@ -57,7 +57,7 @@ For 'safe' goals, determine the user's intent.
     *   **If intent is 'skill'**:
         *   **Estimate Learning Timeframe**: Based on the skill's complexity, estimate a realistic learning duration. Populate the 'timeframe' object (e.g., for "learn basic guitar", you might set \`{ "min": 2, "max": 4, "unit": "week" }\`).
         *   **Set Target Date**: The 'targetDate' MUST be calculated based on the 'timeframe'. For example, if the current date is 2024-07-31 and the timeframe is 4 weeks, the targetDate should be approximately '2024-08-28'.
-        *   **Create Actionable Steps with Scheduling**: Create a mix of theoretical ("Learn...") and practical ("Practice...") steps. Ensure each \`actionTitle\` follows the "Action-Oriented Titles with Scheduling" rule, naturally embedding weekly or daily time commitments.
+        *   **Create Actionable Steps with Scheduling**: Create a mix of theoretical ("Learn...") and practical ("Practice...") steps. Ensure each \`actionTitle\` follows the "Action-Oriented Titles with Scheduling" rule, naturally embedding weekly or daily time commitments. **Crucially, the schedule embedded in the action titles must span the entire duration defined in the 'timeframe' object.** For example, if the timeframe is 4 weeks, the steps should include plans for "This week", "Week 2", "Week 3", and "Week 4".
         *   **Provide Resources**: In the 'coachGuidance' for some steps, suggest specific, helpful resources (e.g., "Try the 'Duolingo' app for daily practice" or "Watch YouTube tutorials on basic chords").
         *   For \`totalTimeEstimate\`, provide an encouraging, non-specific phrase about the journey (e.g., "A rewarding journey of consistent practice.").
         *   Populate all other 'actionPlan' fields.
