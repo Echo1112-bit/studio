@@ -923,7 +923,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (permission === 'granted') {
         toast({
             title: '🎉 Notifications Enabled!',
-            description: 'Your coach can now keep you on track.',
+            description: "Your coach can now keep you on track.",
         });
     } else {
          toast({
@@ -939,8 +939,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateSetting('notificationPromptSoftDenialCount', denialCount + 1);
     updateSetting('notificationPromptLastDenialDate', new Date().toISOString());
      toast({
-        title: 'Notifications are off',
-        description: 'You can enable them later in your browser or system settings.',
+        title: 'Got it. Notifications are off.',
+        description: 'You can enable them later in settings if you change your mind.',
     });
     proceedToNextScreen();
   }, [data.settings, updateSetting, proceedToNextScreen, toast]);

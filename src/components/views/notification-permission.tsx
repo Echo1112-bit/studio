@@ -8,19 +8,19 @@ import type { CoachId } from '@/lib/types';
 
 const coachPersonalizedCopy: Record<CoachId, { title: string; line: string }> = {
     luna: {
-        title: "Let Luna be your accountability partner",
+        title: "Let Luna keep you on track",
         line: "\"Together, we'll gently complete the plan, one step at a time.\"",
     },
     zoe: {
-        title: "Let Zoe be your fun-gagement partner",
+        title: "Let Zoe keep you on track",
         line: "\"Turn on notifications and let's make achieving goals a fun game!\"",
     },
     marcus: {
-        title: "Let Marcus be your action partner",
+        title: "Let Marcus keep you on track",
         line: "\"No hesitation! Enable notifications, and I'll push you until the goal is achieved!\"",
     },
     'dr-chen': {
-        title: "Let Dr. Chen be your logic partner",
+        title: "Let Dr. Chen keep you on track",
         line: "\"Data shows that enabling notifications significantly increases plan execution success. It's a rational choice.\"",
     }
 }
@@ -38,34 +38,33 @@ export default function NotificationPermission() {
                 <div className="text-8xl mb-6">{coach.emoji}</div>
                 <h1 className="text-3xl font-extrabold tracking-tight mb-4">{copy.title}</h1>
                 <p className="text-muted-foreground mb-8">
-                    Great plan! To ensure you don't forget and stay motivated, may I send you some important notifications?
+                    Allow notifications so your coach can send timely reminders and motivation to help you crush your goal.
                 </p>
 
                 <div className="space-y-4 text-left bg-muted p-4 rounded-lg border w-full mb-8">
                     <div className="flex items-start gap-3">
                         <div className="p-2 bg-background rounded-full"><Target className="h-5 w-5 text-primary" /></div>
                         <div>
-                            <p className="font-semibold">Personalized Strategy Reminders</p>
-                            <p className="text-xs text-muted-foreground">When you're most likely to get distracted, {coach.name} will use their unique strategy to help you stay focused.</p>
+                            <p className="font-semibold">Smart Reminders</p>
+                            <p className="text-xs text-muted-foreground">Get nudged at the right time to stay focused.</p>
                         </div>
                     </div>
                     <div className="flex items-start gap-3">
                          <div className="p-2 bg-background rounded-full"><Heart className="h-5 w-5 text-primary" /></div>
                         <div>
-                            <p className="font-semibold">Psychological Support at Key Moments</p>
-                            <p className="text-xs text-muted-foreground">When the task gets tough, your coach will appear to give you the psychological support and encouragement you need.</p>
+                            <p className="font-semibold">Timely Encouragement</p>
+                            <p className="text-xs text-muted-foreground">Receive a boost when the task gets tough.</p>
                         </div>
                     </div>
                     <div className="flex items-start gap-3">
                          <div className="p-2 bg-background rounded-full"><PartyPopper className="h-5 w-5 text-primary" /></div>
                         <div>
-                            <p className="font-semibold">Celebrate "Micro-Wins"</p>
-                            <p className="text-xs text-muted-foreground">Every time you conquer a small step, {coach.name} will be the first to celebrate, turning tedious tasks into a journey of achievement.</p>
+                            <p className="font-semibold">Celebrate Wins</p>
+                            <p className="text-xs text-muted-foreground">Get cheered on for every step you complete.</p>
                         </div>
                     </div>
                 </div>
 
-                <p className="text-muted-foreground italic mb-8">"{copy.line}"</p>
             </div>
 
             <footer className="w-full max-w-md space-y-3">
@@ -74,14 +73,14 @@ export default function NotificationPermission() {
                     className="w-full h-12 text-lg font-bold"
                     style={{ backgroundColor: coach.colors.primary }}
                 >
-                    Yes, Keep Me On Track
+                    Keep Me On Track
                 </Button>
                 <Button
                     onClick={skipNotificationPermission}
                     variant="ghost"
                     className="w-full"
                 >
-                    I'll Go It Alone
+                    Maybe Later
                 </Button>
             </footer>
         </div>
