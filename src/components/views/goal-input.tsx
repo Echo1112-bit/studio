@@ -142,7 +142,7 @@ export default function GoalInput() {
             </Carousel>
 
             <div className="text-center h-16 flex items-center justify-center px-4 mb-2">
-                 <p className="font-semibold text-lg text-muted-foreground italic">"{displayCoach.welcomeMessage}"</p>
+                 <p className="font-semibold text-base text-muted-foreground italic">"{displayCoach.welcomeMessage}"</p>
             </div>
 
             <Card className="w-full">
