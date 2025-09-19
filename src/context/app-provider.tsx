@@ -151,8 +151,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateData({ appStatus: 'upsell', upsellMode: mode });
   }, [updateData]);
 
+  const contextToast = useCallback((options: { title: string; description?: string; variant?: 'default' | 'destructive'; action?: React.ReactElement; }) => {
+    toast(options);
+  }, [toast]);
+
   const simulateHabitToast = useCallback(() => {
-     toast({
+     contextToast({
         title: `🗓️ 7-Day Streak! Don't Lose Your Momentum!`,
         description: "You've built a solid habit. It's time to make it permanent. Upgrade to Pro and never break the chain.",
         duration: 3000,
@@ -166,7 +170,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             </Button>
         ),
     });
-  }, [toast, viewUpsell]);
+  }, [contextToast, viewUpsell]);
 
   useEffect(() => {
     const key = getLocalStorageKey();
@@ -353,7 +357,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       if (data.settings.useMockData) {
         planResult = mockPlanResult;
         await new Promise(resolve => setTimeout(resolve, 1000));
-        toast({
+        contextToast({
           title: "Mock Mode Enabled",
           description: "Using sample data. Turn off in settings for real AI.",
         });
@@ -431,14 +435,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         description = 'API quota exceeded. Please try again later or enable Mock Mode in settings.';
       }
 
-      toast({
+      contextToast({
         variant: 'destructive',
         title: 'Error',
         description: description,
       });
       updateData({ appStatus: 'goal_input' });
     }
-  }, [data.coachId, data.goals, data.settings, updateData, toast, viewUpsell]);
+  }, [data.coachId, data.goals, data.settings, updateData, contextToast, viewUpsell]);
 
   const markGoalAsComplete = useCallback((goalId: string) => {
       const newGoals = data.goals.map(g => {
@@ -493,7 +497,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       const actionPlan = goalToContinue.actionPlan; // Use the direct actionPlan
       if (!actionPlan) {
          updateData({ appStatus: 'goal_input', activeGoalId: undefined });
-         toast({ title: "Cannot Continue", description: "This goal doesn't have a valid action plan."});
+         contextToast({ title: "Cannot Continue", description: "This goal doesn't have a valid action plan."});
          return;
       }
 
@@ -519,7 +523,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         updateData({ goals: newGoals, activeGoalId: goalId, appStatus: targetStatus, coachId: goalToContinue.coachId });
       }
     }
-  }, [data.goals, updateData, data.settings.executionMode, toast]);
+  }, [data.goals, updateData, data.settings.executionMode, contextToast]);
   
   const completeStep = useCallback((timeSpent: number) => {
     if (!activeGoal || !activeGoal.actionPlan) return;
@@ -626,8 +630,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
     setData(defaultAppData);
     setIsInitialized(false);
-    toast({ title: "Cache Cleared", description: "Application data has been reset." });
-  }, [toast, getLocalStorageKey]);
+    contextToast({ title: "Cache Cleared", description: "Application data has been reset." });
+  }, [contextToast, getLocalStorageKey]);
 
   const viewArchive = useCallback(() => {
     updateData({
@@ -703,14 +707,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           },
           appStatus: 'settings'
         });
-        toast({
+        contextToast({
             title: "🎉 Congratulations!",
             description: "You've successfully upgraded to Pro.",
         });
         resolve();
       }, 1500);
     });
-  }, [updateData, data.settings, toast]);
+  }, [updateData, data.settings, contextToast]);
 
 
   const viewCoachDetails = useCallback(() => {
@@ -804,7 +808,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (isCompleting) {
         setShowConfetti(true);
         if (data.settings.useMockData) {
-            toast({
+            contextToast({
                 title: `🎉 Great job!`,
                 description: "You're one step closer to your goal.",
             });
@@ -823,14 +827,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                         completedStepTitle: completedStep.actionTitle,
                         remainingStepsCount: remainingStepsCount,
                     });
-                    toast({
+                    contextToast({
                         title: `${coachForGoal.emoji} ${coachForGoal.name} says:`,
                         description: feedback.feedbackMessage,
                     });
                 }
             } catch (error) {
                 console.error("Failed to generate feedback:", error);
-                toast({
+                contextToast({
                     variant: 'destructive',
                     title: 'Feedback Error',
                     description: 'Could not get feedback, but your progress was saved!',
@@ -880,7 +884,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         // If un-checking a step, reset the consecutive completed goals counter
         updateData({ settings: { ...data.settings, completedGoalsInaRow: 0 } });
     }
-  }, [data.goals, data.settings, updateData, toast, data.bestStreak, stats.streak]);
+  }, [data.goals, data.settings, updateData, contextToast, data.bestStreak, stats.streak]);
 
   const addTimeToGoal = useCallback((seconds: number) => {
       if (!activeGoal || seconds === 0) return;
@@ -914,10 +918,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateData({ appStatus: nextScreen, nextScreen: undefined });
   }, [data.nextScreen, updateData]);
 
-  const contextToast = useCallback((options: { title: string; description?: string; variant?: 'default' | 'destructive'; action?: React.ReactElement; }) => {
-    toast(options);
-  }, [toast]);
-
   const requestNotificationPermission = useCallback(async () => {
     if (!('Notification' in window)) {
         contextToast({
@@ -934,7 +934,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         if (permission === 'granted') {
             contextToast({
                 title: '🎉 Notifications Enabled!',
-                description: "Your coach can now keep you on track.",
+                description: 'Your coach can now keep you on track.',
             });
         } else {
              contextToast({
