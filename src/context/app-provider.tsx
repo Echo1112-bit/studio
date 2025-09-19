@@ -914,9 +914,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateData({ appStatus: nextScreen, nextScreen: undefined });
   }, [data.nextScreen, updateData]);
 
+  const contextToast = useCallback((options: { title: string; description?: string; variant?: 'default' | 'destructive'; action?: React.ReactElement; }) => {
+    toast(options);
+  }, [toast]);
+
   const requestNotificationPermission = useCallback(async () => {
     if (!('Notification' in window)) {
-        toast({
+        contextToast({
             variant: 'destructive',
             title: 'Unsupported Browser',
             description: 'Your browser does not support desktop notifications.'
@@ -925,39 +929,44 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         return;
     }
     
-    const permission = await Notification.requestPermission();
-    if (permission === 'granted') {
-        toast({
-            title: '🎉 Notifications Enabled!',
-            description: "Your coach can now keep you on track.",
-        });
-    } else {
-         toast({
+    try {
+        const permission = await Notification.requestPermission();
+        if (permission === 'granted') {
+            contextToast({
+                title: '🎉 Notifications Enabled!',
+                description: "Your coach can now keep you on track.",
+            });
+        } else {
+             contextToast({
+                title: 'Notifications not enabled',
+                description: 'You can enable them later in your browser or system settings.',
+            });
+        }
+    } catch (error) {
+        console.error("Error requesting notification permission:", error);
+        contextToast({
             title: 'Notifications not enabled',
-            description: 'You can enable them later in your browser or system settings.',
+            description: 'There was an issue requesting permission. You can try again from settings.',
         });
     }
+
     proceedToNextScreen();
-  }, [proceedToNextScreen, toast]);
+  }, [proceedToNextScreen, contextToast]);
 
   const skipNotificationPermission = useCallback(() => {
     const denialCount = data.settings.notificationPromptSoftDenialCount || 0;
     updateSetting('notificationPromptSoftDenialCount', denialCount + 1);
     updateSetting('notificationPromptLastDenialDate', new Date().toISOString());
-     toast({
+     contextToast({
         title: 'Notifications are off.',
         description: 'You can enable them later in your browser or system settings if you change your mind.',
     });
     proceedToNextScreen();
-  }, [data.settings, updateSetting, proceedToNextScreen, toast]);
+  }, [data.settings, updateSetting, proceedToNextScreen, contextToast]);
 
   const simulateNotificationPermission = useCallback(() => {
     updateData({ appStatus: 'notification_permission', nextScreen: 'goal_input' });
   }, [updateData]);
-
-  const contextToast = useCallback((options: { title: string; description?: string; variant?: 'default' | 'destructive'; action?: React.ReactElement; }) => {
-    toast(options);
-  }, [toast]);
 
   const value: AppContextType = {
     data,
@@ -1013,9 +1022,3 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
-
-    
-
-    
-
-    
