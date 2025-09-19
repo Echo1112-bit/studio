@@ -42,7 +42,6 @@ export default function NotificationPermission() {
                 </p>
 
                 <div className="space-y-4 text-left bg-muted p-4 rounded-lg border w-full mb-8">
-                    <p className="text-sm font-semibold text-center pb-2">我承诺只会发送对您有用的信息，比如：</p>
                     <div className="flex items-start gap-3">
                         <div className="p-2 bg-background rounded-full"><Target className="h-5 w-5 text-primary" /></div>
                         <div>
@@ -75,7 +74,7 @@ export default function NotificationPermission() {
                     className="w-full h-12 text-lg font-bold"
                     style={{ backgroundColor: coach.colors.primary }}
                 >
-                    激活教练
+                    好的，让教练全程陪伴
                 </Button>
                 <Button
                     onClick={skipNotificationPermission}
@@ -88,3 +87,4 @@ export default function NotificationPermission() {
         </div>
     );
 }
+
