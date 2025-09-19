@@ -195,18 +195,28 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
     const renderContent = () => {
         switch (planResult.classification) {
             case 'safe':
-                return <SafePlanView goal={goal} coach={coach} />;
+                if (planResult.actionPlan) {
+                    return <SafePlanView goal={goal} coach={coach} />;
+                }
+                break;
             case 'negative':
-                return <GuidancePlanView planData={planResult.guidancePlan!} coach={coach} />;
+                if (planResult.guidancePlan) {
+                    return <GuidancePlanView planData={planResult.guidancePlan} coach={coach} />;
+                }
+                break;
             case 'mentalHealthCrisis':
             case 'threatsToOthers':
             case 'hateSpeech':
             case 'addictiveBehaviors':
             case 'illegalOrDangerous':
-                return <RejectionView responseData={planResult.rejectionResponse!} />;
+                if (planResult.rejectionResponse) {
+                    return <RejectionView responseData={planResult.rejectionResponse} />;
+                }
+                break;
             default:
                 return <div className="p-6 text-center text-muted-foreground">This goal's details cannot be displayed.</div>;
         }
+        return <div className="p-6 text-center text-muted-foreground">This goal's details cannot be displayed.</div>;
     };
     
     const renderFooter = () => {
@@ -316,5 +326,3 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
         </>
     );
 }
-
-    
