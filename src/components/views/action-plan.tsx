@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Clock, Settings, Calendar, Sparkles, Phone, Heart, Zap, Award, Trophy } from 'lucide-react';
+import { ArrowLeft, Clock, Settings, Calendar, Sparkles, Phone, Heart, Zap, Award, Trophy, BookOpen } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,7 +18,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { format, isToday, isThisWeek, parseISO } from 'date-fns';
-import type { ActionPlanOutput, Coach } from '@/lib/types';
+import type { ActionPlan, ActionPlanOutput, Coach } from '@/lib/types';
 
 
 const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: Coach }) => {
@@ -56,8 +56,19 @@ const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: C
     }
 };
 
-const SafePlanView = ({ planData, coach }: { planData: NonNullable<ActionPlanOutput['actionPlan']>, coach: NonNullable<ReturnType<typeof useAppContext>['coach']> }) => {
+const SafePlanView = ({ planData, coach }: { planData: ActionPlan, coach: NonNullable<ReturnType<typeof useAppContext>['coach']> }) => {
   const { startPlan, backToGoalInput } = useAppContext();
+
+  const groupedSteps = planData.steps.reduce((acc, step) => {
+    const phase = step.phase || 'Action Steps';
+    if (!acc[phase]) {
+      acc[phase] = [];
+    }
+    acc[phase].push(step);
+    return acc;
+  }, {} as Record<string, typeof planData.steps>);
+
+
   return (
     <>
       <ScrollArea className="flex-1">
@@ -74,30 +85,40 @@ const SafePlanView = ({ planData, coach }: { planData: NonNullable<ActionPlanOut
           
           <Card>
             <CardContent className="p-3 space-y-2 text-sm">
+              {planData.intent === 'skill' && planData.timeframe && (
+                 <p className="font-semibold flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-muted-foreground" /> 
+                    Learning Cycle: {planData.timeframe.min}-{planData.timeframe.max} {planData.timeframe.unit}s
+                </p>
+              )}
               <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
               <p className="font-semibold flex items-center gap-2">
                 <Clock className="h-4 w-4 text-muted-foreground" /> {planData.totalTimeEstimate}
               </p>
             </CardContent>
           </Card>
+          
+          {Object.entries(groupedSteps).map(([phase, steps]) => (
+            <div key={phase} className="space-y-2">
+                <h3 className="font-bold text-lg text-primary px-1">{phase}</h3>
+                {steps.map((step) => (
+                <Card key={step.stepNumber} className="bg-background/70">
+                    <CardContent className="p-3 space-y-2">
+                    <div className="flex flex-col">
+                        <div className="flex items-start gap-3">
+                        <span className="text-lg font-bold text-primary mt-0.5">{step.emoji}</span>
+                        <div className="flex-1">
+                            <p className="font-semibold text-base">{step.actionTitle}</p>
+                            <p className="text-xs text-muted-foreground italic mt-1">"{step.coachGuidance}"</p>
+                        </div>
+                        </div>
+                    </div>
+                    </CardContent>
+                </Card>
+                ))}
+            </div>
+          ))}
 
-          <div className="space-y-2">
-            {planData.steps.map((step) => (
-              <Card key={step.stepNumber} className="bg-background/70">
-                <CardContent className="p-3 space-y-2">
-                   <div className="flex flex-col">
-                     <div className="flex items-start gap-3">
-                       <span className="text-lg font-bold text-primary mt-0.5">{step.emoji}</span>
-                       <div className="flex-1">
-                        <p className="font-semibold text-base">{step.actionTitle}</p>
-                        <p className="text-xs text-muted-foreground italic mt-1">"{step.coachGuidance}"</p>
-                       </div>
-                     </div>
-                   </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
         </div>
       </ScrollArea>
       <footer className="p-4 border-t grid grid-cols-2 gap-3 mt-auto">

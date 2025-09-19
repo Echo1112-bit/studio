@@ -49,9 +49,16 @@ export const ActionPlanOutputSchema = z.object({
 
   actionPlan: z
     .object({
+      intent: z.enum(['task', 'skill']).describe("The goal's intent: 'task' for completion, 'skill' for learning."),
+      timeframe: z.object({
+          min: z.number(),
+          max: z.number(),
+          unit: z.enum(['day', 'week', 'month']),
+      }).optional().describe('Estimated time to learn the skill.'),
       steps: z.array(
         z.object({
           stepNumber: z.number().describe('Step number.'),
+          phase: z.string().optional().describe("The learning phase for this step (e.g., 'Week 1: Fundamentals')."),
           emoji: z.string().describe('A single emoji for the step.'),
           actionTitle: z
             .string()
@@ -61,7 +68,7 @@ export const ActionPlanOutputSchema = z.object({
           coachGuidance: z
             .string()
             .describe(
-              "Explain WHY this step is important and how it helps the user achieve their ultimate goal. Keep it brief (12-20 words)."
+              "Explain WHY this step is important and how it helps the user. Keep it brief (12-20 words)."
             ),
         })
       ),
@@ -128,11 +135,18 @@ export interface ActionStep {
   actionTitle: string;
   coachGuidance: string;
   emoji: string;
+  phase?: string;
 }
 
 export type ExecutionMode = 'focus' | 'checklist';
 
 export interface ActionPlan {
+  intent: 'task' | 'skill';
+  timeframe?: {
+    min: number;
+    max: number;
+    unit: 'day' | 'week' | 'month';
+  };
   steps: ActionStep[];
   totalTimeEstimate: string;
   coachComment: string;
