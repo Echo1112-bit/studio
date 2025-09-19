@@ -139,21 +139,12 @@ export default function Archive() {
                     {goal.status === 'in-progress' && goal.actionPlan && (
                         <Button onClick={() => continueGoal(goal.id)} className="flex-1" style={{backgroundColor: goalCoach.colors.primary}}>Continue</Button>
                     )}
-                    {goal.actionPlan && (
-                      <>
-                        {goal.status === 'completed' ? (
-                            <Button onClick={() => setSelectedGoal(goal)} variant="secondary" className="flex-1">
-                                <View className="mr-2 h-4 w-4" />
-                                View Details
-                            </Button>
-                        ) : (
-                            <Button onClick={() => setSelectedGoal(goal)} variant="outline" className="flex-1">
-                                <View className="mr-2 h-4 w-4" />
-                                View
-                            </Button>
-                        )}
-                      </>
-                    )}
+                    
+                    <Button onClick={() => setSelectedGoal(goal)} variant={goal.status === 'completed' ? "secondary" : "outline"} className="flex-1">
+                        <View className="mr-2 h-4 w-4" />
+                        View Details
+                    </Button>
+                    
                     <Button onClick={() => setGoalToDelete(goal)} variant="ghost" size="icon">
                         <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>

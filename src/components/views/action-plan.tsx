@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Clock, Settings, Calendar, Sparkles, Phone, Heart, LifeBuoy } from 'lucide-react';
+import { ArrowLeft, Clock, Settings, Calendar, Sparkles, Phone, Heart } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
