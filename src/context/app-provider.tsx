@@ -676,7 +676,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       }
     }
     const previous = previousAppStatus;
-    if (previous === 'notification_permission') {
+    if (previous === 'notification_permission' || previous === 'settings') {
         updateData({ appStatus: 'goal_input' });
         return;
     }
@@ -940,7 +940,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateSetting('notificationPromptLastDenialDate', new Date().toISOString());
      toast({
         title: 'Notifications are off.',
-        description: 'You can enable them later in settings if you change your mind.',
+        description: 'You can enable them later in your browser or system settings if you change your mind.',
     });
     proceedToNextScreen();
   }, [data.settings, updateSetting, proceedToNextScreen, toast]);
@@ -1003,5 +1003,7 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
+
+    
 
     
