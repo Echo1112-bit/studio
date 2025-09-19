@@ -375,7 +375,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         title,
         coachId: data.coachId,
         planResult: planResult,
-        actionPlan: planResult.actionPlan,
+        actionPlan: planResult.classification === 'safe' ? planResult.actionPlan : undefined,
         status: 'in-progress',
         createdAt: new Date().toISOString(),
         currentStepIndex: -1,
@@ -388,11 +388,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
       
       let nextScreen: AppStatus = 'action_plan';
+      if (planResult.classification === 'negative') {
+          // A negative plan was generated, which is not executable, just informational.
+          // so go back to home screen after viewing.
+          backToGoalInput();
+          return;
+      }
       if (planResult.classification === 'safe') {
         const recommendedMode = planResult.actionPlan?.recommendedMode || data.settings.executionMode;
         nextScreen = recommendedMode === 'checklist' ? 'checklist_execution' : 'action_plan';
       }
-
+      
       // Check if we need to request notification permission
       const softDenialCount = data.settings.notificationPromptSoftDenialCount || 0;
       const cooldowns = [1, 7, 30]; // 1 day, 7 days, 30 days
@@ -492,38 +498,45 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const continueGoal = useCallback((goalId: string) => {
     const goalToContinue = data.goals.find(g => g.id === goalId);
-    if(goalToContinue){
-      let goalUpdate = { ...goalToContinue };
-      const actionPlan = goalToContinue.actionPlan; // Use the direct actionPlan
-      if (!actionPlan) {
-         updateData({ appStatus: 'goal_input', activeGoalId: undefined });
-         contextToast({ title: "Cannot Continue", description: "This goal doesn't have a valid action plan."});
-         return;
-      }
+    if(!goalToContinue) return;
 
-      let firstUncompletedIndex = -1;
-      for (let i = 0; i < actionPlan.steps.length; i++) {
-        if (!goalUpdate.completedSteps.includes(actionPlan.steps[i].stepNumber)) {
-          firstUncompletedIndex = i;
-          break;
-        }
-      }
-
-      if (firstUncompletedIndex === -1 && goalUpdate.status === 'in-progress') {
-         goalUpdate.status = 'completed';
-         goalUpdate.completedAt = new Date().toISOString();
-         goalUpdate.currentStepIndex = -1;
-         const newGoals = data.goals.map(g => g.id === goalId ? goalUpdate : g);
-         updateData({ goals: newGoals, activeGoalId: goalId, appStatus: 'final_celebration', coachId: goalToContinue.coachId });
-
-      } else {
-        goalUpdate.currentStepIndex = firstUncompletedIndex;
-        const newGoals = data.goals.map(g => g.id === goalId ? goalUpdate : g);
-        const targetStatus = data.settings.executionMode === 'focus' ? 'execution' : 'checklist_execution';
-        updateData({ goals: newGoals, activeGoalId: goalId, appStatus: targetStatus, coachId: goalToContinue.coachId });
-      }
+    // If the goal is not a standard 'safe' plan, show its specific view instead of an execution view.
+    if (goalToContinue.planResult.classification !== 'safe') {
+        updateData({ activeGoalId: goalId, appStatus: 'action_plan', coachId: goalToContinue.coachId });
+        return;
     }
-  }, [data.goals, updateData, data.settings.executionMode, contextToast]);
+
+    let goalUpdate = { ...goalToContinue };
+    const actionPlan = goalToContinue.actionPlan;
+
+    if (!actionPlan) {
+        updateData({ appStatus: 'goal_input', activeGoalId: undefined });
+        contextToast({ title: "Cannot Continue", description: "This goal doesn't have a valid action plan."});
+        return;
+    }
+
+    let firstUncompletedIndex = -1;
+    for (let i = 0; i < actionPlan.steps.length; i++) {
+    if (!goalUpdate.completedSteps.includes(actionPlan.steps[i].stepNumber)) {
+        firstUncompletedIndex = i;
+        break;
+    }
+    }
+
+    if (firstUncompletedIndex === -1 && goalUpdate.status === 'in-progress') {
+        goalUpdate.status = 'completed';
+        goalUpdate.completedAt = new Date().toISOString();
+        goalUpdate.currentStepIndex = -1;
+        const newGoals = data.goals.map(g => g.id === goalId ? goalUpdate : g);
+        updateData({ goals: newGoals, activeGoalId: goalId, appStatus: 'final_celebration', coachId: goalToContinue.coachId });
+
+    } else {
+    goalUpdate.currentStepIndex = firstUncompletedIndex;
+    const newGoals = data.goals.map(g => g.id === goalId ? goalUpdate : g);
+    const targetStatus = data.settings.executionMode === 'focus' ? 'execution' : 'checklist_execution';
+    updateData({ goals: newGoals, activeGoalId: goalId, appStatus: targetStatus, coachId: goalToContinue.coachId });
+    }
+  }, [data.goals, data.settings.executionMode, updateData, contextToast]);
   
   const completeStep = useCallback((timeSpent: number) => {
     if (!activeGoal || !activeGoal.actionPlan) return;
@@ -1022,3 +1035,6 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
+
+
+    
