@@ -939,7 +939,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateSetting('notificationPromptSoftDenialCount', denialCount + 1);
     updateSetting('notificationPromptLastDenialDate', new Date().toISOString());
      toast({
-        title: 'Got it. Notifications are off.',
+        title: 'Notifications are off.',
         description: 'You can enable them later in settings if you change your mind.',
     });
     proceedToNextScreen();
@@ -1003,3 +1003,5 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
+
+    
