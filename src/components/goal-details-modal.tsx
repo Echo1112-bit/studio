@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import type { Goal, ActionPlanOutput } from '@/lib/types';
 import { coaches } from '@/lib/coaches';
 import { format } from 'date-fns';
-import { Clock, Calendar, CheckCircle2, Circle, MoreHorizontal, Trash2, Check, ExternalLink, CheckSquare, Sparkles, Phone, Heart } from 'lucide-react';
+import { Clock, Calendar, CheckCircle2, Circle, MoreHorizontal, Trash2, Check, ExternalLink, CheckSquare, Sparkles, Phone, Heart, BookOpen } from 'lucide-react';
 import { useAppContext } from '@/context/app-provider';
 import { cn } from '@/lib/utils';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -180,6 +180,9 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
     const coach = coaches[goal.coachId];
     const totalTimeMinutes = Math.floor(goal.totalTimeSpent / 60);
     const isCompleted = goal.status === 'completed';
+    const isSafePlan = planResult.classification === 'safe' && planResult.actionPlan;
+    const isSkillIntent = isSafePlan && planResult.actionPlan?.intent === 'skill';
+
     
     const handleDeleteClick = () => setIsDeleteAlertOpen(true);
     const handleContinue = () => {
@@ -220,7 +223,6 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
     };
     
     const renderFooter = () => {
-        const isSafePlan = planResult.classification === 'safe';
         const showMoreMenu = isSafePlan;
         const showContinue = !isCompleted && isSafePlan;
         const showStartAnother = isCompleted && isSafePlan;
@@ -274,9 +276,9 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
                         </DialogDescription>
                     </DialogHeader>
 
-                     <div className="grid grid-cols-2 gap-4 text-sm px-6 pb-4">
+                     <div className="grid grid-cols-2 gap-4 text-sm px-6 pb-4 border-b">
                         <div className="flex items-center gap-2">
-                            {isCompleted ? <CheckSquare className="h-4 w-4 text-muted-foreground" /> : <Calendar className="h-4 w-4 text-muted-foreground" />}
+                            <CheckSquare className="h-4 w-4 text-muted-foreground" />
                             <div>
                                 <p className="text-muted-foreground">{isCompleted ? 'Completed On' : 'Started On'}</p>
                                 <p className="font-semibold">
@@ -291,6 +293,41 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
                                 <p className="font-semibold">{totalTimeMinutes} minute{totalTimeMinutes !== 1 && 's'}</p>
                             </div>
                         </div>
+                        
+                        {isSafePlan && isSkillIntent && goal.planResult.actionPlan!.timeframe && (
+                             <div className="flex items-center gap-2">
+                                <BookOpen className="h-4 w-4 text-muted-foreground" />
+                                <div>
+                                    <p className="text-muted-foreground">Est. Learning Cycle</p>
+                                    <p className="font-semibold">
+                                        {goal.planResult.actionPlan!.timeframe.min}-{goal.planResult.actionPlan!.timeframe.max} {goal.planResult.actionPlan!.timeframe.unit}s
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
+                        {isSafePlan && !isSkillIntent && (
+                            <div className="flex items-center gap-2">
+                                <Clock className="h-4 w-4 text-muted-foreground" />
+                                <div>
+                                    <p className="text-muted-foreground">Est. Total Time</p>
+                                    <p className="font-semibold">{goal.planResult.actionPlan!.totalTimeEstimate}</p>
+                                </div>
+                            </div>
+                        )}
+
+                        {isSafePlan && (
+                            <div className="flex items-center gap-2">
+                                <Calendar className="h-4 w-4 text-muted-foreground" />
+                                <div>
+                                    <p className="text-muted-foreground">Est. Completion</p>
+                                    <p className="font-semibold">
+                                        {format(new Date(goal.planResult.actionPlan!.targetDate), 'MMM d, yyyy')}
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
                     </div>
                     
                     <div className="relative flex-1 overflow-y-auto">
@@ -326,3 +363,5 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
         </>
     );
 }
+
+    
