@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Clock, Settings, CheckCircle2, Circle, Pause, Play, Calendar, Sparkles, Zap, Trophy } from 'lucide-react';
+import { ArrowLeft, Clock, Settings, CheckCircle2, Circle, Pause, Play, Calendar, Sparkles, Zap, Trophy, BookOpen } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { format, isToday, isThisWeek, parseISO } from 'date-fns';
-import type { Coach } from '@/lib/types';
+import type { Coach, ActionPlan } from '@/lib/types';
 
 
 const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: Coach }) => {
@@ -29,10 +29,10 @@ const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: C
         const date = parseISO(dateString);
         
         const copyMap = {
-            luna: { icon: <Sparkles className="h-4 w-4 text-muted-foreground" />, text: `If we start now, we can finish around {date}.` },
-            marcus: { icon: <Zap className="h-4 w-4 text-muted-foreground" />, text: `Start now and you can crush this by {date}!` },
-            zoe: { icon: <Trophy className="h-4 w-4 text-muted-foreground" />, text: `Let's go! We can hit this goal by {date}!` },
-            'dr-chen': { icon: <Calendar className="h-4 w-4 text-muted-foreground" />, text: `Analysis indicates starting now enables completion by {date}.` }
+            luna: { icon: <Sparkles className="h-4 w-4 text-muted-foreground" />, text: "If we start now, we can finish around {date}." },
+            marcus: { icon: <Zap className="h-4 w-4 text-muted-foreground" />, text: "Start now and you can crush this by {date}!" },
+            zoe: { icon: <Trophy className="h-4 w-4 text-muted-foreground" />, text: "Let's go! We can hit this goal by {date}!" },
+            'dr-chen': { icon: <Calendar className="h-4 w-4 text-muted-foreground" />, text: "Analysis indicates starting now enables completion by {date}." }
         };
 
         let { icon, text } = copyMap[coach.id] || copyMap.luna;
@@ -100,6 +100,8 @@ export default function ChecklistExecution() {
 
   if (!coach || !activeGoal || !activeGoal.actionPlan) return null;
 
+  const planData = activeGoal.actionPlan as ActionPlan;
+
   return (
     <>
       {showConfetti && <Confetti width={width!} height={height!} recycle={false} numberOfPieces={300} />}
@@ -126,12 +128,24 @@ export default function ChecklistExecution() {
               </div>
             </div>
             
-            <Card>
+             <Card>
                 <CardContent className="p-3 space-y-2 text-sm">
-                    <TargetDateDisplay dateString={activeGoal.actionPlan.targetDate} coach={coach}/>
+                {planData.intent === 'skill' && planData.timeframe ? (
+                    <>
                     <p className="font-semibold flex items-center gap-2">
-                        <Clock className="h-4 w-4 text-muted-foreground" /> {activeGoal.actionPlan.totalTimeEstimate}
+                        <BookOpen className="h-4 w-4 text-muted-foreground" /> 
+                        Learning Cycle: {planData.timeframe.min}-{planData.timeframe.max} {planData.timeframe.unit}s
                     </p>
+                    <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
+                    </>
+                ) : (
+                    <>
+                    <p className="font-semibold flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-muted-foreground" /> {planData.totalTimeEstimate}
+                    </p>
+                    <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
+                    </>
+                )}
                 </CardContent>
             </Card>
 
@@ -173,7 +187,12 @@ export default function ChecklistExecution() {
                             </div>
                             <div className={cn('flex-1 transition-all', isStepCompleted && 'text-muted-foreground line-through opacity-70')}>
                                 <p className="font-semibold">{step.emoji} {step.actionTitle}</p>
-                                <p className="text-sm italic">"{step.coachGuidance}"</p>
+                                {step.duration && (
+                                  <p className="text-xs font-semibold flex items-center gap-1.5 text-muted-foreground mt-1">
+                                    <Clock className="h-3 w-3" /> {step.duration}
+                                  </p>
+                                )}
+                                <p className="text-sm italic mt-1">"{step.coachGuidance}"</p>
                             </div>
                         </div>
                     </div>
@@ -207,3 +226,5 @@ export default function ChecklistExecution() {
     </>
   );
 }
+
+    

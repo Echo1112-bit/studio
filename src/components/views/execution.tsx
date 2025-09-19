@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Settings, Pause, Play } from 'lucide-react';
+import { ArrowLeft, Settings, Pause, Play, Clock } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -69,6 +69,11 @@ export default function Execution() {
             <CardTitle className="text-xl">
               {currentStep.actionTitle}
             </CardTitle>
+             {currentStep.duration && (
+                <p className="text-sm font-semibold flex items-center gap-1.5 text-muted-foreground pt-1">
+                    <Clock className="h-4 w-4" /> {currentStep.duration}
+                </p>
+            )}
           </CardHeader>
           <CardContent className="flex-1 flex flex-col justify-between gap-4">
             <div className="flex items-start gap-3 rounded-lg bg-secondary p-3">
@@ -134,3 +139,5 @@ export default function Execution() {
     </>
   );
 }
+
+    
