@@ -24,6 +24,7 @@ const defaultSettings: AppSettings = {
     consecutiveActiveDays: 0,
     lastActiveDate: new Date(0).toISOString().split('T')[0],
     completedGoalsInaRow: 0,
+    notificationPromptSoftDenialCount: 0,
 };
 
 const defaultAppData: AppData = {
@@ -105,6 +106,9 @@ interface AppContextType {
   toggleStepInChecklist: (goalId: string, stepNumber: number) => void;
   markGoalAsComplete: (goalId: string) => void;
   addTimeToGoal: (seconds: number) => void;
+  // Notification Permission
+  requestNotificationPermission: () => void;
+  skipNotificationPermission: () => void;
   // Developer/Simulation functions
   simulateStreak: () => void;
   simulateHabitToast: () => void;
@@ -130,7 +134,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         if(newData.appStatus && newData.appStatus !== prev.appStatus) {
             setPreviousAppStatus(prev.appStatus);
         }
-        return { ...prev, ...newData };
+        const updatedData = { ...prev, ...newData };
+        return updatedData;
     });
   }, []);
 
@@ -358,7 +363,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         title,
         coachId: data.coachId,
         planResult: planResult,
-        actionPlan: planResult.actionPlan, // Populate for backward compatibility and easy access
+        actionPlan: planResult.actionPlan,
         status: 'in-progress',
         createdAt: new Date().toISOString(),
         currentStepIndex: -1,
@@ -370,22 +375,35 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       const newGoals = [...data.goals, newGoal];
       const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
       
-      let targetStatus: AppStatus = 'action_plan';
+      let nextScreen: AppStatus = 'action_plan';
       if (planResult.classification === 'safe') {
         const recommendedMode = planResult.actionPlan?.recommendedMode || data.settings.executionMode;
-        if (recommendedMode === 'checklist') {
-            targetStatus = 'checklist_execution';
-        } else {
-            targetStatus = 'action_plan'; // Will go to execution from action_plan view
-        }
+        nextScreen = recommendedMode === 'checklist' ? 'checklist_execution' : 'action_plan';
       }
 
-      updateData({ 
-        goals: newGoals,
-        activeGoalId: newGoal.id,
-        appStatus: targetStatus,
-        settings: newSettings,
-      });
+      // Check if we need to request notification permission
+      const softDenialCount = data.settings.notificationPromptSoftDenialCount || 0;
+      const shouldAskForPermission = 
+        'Notification' in window &&
+        Notification.permission === 'default' &&
+        softDenialCount < 3;
+
+      if (shouldAskForPermission) {
+        updateData({ 
+            goals: newGoals,
+            activeGoalId: newGoal.id,
+            settings: newSettings,
+            appStatus: 'notification_permission',
+            nextScreen: nextScreen, // Store the intended next screen
+        });
+      } else {
+         updateData({ 
+            goals: newGoals,
+            activeGoalId: newGoal.id,
+            appStatus: nextScreen,
+            settings: newSettings,
+        });
+      }
 
     } catch (error: any) {
       console.error('Failed to generate action plan', error);
@@ -594,7 +612,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [toast, getLocalStorageKey]);
 
   const viewArchive = useCallback(() => {
-    updateData({ 
+    updateData({
         appStatus: 'archive',
         bestStreak: Math.max(data.bestStreak || 0, stats.streak)
     });
@@ -868,6 +886,43 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     });
   }, [updateData]);
 
+  const proceedToNextScreen = useCallback(() => {
+    const nextScreen = data.nextScreen || 'action_plan';
+    updateData({ appStatus: nextScreen, nextScreen: undefined });
+  }, [data.nextScreen, updateData]);
+
+  const requestNotificationPermission = useCallback(async () => {
+    if (!('Notification' in window)) {
+        toast({
+            variant: 'destructive',
+            title: 'Unsupported Browser',
+            description: 'This browser does not support desktop notifications.'
+        });
+        proceedToNextScreen();
+        return;
+    }
+    
+    const permission = await Notification.requestPermission();
+    if (permission === 'granted') {
+        toast({
+            title: '🎉 Notifications Enabled!',
+            description: 'Your coach will now be able to send you reminders and encouragement.',
+        });
+    } else {
+         toast({
+            title: 'Notifications Blocked',
+            description: 'You can enable notifications later in your browser settings.',
+        });
+    }
+    proceedToNextScreen();
+  }, [proceedToNextScreen, toast]);
+
+  const skipNotificationPermission = useCallback(() => {
+    const denialCount = data.settings.notificationPromptSoftDenialCount || 0;
+    updateSetting('notificationPromptSoftDenialCount', denialCount + 1);
+    proceedToNextScreen();
+  }, [data.settings.notificationPromptSoftDenialCount, updateSetting, proceedToNextScreen]);
+
   const value: AppContextType = {
     data,
     coach,
@@ -904,6 +959,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     toggleStepInChecklist,
     markGoalAsComplete,
     addTimeToGoal,
+    requestNotificationPermission,
+    skipNotificationPermission,
     simulateStreak,
     simulateHabitToast,
   };

@@ -135,7 +135,8 @@ export type AppStatus =
   | 'settings'
   | 'checklist_execution'
   | 'coach_details'
-  | 'upsell';
+  | 'upsell'
+  | 'notification_permission';
 
 export type UpsellMode = 'generic' | 'streak' | 'habit';
 
@@ -149,6 +150,7 @@ export interface AppSettings {
     consecutiveActiveDays: number;
     lastActiveDate: string; // ISO date string YYYY-MM-DD
     completedGoalsInaRow: number;
+    notificationPromptSoftDenialCount: number;
 }
 
 export interface AppData {
@@ -162,6 +164,7 @@ export interface AppData {
   finalCelebrationMessage?: string;
   showStreakUpsell?: boolean;
   upsellMode?: UpsellMode;
+  nextScreen?: AppStatus;
 }
 
 

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useAppContext } from '@/context/app-provider';
@@ -15,6 +16,7 @@ import Login from '@/components/views/login';
 import ChecklistExecution from '@/components/views/checklist-execution';
 import CoachDetails from '@/components/views/coach-details';
 import Upsell from '@/components/views/upsell';
+import NotificationPermission from '@/components/views/notification-permission';
 import { Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -74,6 +76,8 @@ export default function Home() {
         return <Settings />;
       case 'upsell':
         return <Upsell />;
+      case 'notification_permission':
+        return <NotificationPermission />;
       default:
         return (
            <div className="flex flex-1 flex-col items-center justify-center">
@@ -86,7 +90,7 @@ export default function Home() {
   return (
     <main className={cn(
         "flex flex-1 flex-col",
-        (appStatus === 'goal_input' || appStatus === 'generating_plan' || appStatus === 'checklist_execution' || appStatus === 'coach_details') && 'bg-muted'
+        (appStatus === 'goal_input' || appStatus === 'generating_plan' || appStatus === 'checklist_execution' || appStatus === 'coach_details' || appStatus === 'notification_permission') && 'bg-muted'
     )}>
       {appStatus === 'loading' ? (
         <div className="flex flex-1 flex-col items-center justify-center">
