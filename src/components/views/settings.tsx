@@ -21,16 +21,34 @@ import { useAppContext } from '@/context/app-provider';
 import { useAuth } from '@/context/auth-provider';
 import { coachList, coaches } from '@/lib/coaches';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut, TestTube2, Sparkles, Wand2, PartyPopper, CalendarDays } from 'lucide-react';
+import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut, TestTube2, Sparkles, Wand2, PartyPopper, CalendarDays, CheckSquare, Zap, ChevronRight } from 'lucide-react';
 import { TimePickerSheet } from '@/components/time-picker-sheet';
-import { Card } from '../ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { ExecutionModeSheet } from '@/components/execution-mode-sheet';
+
+const executionModeMap = {
+    checklist: {
+        icon: CheckSquare,
+        title: "Checklist Mode",
+    },
+    focus: {
+        icon: Zap,
+        title: "Focus Mode",
+    }
+}
+
 
 export default function Settings() {
   const { data, coach: currentCoach, toggleDarkMode, setCoach, resetApp, updateSetting, exitSettings, viewUpsell, simulateStreak, simulateHabitToast, simulateNotificationPermission } = useAppContext();
   const { signOut } = useAuth();
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
+  const [isExecutionSheetOpen, setIsExecutionSheetOpen] = useState(false);
+
 
   const coachForDisplay = currentCoach || (data.coachId ? coaches[data.coachId] : coachList[0]);
+
+  const CurrentModeIcon = executionModeMap[data.settings.executionMode].icon;
+  const currentModeTitle = executionModeMap[data.settings.executionMode].title;
 
   return (
     <>
@@ -85,13 +103,32 @@ export default function Settings() {
             </div>
           </div>
           
-          <div className="space-y-2 rounded-lg border p-3 bg-background">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="show-timer" className="font-normal flex items-center gap-2 text-foreground">
-                <Clock className="h-4 w-4" />
+          <div className="space-y-3 rounded-lg border bg-background divide-y">
+            <Card 
+                className="bg-transparent border-none rounded-none shadow-none cursor-pointer"
+                onClick={() => setIsExecutionSheetOpen(true)}
+            >
+                <CardContent className="p-3 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <CurrentModeIcon className="h-5 w-5 shrink-0 text-muted-foreground" />
+                        <div>
+                            <p className="font-semibold">Execution Style</p>
+                            <p className="text-sm text-muted-foreground">{currentModeTitle}</p>
+                        </div>
+                    </div>
+                    <Button variant="ghost" size="sm" className="text-muted-foreground">
+                        Switch
+                        <ChevronRight className="h-4 w-4 ml-1" />
+                    </Button>
+                </CardContent>
+            </Card>
+
+            <div className="p-3 flex items-center justify-between">
+              <Label htmlFor="show-timer" className="font-normal flex items-center gap-3">
+                <Clock className="h-5 w-5 text-muted-foreground" />
                 <div>
-                  <p>Show Timer</p>
-                  <p className="text-xs text-muted-foreground">Display timer during focus sessions.</p>
+                  <p className="font-semibold">Show Timer</p>
+                  <p className="text-sm text-muted-foreground">Display timer during focus sessions.</p>
                 </div>
               </Label>
               <Switch
@@ -100,7 +137,7 @@ export default function Settings() {
                 onCheckedChange={(value) => updateSetting('showTimer', value)}
               />
             </div>
-          </div>
+           </div>
 
           <div className="space-y-3">
               <h3 className="font-semibold text-foreground px-1 flex items-center gap-2">
@@ -160,8 +197,7 @@ export default function Settings() {
         updateSetting('reminderTime', newTime);
       }}
     />
+    <ExecutionModeSheet open={isExecutionSheetOpen} onOpenChange={setIsExecutionSheetOpen} />
     </>
   );
 }
-
-    
