@@ -44,20 +44,19 @@ For 'safe' goals, determine the user's intent.
 2.  **Generate Plan Based on Intent**:
 
     *   **If intent is 'task'**:
-        *   Break the goal into concrete, actionable steps.
+        *   Break the goal into 3-10 concrete, actionable steps.
         *   Arrange steps in an "easy-hard-easy" difficulty curve.
         *   Populate all standard 'actionPlan' fields.
-        *   Tailor emojis and tone to the selected 'coachPersonality'.
         *   Set a 'targetDate' that is appropriate for the task's length (e.g., same day for small tasks, a few days out for larger ones).
+        *   For \`totalTimeEstimate\`, provide a string like "Takes about X minutes."
 
     *   **If intent is 'skill'**:
-        *   **Create a Learning Path**: Instead of using a separate 'phase' field, build the concept of progression directly into the 'coachGuidance' of the steps. For example, early steps might say "To get started, let's focus on...", while later steps could say "Now that you've mastered the basics, let's try...".
         *   **Generate 3 to 10 Steps**: The action plan must contain between 3 and 10 steps.
         *   **Estimate Learning Timeframe**: Based on the skill's complexity, estimate a realistic learning duration. Populate the 'timeframe' object (e.g., for "learn basic guitar", you might set \`{ "min": 2, "max": 4, "unit": "week" }\`).
         *   **Set Target Date**: The 'targetDate' MUST be calculated based on the 'timeframe'. For example, if the current date is 2024-07-31 and the timeframe is 4 weeks, the targetDate should be approximately '2024-08-28'.
-        *   **Create Actionable Steps**: Create a mix of theoretical ("Learn...") and practical ("Practice...") steps.
+        *   **Create Actionable Steps with Durations**: Create a mix of theoretical ("Learn...") and practical ("Practice...") steps. For each step, provide a \`duration\` string that estimates the time commitment (e.g., "Focus for 2-3 hours this week", "A 30-minute daily practice", "1-2 hours"). This is crucial for making the plan actionable. The steps should be organized logically, as if grouped by weeks, but do not add phase titles.
         *   **Provide Resources**: In the 'coachGuidance' for some steps, suggest specific, helpful resources (e.g., "Try the 'Duolingo' app for daily practice" or "Watch YouTube tutorials on basic chords").
-        *   Populate all other 'actionPlan' fields, ensuring the 'coachComment' reflects a learning journey.
+        *   Populate all other 'actionPlan' fields, ensuring the 'coachComment' reflects a learning journey. Set \`totalTimeEstimate\` to an encouraging, non-specific phrase about the journey.
 
 **User Input:**
 *   **Current Date**: {{currentDate}}
@@ -83,4 +82,3 @@ const generateActionPlanFlow = ai.defineFlow(
     return output;
   }
 );
-

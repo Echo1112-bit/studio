@@ -49,7 +49,7 @@ export const ActionPlanOutputSchema = z.object({
 
   actionPlan: z
     .object({
-      intent: z.enum(['task', 'skill']).describe("The goal's intent: 'task' for completion, 'skill' for learning."),
+      intent: z.enum(['task', 'skill']).describe("The goal's intent."),
       timeframe: z.object({
           min: z.number(),
           max: z.number(),
@@ -67,26 +67,27 @@ export const ActionPlanOutputSchema = z.object({
           coachGuidance: z
             .string()
             .describe(
-              "Explain WHY this step is important and how it helps the user. Keep it brief (12-20 words)."
+              "Explain WHY this step is important. Keep it brief (12-20 words)."
             ),
+          duration: z.string().optional().describe("For 'skill' intent, estimate the duration for this step (e.g., 'Focus for 2-3 hours this week', 'A 30-minute daily practice')."),
         })
       ),
       totalTimeEstimate: z
         .string()
-        .describe('Estimated total time, as "Takes about X minutes."'),
+        .describe('For "task" intent, the estimated total time (e.g., "About 45 minutes").'),
       coachComment: z
         .string()
         .describe(
-          'A concise introductory comment (10-20 words) from the coach.'
+          'A concise introductory comment from the coach.'
         ),
       targetDate: z
         .string()
         .describe(
-          "The most appropriate date for this goal in 'YYYY-MM-DD' format. Use current date for small tasks, or a future date for larger ones."
+          "The estimated completion date in 'YYYY-MM-DD' format."
         ),
       recommendedMode: z
         .enum(['focus', 'checklist'])
-        .describe("Recommended mode: 'focus' for simple tasks, 'checklist' for complex projects."),
+        .describe("Recommended mode."),
     })
     .optional()
     .describe('The full action plan, for `safe` classifications.'),
@@ -134,6 +135,7 @@ export interface ActionStep {
   actionTitle: string;
   coachGuidance: string;
   emoji: string;
+  duration?: string;
 }
 
 export type ExecutionMode = 'focus' | 'checklist';
@@ -246,3 +248,5 @@ export const FeedbackOutputSchema = z.object({
   feedbackMessage: z.string().describe("The generated feedback message from the coach, tailored to their personality and the context. Keep it concise (15-25 words)."),
 });
 export type FeedbackOutput = z.infer<typeof FeedbackOutputSchema>;
+
+    
