@@ -62,19 +62,18 @@ export const ActionPlanOutputSchema = z.object({
           actionTitle: z
             .string()
             .describe(
-              'A clear, concise, action-oriented instruction for the step (6-12 words).'
+              'A clear, concise, and highly actionable instruction for the step. This title MUST include a suggested time/schedule (e.g., "This afternoon," "Tomorrow morning,") and a specific duration (e.g., "for 15 minutes," "spend 30 minutes on"). Example: "This afternoon, spend 25 minutes writing the report outline."'
             ),
           coachGuidance: z
             .string()
             .describe(
               "Explain WHY this step is important. Keep it brief (12-20 words)."
             ),
-          duration: z.string().optional().describe("For 'skill' intent, estimate the duration for this step (e.g., 'Focus for 2-3 hours this week', 'A 30-minute daily practice')."),
         })
       ),
       totalTimeEstimate: z
         .string()
-        .describe('For "task" intent, the estimated total time (e.g., "About 45 minutes").'),
+        .describe('For "task" intent, the estimated total time (e.g., "About 45 minutes"). For "skill" intent, a brief, encouraging phrase about the journey.'),
       coachComment: z
         .string()
         .describe(
@@ -135,7 +134,6 @@ export interface ActionStep {
   actionTitle: string;
   coachGuidance: string;
   emoji: string;
-  duration?: string;
 }
 
 export type ExecutionMode = 'focus' | 'checklist';

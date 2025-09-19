@@ -18,7 +18,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { format, isToday, isThisWeek, parseISO } from 'date-fns';
-import type { ActionPlan, CoachId, Coach } from '@/lib/types';
+import type { ActionPlan, CoachId, Coach, ActionPlanOutput } from '@/lib/types';
 
 
 const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: Coach }) => {
@@ -84,7 +84,7 @@ const SafePlanView = ({ planData, coach }: { planData: ActionPlan, coach: NonNul
                       <BookOpen className="h-4 w-4 text-muted-foreground" /> 
                       Learning Cycle: {planData.timeframe.min}-{planData.timeframe.max} {planData.timeframe.unit}s
                   </p>
-                  <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
+                   <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
                 </>
               ) : (
                 <>
@@ -106,11 +106,6 @@ const SafePlanView = ({ planData, coach }: { planData: ActionPlan, coach: NonNul
                     <span className="text-lg font-bold text-primary mt-0.5">{step.emoji}</span>
                     <div className="flex-1">
                         <p className="font-semibold text-base">{step.actionTitle}</p>
-                        {step.duration && (
-                          <p className="text-xs font-semibold flex items-center gap-1.5 text-muted-foreground mt-1">
-                            <Clock className="h-3 w-3" /> {step.duration}
-                          </p>
-                        )}
                         <p className="text-xs text-muted-foreground italic mt-1">"{step.coachGuidance}"</p>
                     </div>
                     </div>

@@ -43,20 +43,24 @@ For 'safe' goals, determine the user's intent.
 
 2.  **Generate Plan Based on Intent**:
 
+    *   **Shared Requirement for All Steps**:
+        *   **Generate 3 to 10 Steps**: The action plan must contain between 3 and 10 steps.
+        *   **Action-Oriented Titles with Scheduling**: Each \`actionTitle\` MUST be a clear, highly actionable instruction. Crucially, it MUST embed a suggested schedule and duration. Examples: "This afternoon, spend 25 minutes writing the report outline," "Tomorrow morning, tackle the first two lessons for 30 minutes," "On Saturday, dedicate 1 hour to practicing chords." The phrasing should be natural and encouraging.
+
     *   **If intent is 'task'**:
-        *   Break the goal into 3-10 concrete, actionable steps.
+        *   Break the goal into 3-10 concrete, actionable steps, following the "Action-Oriented Titles with Scheduling" rule above.
         *   Arrange steps in an "easy-hard-easy" difficulty curve.
-        *   Populate all standard 'actionPlan' fields.
         *   Set a 'targetDate' that is appropriate for the task's length (e.g., same day for small tasks, a few days out for larger ones).
         *   For \`totalTimeEstimate\`, provide a string like "Takes about X minutes."
+        *   Populate all other 'actionPlan' fields.
 
     *   **If intent is 'skill'**:
-        *   **Generate 3 to 10 Steps**: The action plan must contain between 3 and 10 steps.
         *   **Estimate Learning Timeframe**: Based on the skill's complexity, estimate a realistic learning duration. Populate the 'timeframe' object (e.g., for "learn basic guitar", you might set \`{ "min": 2, "max": 4, "unit": "week" }\`).
         *   **Set Target Date**: The 'targetDate' MUST be calculated based on the 'timeframe'. For example, if the current date is 2024-07-31 and the timeframe is 4 weeks, the targetDate should be approximately '2024-08-28'.
-        *   **Create Actionable Steps with Durations**: Create a mix of theoretical ("Learn...") and practical ("Practice...") steps. For each step, provide a \`duration\` string that estimates the time commitment (e.g., "Focus for 2-3 hours this week", "A 30-minute daily practice", "1-2 hours"). This is crucial for making the plan actionable. The steps should be organized logically, as if grouped by weeks, but do not add phase titles.
+        *   **Create Actionable Steps with Scheduling**: Create a mix of theoretical ("Learn...") and practical ("Practice...") steps. Ensure each \`actionTitle\` follows the "Action-Oriented Titles with Scheduling" rule, naturally embedding weekly or daily time commitments.
         *   **Provide Resources**: In the 'coachGuidance' for some steps, suggest specific, helpful resources (e.g., "Try the 'Duolingo' app for daily practice" or "Watch YouTube tutorials on basic chords").
-        *   Populate all other 'actionPlan' fields, ensuring the 'coachComment' reflects a learning journey. Set \`totalTimeEstimate\` to an encouraging, non-specific phrase about the journey.
+        *   For \`totalTimeEstimate\`, provide an encouraging, non-specific phrase about the journey (e.g., "A rewarding journey of consistent practice.").
+        *   Populate all other 'actionPlan' fields.
 
 **User Input:**
 *   **Current Date**: {{currentDate}}

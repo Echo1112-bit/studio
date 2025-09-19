@@ -187,11 +187,6 @@ export default function ChecklistExecution() {
                             </div>
                             <div className={cn('flex-1 transition-all', isStepCompleted && 'text-muted-foreground line-through opacity-70')}>
                                 <p className="font-semibold">{step.emoji} {step.actionTitle}</p>
-                                {step.duration && (
-                                  <p className="text-xs font-semibold flex items-center gap-1.5 text-muted-foreground mt-1">
-                                    <Clock className="h-3 w-3" /> {step.duration}
-                                  </p>
-                                )}
                                 <p className="text-sm italic mt-1">"{step.coachGuidance}"</p>
                             </div>
                         </div>

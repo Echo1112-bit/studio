@@ -69,11 +69,6 @@ export default function Execution() {
             <CardTitle className="text-xl">
               {currentStep.actionTitle}
             </CardTitle>
-             {currentStep.duration && (
-                <p className="text-sm font-semibold flex items-center gap-1.5 text-muted-foreground pt-1">
-                    <Clock className="h-4 w-4" /> {currentStep.duration}
-                </p>
-            )}
           </CardHeader>
           <CardContent className="flex-1 flex flex-col justify-between gap-4">
             <div className="flex items-start gap-3 rounded-lg bg-secondary p-3">
