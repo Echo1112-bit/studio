@@ -26,20 +26,23 @@ const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: C
         const date = parseISO(dateString);
         
         const copyMap = {
-            luna: { icon: <Sparkles className="h-4 w-4 text-muted-foreground" />, text: `如果我们现在开始，就能在 ${format(date, 'MMM d')} 左右完成。` },
-            marcus: { icon: <Zap className="h-4 w-4 text-muted-foreground" />, text: `现在开始，你可以在 ${format(date, 'MMM d')} 前完成！` },
-            zoe: { icon: <Trophy className="h-4 w-4 text-muted-foreground" />, text: `现在就行动，预计 ${format(date, 'MMM d')} 收获成果！` },
-            'dr-chen': { icon: <Calendar className="h-4 w-4 text-muted-foreground" />, text: `数据分析表明，立即启动可在 ${format(date, 'MMM d')} 前达成目标。` }
+            luna: { icon: <Sparkles className="h-4 w-4 text-muted-foreground" />, text: `If we start now, we can finish around {date}.` },
+            marcus: { icon: <Zap className="h-4 w-4 text-muted-foreground" />, text: `Start now and you can crush this by {date}!` },
+            zoe: { icon: <Trophy className="h-4 w-4 text-muted-foreground" />, text: `Let's go! We can hit this goal by {date}!` },
+            'dr-chen': { icon: <Calendar className="h-4 w-4 text-muted-foreground" />, text: `Analysis indicates starting now enables completion by {date}.` }
         };
 
         let { icon, text } = copyMap[coach.id] || copyMap.luna;
+        let dateText = format(date, 'MMM d');
 
         if (isToday(date)) {
-            text = text.replace(format(date, 'MMM d'), '今天');
+            dateText = 'today';
         } else if (isThisWeek(date, { weekStartsOn: 1 })) {
-            text = text.replace(format(date, 'MMM d'), `本周${format(date, 'EEEE')}`);
+            dateText = `this ${format(date, 'EEEE')}`;
         }
         
+        text = text.replace('{date}', dateText);
+
         return (
              <p className="text-sm font-semibold flex items-center gap-2">
                 {icon} {text}

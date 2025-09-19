@@ -196,7 +196,6 @@ export default function GoalInput() {
                             </div>
                         </div>
                         <Button variant="ghost" size="sm" className="text-muted-foreground">
-                            
                             <ChevronRight className="h-4 w-4" />
                         </Button>
                     </CardContent>
