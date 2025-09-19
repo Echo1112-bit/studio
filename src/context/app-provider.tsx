@@ -384,16 +384,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
       // Check if we need to request notification permission
       const softDenialCount = data.settings.notificationPromptSoftDenialCount || 0;
-      const denialCooldowns = [1, 7, 30]; // 1 day, 7 days, 30 days
+      const cooldowns = [1, 7, 30]; // 1 day, 7 days, 30 days
       const lastDenialDate = data.settings.notificationPromptLastDenialDate ? new Date(data.settings.notificationPromptLastDenialDate) : new Date(0);
       const daysSinceLastDenial = differenceInCalendarDays(new Date(), lastDenialDate);
       
-      const cooldownPeriod = softDenialCount > 0 && softDenialCount <= denialCooldowns.length 
-        ? denialCooldowns[softDenialCount - 1] 
+      const cooldownPeriod = softDenialCount > 0 && softDenialCount <= cooldowns.length 
+        ? cooldowns[softDenialCount - 1] 
         : 0;
 
       const shouldAskForPermission = 
-        'Notification' in window &&
+        typeof window !== 'undefined' && 'Notification' in window &&
         Notification.permission === 'default' &&
         softDenialCount < 3 &&
         daysSinceLastDenial >= cooldownPeriod;
@@ -911,8 +911,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (!('Notification' in window)) {
         toast({
             variant: 'destructive',
-            title: 'Unsupported Browser',
-            description: 'This browser does not support desktop notifications.'
+            title: '浏览器不支持',
+            description: '您的浏览器不支持桌面通知。'
         });
         proceedToNextScreen();
         return;
@@ -921,13 +921,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const permission = await Notification.requestPermission();
     if (permission === 'granted') {
         toast({
-            title: '🎉 Notifications Enabled!',
-            description: 'Your coach will now be able to send you reminders and encouragement.',
+            title: '🎉 通知已开启！',
+            description: '您的教练现在可以全程陪伴您了。',
         });
     } else {
          toast({
-            title: 'Notifications Blocked',
-            description: 'You can enable notifications later in your browser settings.',
+            title: '通知未开启',
+            description: '您之后可以随时在浏览器或系统设置中手动开启。',
         });
     }
     proceedToNextScreen();
@@ -937,11 +937,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const denialCount = data.settings.notificationPromptSoftDenialCount || 0;
     updateSetting('notificationPromptSoftDenialCount', denialCount + 1);
     updateSetting('notificationPromptLastDenialDate', new Date().toISOString());
+     toast({
+        title: '通知未开启',
+        description: '您之后可以随时在浏览器或系统设置中手动开启。',
+    });
     proceedToNextScreen();
-  }, [data.settings.notificationPromptSoftDenialCount, updateSetting, proceedToNextScreen]);
+  }, [data.settings.notificationPromptSoftDenialCount, updateSetting, proceedToNextScreen, toast]);
 
   const simulateNotificationPermission = useCallback(() => {
-    updateData({ appStatus: 'notification_permission' });
+    updateData({ appStatus: 'notification_permission', nextScreen: 'goal_input' });
   }, [updateData]);
 
 
@@ -998,6 +1002,3 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
-
-    
-    
