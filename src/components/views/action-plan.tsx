@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Clock, Settings, Calendar, Sparkles, Phone, Heart } from 'lucide-react';
+import { ArrowLeft, Clock, Settings, Calendar, Sparkles, Phone, Heart, Zap, Award, Trophy } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,21 +18,26 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { format, isToday, isThisWeek, parseISO } from 'date-fns';
-import type { ActionPlanOutput } from '@/lib/types';
+import type { ActionPlanOutput, Coach } from '@/lib/types';
 
 
-const TargetDateDisplay = ({ dateString }: { dateString: string }) => {
+const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: Coach }) => {
     try {
         const date = parseISO(dateString);
-        let icon = <Calendar className="h-4 w-4 text-muted-foreground" />;
-        let text = `Our Rhythm: ${format(date, 'MMM d')}`;
+        
+        const copyMap = {
+            luna: { icon: <Sparkles className="h-4 w-4 text-muted-foreground" />, text: `如果我们现在开始，就能在 ${format(date, 'MMM d')} 左右完成。` },
+            marcus: { icon: <Zap className="h-4 w-4 text-muted-foreground" />, text: `现在开始，你可以在 ${format(date, 'MMM d')} 前完成！` },
+            zoe: { icon: <Trophy className="h-4 w-4 text-muted-foreground" />, text: `现在就行动，预计 ${format(date, 'MMM d')} 收获成果！` },
+            'dr-chen': { icon: <Calendar className="h-4 w-4 text-muted-foreground" />, text: `数据分析表明，立即启动可在 ${format(date, 'MMM d')} 前达成目标。` }
+        };
+
+        let { icon, text } = copyMap[coach.id] || copyMap.luna;
 
         if (isToday(date)) {
-            icon = <Sparkles className="h-4 w-4 text-muted-foreground" />;
-            text = 'Our Agreement: Today';
+            text = text.replace(format(date, 'MMM d'), '今天');
         } else if (isThisWeek(date, { weekStartsOn: 1 })) {
-            icon = <Calendar className="h-4 w-4 text-muted-foreground" />;
-            text = `Our Rhythm: This ${format(date, 'EEEE')}`;
+            text = text.replace(format(date, 'MMM d'), `本周${format(date, 'EEEE')}`);
         }
         
         return (
@@ -69,7 +74,7 @@ const SafePlanView = ({ planData, coach }: { planData: NonNullable<ActionPlanOut
           
           <Card>
             <CardContent className="p-3 space-y-2 text-sm">
-              <TargetDateDisplay dateString={planData.targetDate} />
+              <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
               <p className="font-semibold flex items-center gap-2">
                 <Clock className="h-4 w-4 text-muted-foreground" /> {planData.totalTimeEstimate}
               </p>
