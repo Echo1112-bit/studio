@@ -28,7 +28,7 @@ export default function Login() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Welcome to DoNext</CardTitle>
-          <CardDescription>Sign in to continue to your personal coach.</CardDescription>
+          <CardDescription>Big goals, small steps, smart coaching.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Button variant="outline" className="w-full" onClick={signInWithGoogle}>
