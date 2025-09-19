@@ -42,6 +42,7 @@ const defaultAppData: AppData = {
 const mockPlanResult: ActionPlanOutput = {
     classification: 'safe',
     actionPlan: {
+        intent: 'task',
         steps: [
             { stepNumber: 1, emoji: "✏️", actionTitle: "Outline the main sections of the report", coachGuidance: "Just list the big ideas. This creates a map for your thoughts and makes the whole task less scary." },
             { stepNumber: 2, emoji: "🔍", actionTitle: "Gather key data for the first section", coachGuidance: "Focus only on the first part. Finding one or two key stats builds momentum." },
@@ -393,32 +394,29 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       const newGoals = [...data.goals, newGoal];
       const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
       
-      const nextScreen: AppStatus = 'action_plan';
+      let nextScreen: AppStatus = 'action_plan';
+      if (planResult.classification === 'safe') {
+        const executionMode = data.settings.executionMode;
+        if (executionMode === 'checklist') {
+          nextScreen = 'checklist_execution';
+        } else {
+          nextScreen = 'action_plan';
+        }
+      }
       
-      // Check if we need to request notification permission
-      const softDenialCount = data.settings.notificationPromptSoftDenialCount || 0;
-      const cooldowns = [1, 7, 30]; // 1 day, 7 days, 30 days
-      const lastDenialDate = data.settings.notificationPromptLastDenialDate ? new Date(data.settings.notificationPromptLastDenialDate) : new Date(0);
-      const daysSinceLastDenial = differenceInCalendarDays(new Date(), lastDenialDate);
-      
-      const cooldownPeriod = softDenialCount > 0 && softDenialCount <= cooldowns.length 
-        ? cooldowns[softDenialCount - 1] 
-        : 0;
-
       const shouldAskForPermission = 
         typeof window !== 'undefined' && 'Notification' in window &&
         Notification.permission === 'default' &&
-        softDenialCount < 3 &&
-        daysSinceLastDenial >= cooldownPeriod;
-
-
+        data.settings.notificationPromptSoftDenialCount < 3 &&
+        differenceInCalendarDays(new Date(), new Date(data.settings.notificationPromptLastDenialDate)) >= [1, 7, 30][data.settings.notificationPromptSoftDenialCount]
+      
       if (shouldAskForPermission) {
         updateData({ 
             goals: newGoals,
             activeGoalId: newGoal.id,
             settings: newSettings,
             appStatus: 'notification_permission',
-            nextScreen: nextScreen, // Store the intended next screen
+            nextScreen: nextScreen,
         });
       } else {
          updateData({ 
