@@ -25,6 +25,7 @@ const defaultSettings: AppSettings = {
     lastActiveDate: new Date(0).toISOString().split('T')[0],
     completedGoalsInaRow: 0,
     notificationPromptSoftDenialCount: 0,
+    notificationPromptLastDenialDate: new Date(0).toISOString(),
 };
 
 const defaultAppData: AppData = {
@@ -911,8 +912,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (!('Notification' in window)) {
         toast({
             variant: 'destructive',
-            title: '浏览器不支持',
-            description: '您的浏览器不支持桌面通知。'
+            title: 'Unsupported Browser',
+            description: 'Your browser does not support desktop notifications.'
         });
         proceedToNextScreen();
         return;
@@ -921,13 +922,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const permission = await Notification.requestPermission();
     if (permission === 'granted') {
         toast({
-            title: '🎉 通知已开启！',
-            description: '您的教练现在可以全程陪伴您了。',
+            title: '🎉 Notifications Enabled!',
+            description: 'Your coach can now keep you on track.',
         });
     } else {
          toast({
-            title: '通知未开启',
-            description: '您之后可以随时在浏览器或系统设置中手动开启。',
+            title: 'Notifications not enabled',
+            description: 'You can enable them later in your browser or system settings.',
         });
     }
     proceedToNextScreen();
@@ -938,11 +939,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateSetting('notificationPromptSoftDenialCount', denialCount + 1);
     updateSetting('notificationPromptLastDenialDate', new Date().toISOString());
      toast({
-        title: '通知未开启',
-        description: '您之后可以随时在浏览器或系统设置中手动开启。',
+        title: 'Notifications are off',
+        description: 'You can enable them later in your browser or system settings.',
     });
     proceedToNextScreen();
-  }, [data.settings.notificationPromptSoftDenialCount, updateSetting, proceedToNextScreen, toast]);
+  }, [data.settings, updateSetting, proceedToNextScreen, toast]);
 
   const simulateNotificationPermission = useCallback(() => {
     updateData({ appStatus: 'notification_permission', nextScreen: 'goal_input' });

@@ -151,6 +151,7 @@ export interface AppSettings {
     lastActiveDate: string; // ISO date string YYYY-MM-DD
     completedGoalsInaRow: number;
     notificationPromptSoftDenialCount: number;
+    notificationPromptLastDenialDate: string; // ISO date string
 }
 
 export interface AppData {
