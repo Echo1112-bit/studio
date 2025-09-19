@@ -30,15 +30,13 @@ const modes = [
         id: 'checklist' as ExecutionMode,
         icon: CheckSquare,
         title: "Checklist Mode",
-        description: "See all steps at once. Best for multi-step projects where you want a full overview.",
-        pros: "Great for flexibility and seeing the big picture."
+        description: "View all steps at once. Great for flexibility.",
     },
     {
         id: 'focus' as ExecutionMode,
         icon: Zap,
         title: "Focus Mode",
-        description: "Tackle one task at a time. The app guides you step-by-step to prevent overwhelm.",
-        pros: "Reduces distraction and builds momentum."
+        description: "Tackle one task at a time. Helps reduce distraction.",
     }
 ]
 
@@ -61,9 +59,9 @@ export function ExecutionModeSheet({ open, onOpenChange }: ExecutionModeSheetPro
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="max-w-[390px] mx-auto rounded-t-2xl flex flex-col h-auto p-4">
         <SheetHeader className="text-center px-2">
-          <SheetTitle>Switch Execution Style</SheetTitle>
+          <SheetTitle>Execution Style</SheetTitle>
           <SheetDescription>
-            Choose the mode that best fits your task and working style.
+            Choose how you want to tackle your plan.
           </SheetDescription>
         </SheetHeader>
         
@@ -89,7 +87,6 @@ export function ExecutionModeSheet({ open, onOpenChange }: ExecutionModeSheetPro
                                             <p className="font-semibold">{mode.title}</p>
                                         </div>
                                         <p className="text-sm text-muted-foreground">{mode.description}</p>
-                                        <p className="text-xs font-semibold text-primary mt-2">{mode.pros}</p>
                                     </div>
                                 </CardContent>
                             </Card>
