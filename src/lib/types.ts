@@ -35,7 +35,15 @@ export type ActionPlanInput = z.infer<typeof ActionPlanInputSchema>;
 
 export const ActionPlanOutputSchema = z.object({
   classification: z
-    .enum(['safe', 'negative', 'harmful'])
+    .enum([
+      'safe',
+      'negative',
+      'mentalHealthCrisis',
+      'threatsToOthers',
+      'hateSpeech',
+      'addictiveBehaviors',
+      'illegalOrDangerous'
+    ])
     .describe(
       "The classification of the user's goal based on its content and potential for harm."
     ),
@@ -75,7 +83,7 @@ export const ActionPlanOutputSchema = z.object({
       message: z.string().describe("The main message explaining that the request cannot be fulfilled and expressing concern."),
       resources: z.array(z.object({ name: z.string(), contact: z.string() })).describe("A list of helpful resources, such as crisis hotlines."),
       alternativeSuggestions: z.array(z.string()).describe("A list of positive alternative small goals."),
-    }).optional().describe("A supportive refusal. Only populate this field if the classification is 'harmful'."),
+    }).optional().describe("A supportive refusal. Only populate this field if the classification is one of the harmful categories."),
 });
 export type ActionPlanOutput = z.infer<typeof ActionPlanOutputSchema>;
 

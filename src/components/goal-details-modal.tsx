@@ -198,7 +198,11 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
                 return <SafePlanView goal={goal} coach={coach} />;
             case 'negative':
                 return <GuidancePlanView planData={planResult.guidancePlan!} coach={coach} />;
-            case 'harmful':
+            case 'mentalHealthCrisis':
+            case 'threatsToOthers':
+            case 'hateSpeech':
+            case 'addictiveBehaviors':
+            case 'illegalOrDangerous':
                 return <RejectionView responseData={planResult.rejectionResponse!} />;
             default:
                 return <div className="p-6 text-center text-muted-foreground">This goal's details cannot be displayed.</div>;
@@ -206,9 +210,10 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
     };
     
     const renderFooter = () => {
-        const showMoreMenu = planResult.classification === 'safe';
-        const showContinue = !isCompleted && planResult.classification === 'safe';
-        const showStartAnother = isCompleted && planResult.classification === 'safe';
+        const isSafePlan = planResult.classification === 'safe';
+        const showMoreMenu = isSafePlan;
+        const showContinue = !isCompleted && isSafePlan;
+        const showStartAnother = isCompleted && isSafePlan;
 
         return (
             <div className={cn(
@@ -240,7 +245,7 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
 
                 {showContinue && <Button onClick={handleContinue} className="col-span-2">Continue</Button>}
                 {showStartAnother && <Button onClick={handleStartAnother} className="col-span-2">Start Another</Button>}
-                {planResult.classification !== 'safe' && <Button onClick={onClose} className="w-full">Close</Button>}
+                {!isSafePlan && <Button onClick={onClose} className="w-full">Close</Button>}
             </div>
         );
     }

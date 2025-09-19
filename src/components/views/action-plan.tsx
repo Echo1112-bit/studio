@@ -235,7 +235,11 @@ export default function ActionPlan() {
           return <GuidancePlanView planData={planResult.guidancePlan} coach={coach} />;
         }
         return null;
-      case 'harmful':
+      case 'mentalHealthCrisis':
+      case 'threatsToOthers':
+      case 'hateSpeech':
+      case 'addictiveBehaviors':
+      case 'illegalOrDangerous':
         if (planResult.rejectionResponse) {
           return <RejectionView responseData={planResult.rejectionResponse} />;
         }
