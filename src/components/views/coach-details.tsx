@@ -43,13 +43,8 @@ export default function CoachDetails() {
             </Card>
         </main>
         
-        <footer className="p-4 border-t mt-auto" onClick={(e) => e.stopPropagation()}>
-            {data.coachId === coach.id ? (
-                <Button disabled className="w-full font-bold">
-                    <Check className="mr-2 h-4 w-4" />
-                    Currently Selected
-                </Button>
-            ) : (
+        {data.coachId !== coach.id && (
+            <footer className="p-4 border-t mt-auto" onClick={(e) => e.stopPropagation()}>
                 <Button 
                     onClick={() => setCoach(coach.id)} 
                     className="w-full font-bold"
@@ -57,8 +52,8 @@ export default function CoachDetails() {
                 >
                     Choose {coach.name}
                 </Button>
-            )}
-      </footer>
+            </footer>
+        )}
     </div>
   );
 }
