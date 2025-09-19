@@ -70,7 +70,7 @@ export default function Upsell() {
       default:
         return {
           main: "Upgrade to Pro",
-          sub: "Choose your plan to get unlimited AI-powered coaching."
+          sub: "Choose your plan to get unlimited coaching."
         };
     }
   }
