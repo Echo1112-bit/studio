@@ -9,6 +9,7 @@ export const coaches: Record<CoachId, Coach> = {
     emoji: '💖',
     quote: "We'll take it slow together, no pressure at all.",
     perfectFor: 'Need encouragement',
+    welcomeMessage: "Hey there, what gentle step can we take together today?",
     colors: {
       primary: '#f43f5e',
       primaryHsl: '350 89% 60%',
@@ -27,6 +28,7 @@ export const coaches: Record<CoachId, Coach> = {
     emoji: '😄',
     quote: "Let's make this super fun and totally stress-free!",
     perfectFor: 'Want it fun',
+    welcomeMessage: "Ready for a new quest? What epic challenge are we conquering?",
     colors: {
       primary: '#facc15',
       primaryHsl: '45 96% 52%',
@@ -45,6 +47,7 @@ export const coaches: Record<CoachId, Coach> = {
     emoji: '⚡',
     quote: 'Stop thinking, start doing RIGHT NOW!',
     perfectFor: 'Need motivation',
+    welcomeMessage: "Alright, no excuses. What's the target? Let's crush it.",
     colors: {
       primary: '#dc2626',
       primaryHsl: '0 72% 51%',
@@ -63,6 +66,7 @@ export const coaches: Record<CoachId, Coach> = {
     emoji: '🧠',
     quote: "Let's solve this step by step with data and logic.",
     perfectFor: 'Analytical thinkers',
+    welcomeMessage: "Data loaded. Please input your objective for optimal strategy generation.",
     colors: {
       primary: '#1e3a8a',
       primaryHsl: '223 64% 32%',

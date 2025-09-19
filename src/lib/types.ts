@@ -11,6 +11,7 @@ export interface Coach {
   isCharacter?: boolean;
   quote: string;
   perfectFor: string;
+  welcomeMessage: string;
   colors: {
     primary: string;
     primaryHsl: string;
