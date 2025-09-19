@@ -4,13 +4,14 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Settings, BookOpen, User, Zap, CheckSquare } from 'lucide-react';
+import { Settings, BookOpen, User, Zap, CheckSquare, X, ChevronRight, Info } from 'lucide-react';
 import { useAppContext } from '@/context/app-provider';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { coachList, coaches } from '@/lib/coaches';
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel"
 import { cn } from '@/lib/utils';
 import type { ExecutionMode } from '@/lib/types';
+import { ExecutionModeSheet } from '@/components/execution-mode-sheet';
 
 const placeholders = [
     "I want to learn Spanish...",
@@ -26,45 +27,38 @@ const placeholders = [
 
 const FREE_PLANS_LIMIT = 8;
 
-const ExecutionModeCard = ({
-    icon: Icon,
-    title,
-    description,
-    isSelected,
-    onClick,
-}: {
-    icon: React.ElementType,
-    title: string,
-    description: string,
-    isSelected: boolean,
-    onClick: () => void,
-}) => (
-    <Card 
-        className={cn(
-            "cursor-pointer transition-all duration-200",
-            isSelected ? 'border-primary ring-2 ring-primary shadow-lg' : 'hover:shadow-md'
-        )}
-        onClick={onClick}
-    >
-        <CardContent className="p-3 flex items-center gap-3">
-            <Icon className={cn(
-                "h-6 w-6 shrink-0",
-                isSelected ? 'text-primary' : 'text-muted-foreground'
-            )} />
-            <div>
-                <p className="font-semibold">{title}</p>
-                <p className="text-sm text-muted-foreground">{description}</p>
-            </div>
-        </CardContent>
-    </Card>
-);
-
+const executionModeMap = {
+    checklist: {
+        icon: CheckSquare,
+        title: "Checklist Mode",
+    },
+    focus: {
+        icon: Zap,
+        title: "Focus Mode",
+    }
+}
 
 export default function GoalInput() {
   const { data, setGoal, viewArchive, viewPersonalCenter, coach, viewSettings, setCoach, updateSetting, viewCoachDetails } = useAppContext();
   const [goalText, setGoalText] = useState('');
   const [api, setApi] = useState<CarouselApi>();
   const [currentPlaceholderIndex, setCurrentPlaceholderIndex] = useState(0);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+
+  useEffect(() => {
+    // Only show the hint if the user hasn't seen it before
+    if (!data.settings.hasSeenExecutionModeHint) {
+      const timer = setTimeout(() => setShowHint(true), 500); // Delay hint appearance
+      return () => clearTimeout(timer);
+    }
+  }, [data.settings.hasSeenExecutionModeHint]);
+
+  const handleCloseHint = () => {
+    setShowHint(false);
+    updateSetting('hasSeenExecutionModeHint', true);
+  };
+
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -111,6 +105,9 @@ export default function GoalInput() {
     return null; 
   }
 
+  const CurrentModeIcon = executionModeMap[data.settings.executionMode].icon;
+  const currentModeTitle = executionModeMap[data.settings.executionMode].title;
+
   return (
     <>
       <div className="flex flex-1 flex-col p-4">
@@ -141,7 +138,7 @@ export default function GoalInput() {
                 </CarouselContent>
             </Carousel>
 
-            <div className="text-center h-16 flex items-center justify-center px-4 mb-2">
+            <div className="text-center h-12 flex items-center justify-center px-4 mb-2">
                  <p className="font-semibold text-base text-muted-foreground italic">"{displayCoach.welcomeMessage}"</p>
             </div>
 
@@ -175,27 +172,45 @@ export default function GoalInput() {
                 </CardContent>
             </Card>
 
-            <div className="grid grid-cols-2 gap-3 mt-4">
-                <ExecutionModeCard 
-                    icon={CheckSquare}
-                    title="Checklist"
-                    description="See all steps at once"
-                    isSelected={data.settings.executionMode === 'checklist'}
-                    onClick={() => updateSetting('executionMode', 'checklist')}
-                />
-                <ExecutionModeCard 
-                    icon={Zap}
-                    title="Focus"
-                    description="Tackle one task at a time"
-                    isSelected={data.settings.executionMode === 'focus'}
-                    onClick={() => updateSetting('executionMode', 'focus')}
-                />
+            <div className="mt-4 relative">
+                <Card 
+                    className="cursor-pointer transition-shadow hover:shadow-md"
+                    onClick={() => setIsSheetOpen(true)}
+                >
+                    <CardContent className="p-3 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <CurrentModeIcon className="h-5 w-5 shrink-0 text-muted-foreground" />
+                            <div>
+                                <p className="text-sm text-muted-foreground">Current Mode</p>
+                                <p className="font-semibold">{currentModeTitle}</p>
+                            </div>
+                        </div>
+                        <Button variant="ghost" size="sm" className="text-muted-foreground">
+                            Switch
+                            <ChevronRight className="h-4 w-4 ml-1" />
+                        </Button>
+                    </CardContent>
+                </Card>
+                {showHint && (
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 bg-foreground text-background text-sm rounded-lg p-3 shadow-lg animate-in fade-in zoom-in-95">
+                        <button onClick={handleCloseHint} className="absolute top-1 right-1 p-1">
+                            <X className="h-4 w-4" />
+                        </button>
+                        <div className="flex items-start gap-2">
+                             <Info className="h-4 w-4 mt-0.5 shrink-0" />
+                            <p>
+                                **Pro Tip:** You can switch between execution modes here to find what works best for you!
+                            </p>
+                        </div>
+                    </div>
+                )}
             </div>
         </main>
         <footer className="text-center p-4">
             <p className="text-xs text-muted-foreground/50">Powered by DoNext</p>
         </footer>
       </div>
+      <ExecutionModeSheet open={isSheetOpen} onOpenChange={setIsSheetOpen} />
     </>
   );
 }

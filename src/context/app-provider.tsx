@@ -26,6 +26,7 @@ const defaultSettings: AppSettings = {
     completedGoalsInaRow: 0,
     notificationPromptSoftDenialCount: 0,
     notificationPromptLastDenialDate: new Date(0).toISOString(),
+    hasSeenExecutionModeHint: false,
 };
 
 const defaultAppData: AppData = {
@@ -387,13 +388,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       const newGoals = [...data.goals, newGoal];
       const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
       
-      let nextScreen: AppStatus = 'action_plan';
-      if (planResult.classification === 'safe') {
-        const recommendedMode = planResult.actionPlan?.recommendedMode || data.settings.executionMode;
-        nextScreen = 'action_plan';
-      } else {
-        nextScreen = 'action_plan';
-      }
+      const nextScreen: AppStatus = 'action_plan';
       
       // Check if we need to request notification permission
       const softDenialCount = data.settings.notificationPromptSoftDenialCount || 0;
@@ -496,7 +491,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const goalToContinue = data.goals.find(g => g.id === goalId);
     if(!goalToContinue) return;
 
-    // If the goal is not a standard 'safe' plan, show its specific view instead of an execution view.
     if (goalToContinue.planResult.classification !== 'safe') {
         updateData({ activeGoalId: goalId, appStatus: 'action_plan', coachId: goalToContinue.coachId });
         return;

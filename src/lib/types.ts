@@ -75,7 +75,7 @@ export const ActionPlanOutputSchema = z.object({
           actionTitle: z.string(),
           coachGuidance: z.string(),
         })
-      ).describe("A list of gentle, supportive steps designed to guide the user towards a more positive action."),
+      ).min(6).max(10).describe("A list of gentle, supportive steps designed to guide the user towards a more positive action."),
     }).optional().describe("A gentle guidance plan. Only populate this field if the classification is 'negative'."),
 
   rejectionResponse: z
@@ -161,6 +161,7 @@ export interface AppSettings {
     completedGoalsInaRow: number;
     notificationPromptSoftDenialCount: number;
     notificationPromptLastDenialDate: string; // ISO date string
+    hasSeenExecutionModeHint: boolean;
 }
 
 export interface AppData {
