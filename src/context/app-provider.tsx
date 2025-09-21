@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { ReactNode } from 'react';
@@ -391,12 +392,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             throw new Error("Stream ended unexpectedly after first chunk.");
         }
         
-        // Process remaining stream in the background
         while (true) {
             const { value, done } = await reader.read();
-            if (done) {
-                break;
-            }
+            if (done) break;
             accumulatedPlan = merge({}, accumulatedPlan, value);
             updateData({ streamingPlan: accumulatedPlan });
         }
@@ -1069,5 +1067,7 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
+
+    
 
     
