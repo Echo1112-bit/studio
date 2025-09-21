@@ -21,7 +21,7 @@ import { useAppContext } from '@/context/app-provider';
 import { useAuth } from '@/context/auth-provider';
 import { coachList, coaches } from '@/lib/coaches';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut, TestTube2, Sparkles, Wand2, PartyPopper, CalendarDays, CheckSquare, Zap, ChevronRight, SquareArrowOutUpRight, Info, X } from 'lucide-react';
+import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut, TestTube2, Sparkles, Wand2, PartyPopper, CalendarDays, CheckSquare, Zap, ChevronRight, SquareArrowOutUpRight, Info, X, MessageSquareWarning } from 'lucide-react';
 import { TimePickerSheet } from '@/components/time-picker-sheet';
 import { Card, CardContent } from '@/components/ui/card';
 import { ExecutionModeSheet } from '@/components/execution-mode-sheet';
@@ -173,6 +173,9 @@ export default function Settings() {
               </h3>
               <Button variant="outline" className="w-full justify-start gap-2 bg-background" onClick={viewWidgetSimulation}>
                   <SquareArrowOutUpRight /> Simulate Widget View
+              </Button>
+              <Button variant="outline" className="w-full justify-start gap-2 bg-background" onClick={() => updateSetting('freePlansUsed', 6)}>
+                  <MessageSquareWarning /> Simulate Plan Reminder (2 left)
               </Button>
               <Button variant="outline" className="w-full justify-start gap-2 bg-background" onClick={() => viewUpsell('generic')}>
                   <Wand2 /> Trigger Generic Upsell

@@ -169,7 +169,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
      contextToast({
         title: `🗓️ 7-Day Streak! Don't Lose Your Momentum!`,
         description: "You've built a solid habit. It's time to make it permanent. Upgrade to Pro and never break the chain.",
-        duration: 3000,
         action: (
             <Button
                 variant="outline"
@@ -199,7 +198,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       const storedData = localStorage.getItem(key);
       if (storedData) {
         const parsedData: AppData = JSON.parse(storedData);
-        parsedData.settings = { ...defaultSettings, ...parsedData.settings };
+        // Deep merge settings to ensure new default settings are applied
+        const mergedSettings = merge({}, defaultSettings, parsedData.settings);
+        parsedData.settings = mergedSettings;
         loadedData = parsedData;
       } else {
         loadedData = { ...defaultAppData, appStatus: 'coach_selection' };
@@ -729,7 +730,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [updateData, data.activeGoalId, data.goals, data.settings.executionMode, previousAppStatus]);
   
   const exitUpsell = useCallback(() => {
-    updateData({ appStatus: previousAppStatus || 'goal_input', upsellMode: 'generic' });
+    const status = previousAppStatus === 'upsell' ? 'goal_input' : previousAppStatus;
+    updateData({ appStatus: status || 'goal_input', upsellMode: 'generic' });
   }, [updateData, previousAppStatus]);
 
   const upgradeToPro = useCallback(async () => {
@@ -1074,10 +1076,3 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
-
-    
-
-    
-
-
-
