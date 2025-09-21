@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Clock, Settings, CheckCircle2, Circle, Pause, Play, Calendar, Sparkles, Zap, Trophy, BookOpen } from 'lucide-react';
+import { ArrowLeft, Clock, Settings, CheckCircle2, Circle, Pause, Play, Calendar, Sparkles, Zap, Trophy, BookOpen, Check } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -70,9 +70,10 @@ export default function ChecklistExecution() {
   const [isPaused, setIsPaused] = useState(false);
   const { width, height } = useWindowSize();
 
+  const isCompleted = activeGoal?.status === 'completed';
 
   useEffect(() => {
-    if (isPaused) {
+    if (isPaused || isCompleted) {
         return;
     }
     const interval = setInterval(() => {
@@ -83,7 +84,7 @@ export default function ChecklistExecution() {
         addTimeToGoal(seconds);
         setSeconds(0);
     };
-  }, [isPaused, addTimeToGoal]);
+  }, [isPaused, addTimeToGoal, isCompleted]);
 
   useEffect(() => {
     if(showConfetti) {
@@ -118,6 +119,12 @@ export default function ChecklistExecution() {
         
         <ScrollArea className="flex-1">
           <div className="p-4 space-y-4">
+            {isCompleted && activeGoal.completedAt && (
+                <div className="p-3 bg-green-100 border border-green-200 rounded-lg text-center font-semibold text-green-800 flex items-center justify-center gap-2">
+                    <Check className="h-5 w-5" />
+                    Completed on {format(parseISO(activeGoal.completedAt), 'MMM d, yyyy')}
+                </div>
+            )}
             <div className="space-y-2 rounded-lg bg-secondary p-3 h-auto">
               <div className="flex items-start gap-3">
                   <span className="text-2xl mt-1">{coach.emoji}</span>
@@ -149,7 +156,7 @@ export default function ChecklistExecution() {
                 </CardContent>
             </Card>
 
-            {data.settings.showTimer && (
+            {data.settings.showTimer && !isCompleted && (
                 <div className="flex items-center justify-center gap-4 p-2 bg-card rounded-md border">
                     <div className="text-center font-mono text-sm flex-1">
                         ⏱️ Focused for {formatTime(seconds)}
@@ -167,9 +174,12 @@ export default function ChecklistExecution() {
                     <div
                         key={step.stepNumber}
                         className={cn(
-                            "p-3 rounded-lg transition-all duration-200 cursor-pointer hover:bg-card/80 bg-card",
+                            "p-3 rounded-lg transition-all duration-200 bg-card",
+                            !isCompleted && "cursor-pointer hover:bg-card/80",
+                            isCompleted && "opacity-75"
                         )}
                         onClick={() => {
+                            if (isCompleted) return;
                             if (!isStepCompleted) {
                                 addTimeToGoal(seconds);
                                 setSeconds(0);
@@ -185,7 +195,7 @@ export default function ChecklistExecution() {
                                     <Circle className="h-5 w-5 text-muted-foreground/50 mt-0.5" />
                                 )}
                             </div>
-                            <div className={cn('flex-1 transition-all', isStepCompleted && 'text-muted-foreground line-through opacity-70')}>
+                            <div className={cn('flex-1 transition-all', isStepCompleted && 'text-muted-foreground line-through')}>
                                 <p className="font-semibold">{step.emoji} {step.actionTitle}</p>
                                 <p className="text-sm italic mt-1">"{step.coachGuidance}"</p>
                             </div>

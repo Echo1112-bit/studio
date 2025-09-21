@@ -384,17 +384,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
         const reader = stream.getReader();
         
+        // This is the "hybrid" loading part. We wait for the FIRST chunk.
         const firstChunkResult = await reader.read();
         if (!firstChunkResult.done) {
             accumulatedPlan = firstChunkResult.value;
+            // Now we have something to show, switch to the streaming view.
             updateData({ streamingPlan: accumulatedPlan, appStatus: 'streaming_plan' });
         } else {
             throw new Error("Stream ended unexpectedly after first chunk.");
         }
         
+        // Continue reading the rest of the stream in the background.
         while (true) {
             const { value, done } = await reader.read();
             if (done) break;
+            
+            // Merge the new chunk with the existing plan
             accumulatedPlan = merge({}, accumulatedPlan, value);
             updateData({ streamingPlan: accumulatedPlan });
         }
@@ -425,8 +430,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         let nextScreen: AppStatus = 'action_plan';
         if (finalPlan.classification === 'safe') {
             if (data.settings.executionMode === 'checklist') {
+                // For checklist mode, we go directly to execution
                 nextScreen = 'checklist_execution';
             } else {
+                // For focus mode, we show the plan first
                 nextScreen = 'action_plan';
             }
         }
@@ -436,25 +443,24 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             Notification.permission === 'default' &&
             data.settings.notificationPromptSoftDenialCount < 3 &&
             differenceInCalendarDays(new Date(), new Date(data.settings.notificationPromptLastDenialDate)) >= [1, 7, 30][data.settings.notificationPromptSoftDenialCount];
+        
+        // Clean up streaming state and set final goal state
+        const finalUpdate: Partial<AppData> = {
+            goals: newGoals,
+            activeGoalId: newGoal.id,
+            settings: newSettings,
+            streamingPlan: undefined,
+        };
 
         if (shouldAskForPermission) {
-            updateData({
-                goals: newGoals,
-                activeGoalId: newGoal.id,
-                appStatus: 'notification_permission',
-                nextScreen: nextScreen,
-                settings: newSettings,
-                streamingPlan: undefined,
-            });
+            finalUpdate.appStatus = 'notification_permission';
+            finalUpdate.nextScreen = nextScreen;
         } else {
-            updateData({
-                goals: newGoals,
-                activeGoalId: newGoal.id,
-                appStatus: nextScreen,
-                settings: newSettings,
-                streamingPlan: undefined,
-            });
+            finalUpdate.appStatus = nextScreen;
         }
+        
+        updateData(finalUpdate);
+
 
     } catch (error: any) {
       console.error('Failed to generate or process action plan stream', error);
@@ -823,44 +829,84 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     const isCompleting = !goal.completedSteps.includes(stepNumber);
     
-    const optimisticGoals = data.goals.map(g => {
+    // Immediately update the UI for responsiveness
+    const newCompletedSteps = isCompleting
+        ? [...goal.completedSteps, stepNumber]
+        : goal.completedSteps.filter(sn => sn !== stepNumber);
+
+    const allStepsCompleted = isCompleting && goal.actionPlan.steps.every(step =>
+        newCompletedSteps.includes(step.stepNumber)
+    );
+
+    const updatedGoals = data.goals.map(g => {
         if (g.id === goalId) {
-            const newCompletedSteps = isCompleting
-                ? [...g.completedSteps, stepNumber]
-                : g.completedSteps.filter(sn => sn !== stepNumber);
-            return { ...g, completedSteps: newCompletedSteps };
+            const updatedGoal = { ...g, completedSteps: newCompletedSteps };
+            if (allStepsCompleted) {
+                updatedGoal.status = 'completed';
+                updatedGoal.completedAt = new Date().toISOString();
+            } else {
+                updatedGoal.status = 'in-progress';
+                updatedGoal.completedAt = undefined;
+            }
+            return updatedGoal;
         }
         return g;
     });
-    updateData({ goals: optimisticGoals });
+
+    updateData({ goals: updatedGoals });
+
 
     if (isCompleting) {
         setShowConfetti(true);
-        if (data.settings.useMockData) {
-            contextToast({
-                title: `🎉 Great job!`,
-                description: "You're one step closer to your goal.",
-            });
-        } else {
+        if (allStepsCompleted) {
+            // All steps are done, let's go to celebration after a delay
+             setTimeout(async () => {
+                const completedGoal = updatedGoals.find(g => g.id === goalId)!;
+                const coachForGoal = coaches[completedGoal.coachId];
+                let finalCelebrationMessage = coachForGoal.celebrations.final;
+                
+                try {
+                    const feedback = await generateFeedbackAction({
+                        coachPersonality: coachForGoal.name as any,
+                        feedbackType: 'macro',
+                        goalTitle: completedGoal.title,
+                    });
+                    finalCelebrationMessage = feedback.feedbackMessage;
+                } catch (error) {
+                    console.error("Failed to get final celebration message", error);
+                }
+
+                const newGoalsInaRow = data.settings.completedGoalsInaRow + 1;
+                const showStreakUpsell = newGoalsInaRow >= 3 && data.settings.subscriptionStatus === 'free';
+                
+                updateData({
+                    appStatus: 'final_celebration',
+                    bestStreak: Math.max(data.bestStreak || 0, stats.streak),
+                    finalCelebrationMessage: finalCelebrationMessage,
+                    settings: { ...data.settings, completedGoalsInaRow: newGoalsInaRow },
+                    showStreakUpsell,
+                });
+            }, 2000); // 2-second delay before navigating
+
+        } else if (!data.settings.useMockData) {
+            // It's a regular step completion
             try {
-                const updatedGoal = optimisticGoals.find(g => g.id === goalId)!;
+                const updatedGoal = updatedGoals.find(g => g.id === goalId)!;
                 const completedStep = updatedGoal.actionPlan!.steps.find(s => s.stepNumber === stepNumber)!;
                 const remainingStepsCount = updatedGoal.actionPlan!.steps.length - updatedGoal.completedSteps.length;
                 const coachForGoal = coaches[updatedGoal.coachId];
 
-                if (remainingStepsCount > 0) {
-                    const feedback = await generateFeedbackAction({
-                        coachPersonality: coachForGoal.name as any,
-                        feedbackType: 'micro',
-                        goalTitle: updatedGoal.title,
-                        completedStepTitle: completedStep.actionTitle,
-                        remainingStepsCount: remainingStepsCount,
-                    });
-                    contextToast({
-                        title: `${coachForGoal.emoji} ${coachForGoal.name} says:`,
-                        description: feedback.feedbackMessage,
-                    });
-                }
+                const feedback = await generateFeedbackAction({
+                    coachPersonality: coachForGoal.name as any,
+                    feedbackType: 'micro',
+                    goalTitle: updatedGoal.title,
+                    completedStepTitle: completedStep.actionTitle,
+                    remainingStepsCount: remainingStepsCount,
+                });
+                contextToast({
+                    title: `${coachForGoal.emoji} ${coachForGoal.name} says:`,
+                    description: feedback.feedbackMessage,
+                });
             } catch (error) {
                 console.error("Failed to generate feedback:", error);
                 contextToast({
@@ -869,45 +915,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     description: 'Could not get feedback, but your progress was saved!',
                 });
             }
-        }
-        
-        const finalUpdatedGoal = optimisticGoals.find(g => g.id === goalId)!;
-        const allStepsCompleted = finalUpdatedGoal.actionPlan!.steps.every(step =>
-            finalUpdatedGoal.completedSteps.includes(step.stepNumber)
-        );
-
-        if (allStepsCompleted) {
-            let finalCelebrationMessage = coaches[finalUpdatedGoal.coachId].celebrations.final;
-            if (!data.settings.useMockData) {
-                try {
-                    const feedback = await generateFeedbackAction({
-                        coachPersonality: coaches[finalUpdatedGoal.coachId].name as any,
-                        feedbackType: 'macro',
-                        goalTitle: finalUpdatedGoal.title,
-                    });
-                    finalCelebrationMessage = feedback.feedbackMessage;
-                } catch (error) {
-                    console.error("Failed to get final celebration message", error);
-                }
-            }
-            
-            const newGoalsInaRow = data.settings.completedGoalsInaRow + 1;
-            const showStreakUpsell = newGoalsInaRow >= 3 && data.settings.subscriptionStatus === 'free';
-
-            const finalGoals = optimisticGoals.map(g => g.id === goalId ? {
-                ...g,
-                status: 'completed' as const,
-                completedAt: new Date().toISOString(),
-            } : g);
-
-            updateData({
-                goals: finalGoals,
-                appStatus: 'final_celebration',
-                bestStreak: Math.max(data.bestStreak || 0, stats.streak),
-                finalCelebrationMessage: finalCelebrationMessage,
-                settings: { ...data.settings, completedGoalsInaRow: newGoalsInaRow },
-                showStreakUpsell,
-            });
         }
     } else {
         // If un-checking a step, reset the consecutive completed goals counter
