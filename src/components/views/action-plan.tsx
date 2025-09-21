@@ -18,7 +18,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { format, isToday, isThisWeek, parseISO } from 'date-fns';
-import type { ActionPlan, CoachId, Coach, ActionPlanOutput } from '@/lib/types';
+import type { ActionPlan, CoachId, Coach, ActionPlanOutput, ActionStep } from '@/lib/types';
 import { useTypewriter } from '@/hooks/use-typewriter';
 
 const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: Coach }) => {
@@ -59,39 +59,32 @@ const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: C
     }
 };
 
+const StepCard = ({ step, enableTypewriter }: { step: ActionStep, enableTypewriter: boolean }) => {
+  const actionTitle = useTypewriter(step.actionTitle, enableTypewriter ? 30 : 0);
+  const coachGuidance = useTypewriter(step.coachGuidance, enableTypewriter ? 20 : 0);
+
+  return (
+    <Card className="bg-background/70 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <CardContent className="p-3 space-y-2">
+        <div className="flex flex-col">
+          <div className="flex items-start gap-3">
+            <span className="text-lg font-bold text-primary mt-0.5">{step.emoji}</span>
+            <div className="flex-1">
+              <p className="font-semibold text-base">{actionTitle}</p>
+              <p className="text-xs text-muted-foreground italic mt-1">"{coachGuidance}"</p>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+
 const SafePlanView = ({ planData, coach, isStreaming }: { planData: ActionPlan, coach: NonNullable<ReturnType<typeof useAppContext>['coach']>, isStreaming: boolean }) => {
   const { startPlan, backToGoalInput } = useAppContext();
   const coachComment = useTypewriter(planData.coachComment || '', isStreaming ? 50 : 0);
   const totalTimeEstimate = useTypewriter(planData.totalTimeEstimate || '', isStreaming ? 30 : 0);
-
-  // Memoize steps to prevent re-rendering and re-triggering typewriter effect
-  const stepComponents = useMemo(() => {
-    return planData.steps?.map((step, index) => {
-      // Only apply typewriter to the latest streaming step
-      const isLastStep = index === (planData.steps?.length ?? 0) - 1;
-      const enableTypewriter = isStreaming && isLastStep;
-      
-      const actionTitle = useTypewriter(step.actionTitle, enableTypewriter ? 30 : 0);
-      const coachGuidance = useTypewriter(step.coachGuidance, enableTypewriter ? 20 : 0);
-      
-      return (
-        <Card key={step.stepNumber} className="bg-background/70 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <CardContent className="p-3 space-y-2">
-            <div className="flex flex-col">
-              <div className="flex items-start gap-3">
-                <span className="text-lg font-bold text-primary mt-0.5">{step.emoji}</span>
-                <div className="flex-1">
-                  <p className="font-semibold text-base">{actionTitle}</p>
-                  <p className="text-xs text-muted-foreground italic mt-1">"{coachGuidance}"</p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      );
-    });
-  }, [planData.steps, isStreaming]);
-
 
   return (
     <>
@@ -129,7 +122,11 @@ const SafePlanView = ({ planData, coach, isStreaming }: { planData: ActionPlan, 
           </Card>
           
           <div className="space-y-2">
-            {stepComponents}
+            {planData.steps?.map((step, index) => {
+              const isLastStep = index === (planData.steps?.length ?? 0) - 1;
+              const enableTypewriter = isStreaming && isLastStep;
+              return <StepCard key={step.stepNumber} step={step} enableTypewriter={enableTypewriter} />;
+            })}
           </div>
 
         </div>
