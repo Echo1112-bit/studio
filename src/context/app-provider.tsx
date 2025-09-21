@@ -371,6 +371,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     
     updateData({ appStatus: 'generating_plan' });
     
+    let accumulatedPlan: ActionPlanOutput | null = null;
+    
     try {
         const currentDate = new Date().toISOString().split('T')[0];
         const stream = await generateActionPlanAction({ 
@@ -380,9 +382,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
 
         const reader = stream.getReader();
-        let accumulatedPlan: ActionPlanOutput | null = null;
         
-        // Wait for the first chunk to switch screens
         const firstChunkResult = await reader.read();
         if (!firstChunkResult.done) {
             accumulatedPlan = firstChunkResult.value;
@@ -398,13 +398,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 break;
             }
             accumulatedPlan = merge({}, accumulatedPlan, value);
-            setData(currentData => ({
-                 ...currentData,
-                 streamingPlan: merge({}, currentData.streamingPlan, value) 
-            }));
+            updateData({ streamingPlan: accumulatedPlan });
         }
 
-        // Finalize the goal after stream is complete
         const finalPlan = accumulatedPlan;
 
         if (!finalPlan) {
@@ -430,7 +426,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       
         let nextScreen: AppStatus = 'action_plan';
         if (finalPlan.classification === 'safe') {
-            nextScreen = 'action_plan';
+            if (data.settings.executionMode === 'checklist') {
+                nextScreen = 'checklist_execution';
+            } else {
+                nextScreen = 'action_plan';
+            }
         }
       
         const shouldAskForPermission = 
