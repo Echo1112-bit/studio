@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
   AlertDialog,
@@ -21,7 +21,7 @@ import { useAppContext } from '@/context/app-provider';
 import { useAuth } from '@/context/auth-provider';
 import { coachList, coaches } from '@/lib/coaches';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut, TestTube2, Sparkles, Wand2, PartyPopper, CalendarDays, CheckSquare, Zap, ChevronRight, SquareArrowOutUpRight } from 'lucide-react';
+import { ArrowLeft, Trash2, Sun, Moon, Clock, Bell, LogOut, TestTube2, Sparkles, Wand2, PartyPopper, CalendarDays, CheckSquare, Zap, ChevronRight, SquareArrowOutUpRight, Info, X } from 'lucide-react';
 import { TimePickerSheet } from '@/components/time-picker-sheet';
 import { Card, CardContent } from '@/components/ui/card';
 import { ExecutionModeSheet } from '@/components/execution-mode-sheet';
@@ -43,6 +43,21 @@ export default function Settings() {
   const { signOut } = useAuth();
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
   const [isExecutionSheetOpen, setIsExecutionSheetOpen] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+
+
+  useEffect(() => {
+    // Only show the hint if the user hasn't seen it before
+    if (!data.settings.hasSeenExecutionModeHint) {
+      const timer = setTimeout(() => setShowHint(true), 500); // Delay hint appearance
+      return () => clearTimeout(timer);
+    }
+  }, [data.settings.hasSeenExecutionModeHint]);
+
+  const handleCloseHint = () => {
+    setShowHint(false);
+    updateSetting('hasSeenExecutionModeHint', true);
+  };
 
 
   const coachForDisplay = currentCoach || (data.coachId ? coaches[data.coachId] : coachList[0]);
@@ -103,7 +118,7 @@ export default function Settings() {
             </div>
           </div>
           
-          <div className="space-y-3 rounded-lg border bg-background divide-y">
+          <div className="relative space-y-3 rounded-lg border bg-background divide-y">
             <Card 
                 className="bg-transparent border-none rounded-none shadow-none cursor-pointer"
                 onClick={() => setIsExecutionSheetOpen(true)}
@@ -121,6 +136,19 @@ export default function Settings() {
                     </Button>
                 </CardContent>
             </Card>
+            {showHint && (
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 bg-foreground text-background text-sm rounded-lg p-3 shadow-lg animate-in fade-in zoom-in-95">
+                    <button onClick={handleCloseHint} className="absolute top-1 right-1 p-1">
+                        <X className="h-4 w-4" />
+                    </button>
+                    <div className="flex items-start gap-2">
+                          <Info className="h-4 w-4 mt-0.5 shrink-0" />
+                        <p>
+                            Pro Tip: Switch your execution style here to find what works best for you!
+                        </p>
+                    </div>
+                </div>
+            )}
 
             <div className="p-3 flex items-center justify-between">
               <Label htmlFor="show-timer" className="font-normal flex items-center gap-3">

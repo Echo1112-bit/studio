@@ -43,8 +43,6 @@ export default function GoalInput() {
   const [goalText, setGoalText] = useState('');
   const [api, setApi] = useState<CarouselApi>();
   const [currentPlaceholderIndex, setCurrentPlaceholderIndex] = useState(0);
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [showHint, setShowHint] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
 
@@ -54,20 +52,6 @@ export default function GoalInput() {
       resetFocusGoalInput();
     }
   }, [data.focusGoalInput, resetFocusGoalInput]);
-
-  useEffect(() => {
-    // Only show the hint if the user hasn't seen it before
-    if (!data.settings.hasSeenExecutionModeHint) {
-      const timer = setTimeout(() => setShowHint(true), 500); // Delay hint appearance
-      return () => clearTimeout(timer);
-    }
-  }, [data.settings.hasSeenExecutionModeHint]);
-
-  const handleCloseHint = () => {
-    setShowHint(false);
-    updateSetting('hasSeenExecutionModeHint', true);
-  };
-
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -113,9 +97,6 @@ export default function GoalInput() {
   if (!displayCoach) {
     return null; 
   }
-
-  const CurrentModeIcon = executionModeMap[data.settings.executionMode].icon;
-  const currentModeTitle = executionModeMap[data.settings.executionMode].title;
 
   return (
     <>
@@ -182,44 +163,11 @@ export default function GoalInput() {
                 </CardContent>
             </Card>
 
-            <div className="mt-4 relative">
-                <Card 
-                    className="cursor-pointer transition-shadow hover:shadow-md"
-                    onClick={() => setIsSheetOpen(true)}
-                >
-                    <CardContent className="p-3 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <CurrentModeIcon className="h-5 w-5 shrink-0 text-muted-foreground" />
-                            <div>
-                                <p className="text-sm text-muted-foreground">Execution Style</p>
-                                <p className="font-semibold">{currentModeTitle}</p>
-                            </div>
-                        </div>
-                        <Button variant="ghost" size="sm" className="text-muted-foreground">
-                            <ChevronRight className="h-4 w-4" />
-                        </Button>
-                    </CardContent>
-                </Card>
-                {showHint && (
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 bg-foreground text-background text-sm rounded-lg p-3 shadow-lg animate-in fade-in zoom-in-95">
-                        <button onClick={handleCloseHint} className="absolute top-1 right-1 p-1">
-                            <X className="h-4 w-4" />
-                        </button>
-                        <div className="flex items-start gap-2">
-                             <Info className="h-4 w-4 mt-0.5 shrink-0" />
-                            <p>
-                                Pro Tip: You can switch your execution style here or in Settings to find what works best for you!
-                            </p>
-                        </div>
-                    </div>
-                )}
-            </div>
         </main>
         <footer className="text-center p-4">
             <p className="text-xs text-muted-foreground/50">Powered by DoNext</p>
         </footer>
       </div>
-      <ExecutionModeSheet open={isSheetOpen} onOpenChange={setIsSheetOpen} />
     </>
   );
 }
