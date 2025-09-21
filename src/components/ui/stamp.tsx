@@ -13,8 +13,8 @@ export const Stamp = ({ date, className }: StampProps) => {
   return (
     <div
       className={cn(
-        'absolute flex items-center justify-center border-4 border-red-500 bg-red-500/80 font-bold uppercase text-white opacity-90',
-        'select-none transform-gpu pointer-events-none -rotate-15 p-2 px-4 rounded-md',
+        'absolute z-10 flex items-center justify-center border-4 border-red-500 bg-red-500/80 font-bold uppercase text-white opacity-90',
+        'select-none transform-gpu pointer-events-none -rotate-30 p-2 px-4 rounded-md',
         className
       )}
     >
