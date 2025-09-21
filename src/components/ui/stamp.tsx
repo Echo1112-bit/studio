@@ -1,22 +1,27 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
 
 interface StampProps {
-  text: string;
+  date: string;
   className?: string;
 }
 
-export const Stamp = ({ text, className }: StampProps) => {
+export const Stamp = ({ date, className }: StampProps) => {
+  const formattedDate = format(new Date(date), 'MM/dd/yyyy HH:mm');
   return (
     <div
       className={cn(
-        'absolute -bottom-4 -right-4 flex h-32 w-32 items-center justify-center rounded-full border-4 border-green-500 bg-green-500/10 font-bold uppercase text-green-500 opacity-80',
-        'select-none transform-gpu pointer-events-none',
+        'absolute flex items-center justify-center border-4 border-red-500 bg-red-500/80 font-bold uppercase text-white opacity-90',
+        'select-none transform-gpu pointer-events-none -rotate-15 p-2 px-4 rounded-md',
         className
       )}
     >
-      <span className="transform -rotate-15 tracking-wider text-xl">{text}</span>
+      <div className="text-center">
+        <p className="text-xl tracking-wider">COMPLETED</p>
+        <p className="text-xs font-mono">{formattedDate}</p>
+      </div>
     </div>
   );
 };

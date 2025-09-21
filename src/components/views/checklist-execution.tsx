@@ -170,7 +170,7 @@ export default function ChecklistExecution() {
                 )}
 
                 <div className="space-y-2 relative">
-                    {isCompleted && <Stamp text="Done" />}
+                    {isCompleted && activeGoal.completedAt && <Stamp date={activeGoal.completedAt} className="top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />}
                     {activeGoal.actionPlan.steps.map((step) => {
                         const isStepCompleted = activeGoal.completedSteps.includes(step.stepNumber);
                         return (
@@ -179,7 +179,7 @@ export default function ChecklistExecution() {
                                 className={cn(
                                     "p-3 rounded-lg transition-all duration-200 bg-card",
                                     !isCompleted && "cursor-pointer hover:bg-card/80",
-                                    isStepCompleted && "opacity-75"
+                                    isCompleted && "opacity-75"
                                 )}
                                 onClick={() => {
                                     if (isCompleted) return;
