@@ -192,7 +192,8 @@ export type AppStatus =
   | 'coach_details'
   | 'upsell'
   | 'notification_permission'
-  | 'widget_simulation';
+  | 'widget_simulation'
+  | 'streaming_plan';
 
 export type UpsellMode = 'generic' | 'streak' | 'habit';
 
@@ -224,6 +225,7 @@ export interface AppData {
   upsellMode?: UpsellMode;
   nextScreen?: AppStatus;
   focusGoalInput?: boolean;
+  streamingPlan?: ActionPlanOutput;
 }
 
 
@@ -246,5 +248,3 @@ export const FeedbackOutputSchema = z.object({
   feedbackMessage: z.string().describe("The generated feedback message from the coach, tailored to their personality and the context. Keep it concise (15-25 words)."),
 });
 export type FeedbackOutput = z.infer<typeof FeedbackOutputSchema>;
-
-    

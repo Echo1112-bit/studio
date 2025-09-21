@@ -6,7 +6,7 @@
  */
 
 import {
-  generateActionPlan,
+  generateActionPlanStream,
 } from './flows/personalized-action-plan-generation';
 import type { ActionPlanInput, ActionPlanOutput } from '@/lib/types';
 import { generateFeedback } from './flows/feedback-generation';
@@ -15,8 +15,30 @@ import type { FeedbackInput, FeedbackOutput } from '@/lib/types';
 
 export async function generateActionPlanAction(
   input: ActionPlanInput
-): Promise<ActionPlanOutput> {
-  return await generateActionPlan(input);
+): Promise<ReadableStream<ActionPlanOutput>> {
+    // We are creating a new ReadableStream to send to the client.
+    const stream = new ReadableStream({
+        async start(controller) {
+            try {
+                // We get the stream from the AI.
+                const aiStream = await generateActionPlanStream(input);
+                
+                // We read from the AI stream and enqueue the data into our client-facing stream.
+                for await (const chunk of aiStream) {
+                    controller.enqueue(chunk);
+                }
+                
+                // Once the AI stream is done, we close our stream.
+                controller.close();
+            } catch (error) {
+                console.error('Error in generateActionPlanAction stream:', error);
+                // If an error occurs, we close the stream and report the error.
+                controller.error(error);
+            }
+        },
+    });
+
+    return stream;
 }
 
 export async function generateFeedbackAction(

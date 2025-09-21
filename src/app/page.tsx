@@ -59,6 +59,7 @@ export default function Home() {
             </Card>
           </div>
         );
+      case 'streaming_plan':
       case 'action_plan':
         return <ActionPlan />;
       case 'checklist_execution':

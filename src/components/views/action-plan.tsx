@@ -1,12 +1,12 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Clock, Settings, Calendar, Sparkles, Phone, Heart, Zap, Award, Trophy, BookOpen } from 'lucide-react';
+import { ArrowLeft, Clock, Settings, Calendar, Sparkles, Phone, Heart, Zap, Award, Trophy, BookOpen, Loader2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { format, isToday, isThisWeek, parseISO } from 'date-fns';
 import type { ActionPlan, CoachId, Coach, ActionPlanOutput } from '@/lib/types';
-
+import { useTypewriter } from '@/hooks/use-typewriter';
 
 const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: Coach }) => {
     try {
@@ -59,8 +59,39 @@ const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: C
     }
 };
 
-const SafePlanView = ({ planData, coach }: { planData: ActionPlan, coach: NonNullable<ReturnType<typeof useAppContext>['coach']> }) => {
+const SafePlanView = ({ planData, coach, isStreaming }: { planData: ActionPlan, coach: NonNullable<ReturnType<typeof useAppContext>['coach']>, isStreaming: boolean }) => {
   const { startPlan, backToGoalInput } = useAppContext();
+  const coachComment = useTypewriter(planData.coachComment || '', isStreaming ? 50 : 0);
+  const totalTimeEstimate = useTypewriter(planData.totalTimeEstimate || '', isStreaming ? 30 : 0);
+
+  // Memoize steps to prevent re-rendering and re-triggering typewriter effect
+  const stepComponents = useMemo(() => {
+    return planData.steps?.map((step, index) => {
+      // Only apply typewriter to the latest streaming step
+      const isLastStep = index === (planData.steps?.length ?? 0) - 1;
+      const enableTypewriter = isStreaming && isLastStep;
+      
+      const actionTitle = useTypewriter(step.actionTitle, enableTypewriter ? 30 : 0);
+      const coachGuidance = useTypewriter(step.coachGuidance, enableTypewriter ? 20 : 0);
+      
+      return (
+        <Card key={step.stepNumber} className="bg-background/70 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <CardContent className="p-3 space-y-2">
+            <div className="flex flex-col">
+              <div className="flex items-start gap-3">
+                <span className="text-lg font-bold text-primary mt-0.5">{step.emoji}</span>
+                <div className="flex-1">
+                  <p className="font-semibold text-base">{actionTitle}</p>
+                  <p className="text-xs text-muted-foreground italic mt-1">"{coachGuidance}"</p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      );
+    });
+  }, [planData.steps, isStreaming]);
+
 
   return (
     <>
@@ -71,7 +102,7 @@ const SafePlanView = ({ planData, coach }: { planData: ActionPlan, coach: NonNul
               <span className="text-2xl mt-1">{coach.emoji}</span>
               <div>
                 <p className="font-semibold text-sm">{coach.name} says:</p>
-                <p className="text-sm text-muted-foreground italic">"{planData.coachComment}"</p>
+                <p className="text-sm text-muted-foreground italic">"{coachComment}"</p>
               </div>
             </div>
           </div>
@@ -89,42 +120,29 @@ const SafePlanView = ({ planData, coach }: { planData: ActionPlan, coach: NonNul
               ) : (
                 <>
                   <p className="font-semibold flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-muted-foreground" /> {planData.totalTimeEstimate}
+                      <Clock className="h-4 w-4 text-muted-foreground" /> {totalTimeEstimate}
                   </p>
-                  <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
+                  {planData.targetDate && <TargetDateDisplay dateString={planData.targetDate} coach={coach} />}
                 </>
               )}
             </CardContent>
           </Card>
           
           <div className="space-y-2">
-            {planData.steps.map((step) => (
-            <Card key={step.stepNumber} className="bg-background/70">
-                <CardContent className="p-3 space-y-2">
-                <div className="flex flex-col">
-                    <div className="flex items-start gap-3">
-                    <span className="text-lg font-bold text-primary mt-0.5">{step.emoji}</span>
-                    <div className="flex-1">
-                        <p className="font-semibold text-base">{step.actionTitle}</p>
-                        <p className="text-xs text-muted-foreground italic mt-1">"{step.coachGuidance}"</p>
-                    </div>
-                    </div>
-                </div>
-                </CardContent>
-            </Card>
-            ))}
+            {stepComponents}
           </div>
 
         </div>
       </ScrollArea>
       <footer className="p-4 border-t grid grid-cols-2 gap-3 mt-auto">
-        <Button variant="outline" onClick={backToGoalInput}>Regenerate Plan</Button>
+        <Button variant="outline" onClick={backToGoalInput} disabled={isStreaming}>Regenerate</Button>
         <Button 
           className="font-bold" 
           onClick={startPlan}
           style={{ backgroundColor: coach.colors.primary }}
+          disabled={isStreaming}
         >
-          Let's Get Started!
+          {isStreaming ? <Loader2 className="animate-spin" /> : "Let's Get Started!"}
         </Button>
       </footer>
     </>
@@ -238,18 +256,20 @@ const RejectionView = ({ responseData }: { responseData: NonNullable<ActionPlanO
 
 
 export default function ActionPlan() {
-  const { activeGoal, coach, backToGoalInput, viewSettings } = useAppContext();
+  const { activeGoal, coach, backToGoalInput, viewSettings, appStatus, streamingPlan } = useAppContext();
   const [isLeaveAlertOpen, setIsLeaveAlertOpen] = useState(false);
 
-  if (!coach || !activeGoal || !activeGoal.planResult) return null;
+  const planResult = appStatus === 'streaming_plan' ? streamingPlan : activeGoal?.planResult;
+  const isStreaming = appStatus === 'streaming_plan';
 
-  const { planResult } = activeGoal;
+  if (!coach || !planResult) return null;
+
   
   const renderContent = () => {
     switch (planResult.classification) {
       case 'safe':
         if (planResult.actionPlan) {
-          return <SafePlanView planData={planResult.actionPlan} coach={coach} />;
+          return <SafePlanView planData={planResult.actionPlan} coach={coach} isStreaming={isStreaming} />;
         }
         return null;
       case 'negative':
@@ -268,6 +288,7 @@ export default function ActionPlan() {
         return null;
       default:
         // This can be a fallback UI for an unrecognized classification
+        if (isStreaming) return null; // Don't show error while streaming
         return <p>An unexpected error occurred.</p>;
     }
   }
@@ -280,7 +301,7 @@ export default function ActionPlan() {
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-xl font-bold text-center">
-            {planResult.classification === 'safe' ? 'Your Action Plan' : "A Note From Your Coach"}
+            {isStreaming ? "Creating Your Plan..." : (planResult.classification === 'safe' ? 'Your Action Plan' : "A Note From Your Coach")}
           </h1>
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={viewSettings}>
               <Settings className="h-5 w-5" />
@@ -309,5 +330,3 @@ export default function ActionPlan() {
     </>
   );
 }
-
-    

@@ -2,7 +2,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import type { AppData, AppSettings, AppStatus, Coach, CoachId, Goal, ActionPlan, UpsellMode, ActionPlanOutput } from '@/lib/types';
 import { coaches, coachList } from '@/lib/coaches';
 import { generateActionPlanAction, generateFeedbackAction } from '@/ai/actions';
@@ -63,6 +64,7 @@ interface AppContextType {
   data: AppData;
   coach?: Coach;
   activeGoal?: Goal;
+  streamingPlan?: ActionPlanOutput;
   appStatus: AppStatus;
   todayGoals: Goal[];
   stats: {
@@ -356,89 +358,114 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         viewUpsell('generic');
         return;
     }
-
+    
     updateData({ appStatus: 'generating_plan' });
+    let stream: ReadableStream<ActionPlanOutput>;
 
     try {
-      let planResult: ActionPlanOutput;
-      if (data.settings.useMockData) {
-        planResult = mockPlanResult;
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        contextToast({
-          title: "Mock Mode Enabled",
-          description: "Using sample data. Turn off in settings for real AI.",
-        });
-      } else {
         const currentDate = new Date().toISOString().split('T')[0];
-        planResult = await generateActionPlanAction({ 
-          goal: title, 
-          coachPersonality: coaches[data.coachId].name as any,
-          currentDate: currentDate,
+        stream = await generateActionPlanAction({ 
+            goal: title, 
+            coachPersonality: coaches[data.coachId].name as any,
+            currentDate: currentDate,
         });
-      }
-      
-      const newGoal: Goal = {
-        id: new Date().toISOString(),
-        title,
-        coachId: data.coachId,
-        planResult: planResult,
-        actionPlan: planResult.classification === 'safe' ? planResult.actionPlan : undefined,
-        status: 'in-progress',
-        createdAt: new Date().toISOString(),
-        currentStepIndex: -1,
-        totalTimeSpent: 0,
-        stepHistory: [],
-        completedSteps: [],
-      };
-      
-      const newGoals = [...data.goals, newGoal];
-      const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
-      
-      let nextScreen: AppStatus = 'action_plan';
-      if (planResult.classification === 'safe') {
-        const executionMode = data.settings.executionMode;
-        if (executionMode === 'checklist') {
-          nextScreen = 'checklist_execution';
-        } else {
-          nextScreen = 'action_plan';
+
+        const reader = stream.getReader();
+        const decoder = new TextDecoder();
+        let streamingPlan: ActionPlanOutput | null = null;
+        let done = false;
+
+        // Wait for the first chunk to switch screens
+        const firstChunk = await reader.read();
+        if (!firstChunk.done) {
+            const chunkValue = decoder.decode(firstChunk.value);
+            streamingPlan = JSON.parse(chunkValue);
+            updateData({ streamingPlan, appStatus: 'streaming_plan' });
         }
-      }
-      
-      const shouldAskForPermission = 
-        typeof window !== 'undefined' && 'Notification' in window &&
-        Notification.permission === 'default' &&
-        data.settings.notificationPromptSoftDenialCount < 3 &&
-        differenceInCalendarDays(new Date(), new Date(data.settings.notificationPromptLastDenialDate)) >= [1, 7, 30][data.settings.notificationPromptSoftDenialCount]
-      
-      if (shouldAskForPermission) {
-        updateData({ 
-            goals: newGoals,
-            activeGoalId: newGoal.id,
-            settings: newSettings,
-            appStatus: 'notification_permission',
-            nextScreen: nextScreen,
-        });
-      } else {
-         updateData({ 
-            goals: newGoals,
-            activeGoalId: newGoal.id,
-            appStatus: nextScreen,
-            settings: newSettings,
-        });
-      }
 
+        // Process remaining stream in the background
+        while (!done) {
+            const { value, done: readerDone } = await reader.read();
+            if (readerDone) {
+                done = true;
+                break;
+            }
+            const chunkValue = decoder.decode(value);
+            const chunkJson = JSON.parse(chunkValue);
+
+            // Merge chunks. This simple merge works for this specific object structure.
+            // A more complex solution would be needed for deeply nested changing objects.
+            streamingPlan = {
+                ...streamingPlan,
+                ...chunkJson,
+                actionPlan: streamingPlan?.actionPlan ? {
+                    ...streamingPlan.actionPlan,
+                    ...chunkJson.actionPlan,
+                    steps: chunkJson.actionPlan?.steps || streamingPlan.actionPlan.steps,
+                } : chunkJson.actionPlan
+            } as ActionPlanOutput;
+
+            updateData({ streamingPlan: { ...streamingPlan } });
+        }
+        
+        // Finalize the goal
+        const newGoal: Goal = {
+            id: new Date().toISOString(),
+            title,
+            coachId: data.coachId,
+            planResult: streamingPlan!,
+            actionPlan: streamingPlan!.classification === 'safe' ? streamingPlan!.actionPlan : undefined,
+            status: 'in-progress',
+            createdAt: new Date().toISOString(),
+            currentStepIndex: -1,
+            totalTimeSpent: 0,
+            stepHistory: [],
+            completedSteps: [],
+        };
+      
+        const newGoals = [...data.goals, newGoal];
+        const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
+      
+        let nextScreen: AppStatus = 'action_plan';
+        if (streamingPlan!.classification === 'safe') {
+            const executionMode = data.settings.executionMode;
+            if (executionMode === 'checklist') {
+                nextScreen = 'checklist_execution';
+            } else {
+                nextScreen = 'action_plan';
+            }
+        }
+      
+        const shouldAskForPermission = 
+            typeof window !== 'undefined' && 'Notification' in window &&
+            Notification.permission === 'default' &&
+            data.settings.notificationPromptSoftDenialCount < 3 &&
+            differenceInCalendarDays(new Date(), new Date(data.settings.notificationPromptLastDenialDate)) >= [1, 7, 30][data.settings.notificationPromptSoftDenialCount];
+
+        if (shouldAskForPermission) {
+            updateData({
+                goals: newGoals,
+                activeGoalId: newGoal.id,
+                appStatus: 'notification_permission',
+                nextScreen: nextScreen,
+                settings: newSettings,
+                streamingPlan: undefined,
+            });
+        } else {
+            updateData({
+                goals: newGoals,
+                activeGoalId: newGoal.id,
+                appStatus: nextScreen,
+                settings: newSettings,
+                streamingPlan: undefined,
+            });
+        }
     } catch (error: any) {
-      console.error('Failed to generate action plan', error);
-      
-      let description = 'Could not generate an action plan. Please try again.';
-      if (error.message && error.message.includes('429')) {
-        description = 'API quota exceeded. Please try again later or enable Mock Mode in settings.';
-      }
-
+      console.error('Failed to generate or process action plan stream', error);
       contextToast({
         variant: 'destructive',
         title: 'Error',
-        description: description,
+        description: 'Could not generate an action plan. Please try again.',
       });
       updateData({ appStatus: 'goal_input' });
     }
@@ -990,6 +1017,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     data,
     coach,
     activeGoal,
+    streamingPlan: data.streamingPlan,
     todayGoals,
     stats,
     appStatus: data.appStatus,
