@@ -25,7 +25,11 @@ export async function generateActionPlanAction(
                 
                 // We read from the AI stream and enqueue the data into our client-facing stream.
                 for await (const chunk of aiStream) {
-                    controller.enqueue(chunk);
+                    // This is the critical fix:
+                    // We extract the plain, serializable 'output' object from the complex Genkit chunk.
+                    if (chunk.output) {
+                      controller.enqueue(chunk.output);
+                    }
                 }
                 
                 // Once the AI stream is done, we close our stream.

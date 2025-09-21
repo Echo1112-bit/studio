@@ -360,106 +360,139 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
     
     updateData({ appStatus: 'generating_plan' });
-    let stream: ReadableStream<ActionPlanOutput>;
-
+    
     try {
         const currentDate = new Date().toISOString().split('T')[0];
-        stream = await generateActionPlanAction({ 
+        const stream = await generateActionPlanAction({ 
             goal: title, 
             coachPersonality: coaches[data.coachId].name as any,
             currentDate: currentDate,
         });
 
         const reader = stream.getReader();
-        const decoder = new TextDecoder();
+        const decoder = new TextDecoder("utf-8");
         let streamingPlan: ActionPlanOutput | null = null;
-        let done = false;
-
+        
         // Wait for the first chunk to switch screens
-        const firstChunk = await reader.read();
-        if (!firstChunk.done) {
-            const chunkValue = decoder.decode(firstChunk.value);
-            streamingPlan = JSON.parse(chunkValue);
-            updateData({ streamingPlan, appStatus: 'streaming_plan' });
+        const firstChunkResult = await reader.read();
+        if (!firstChunkResult.done) {
+            const chunkValue = decoder.decode(firstChunkResult.value, { stream: true });
+            try {
+              streamingPlan = JSON.parse(chunkValue);
+              updateData({ streamingPlan, appStatus: 'streaming_plan' });
+            } catch (e) {
+                console.error("Failed to parse first chunk:", e, "Chunk:", chunkValue);
+                throw new Error("Invalid data from AI.");
+            }
+        } else {
+            throw new Error("Stream ended unexpectedly after first chunk.");
         }
 
         // Process remaining stream in the background
-        while (!done) {
-            const { value, done: readerDone } = await reader.read();
-            if (readerDone) {
-                done = true;
-                break;
+        const processStream = async () => {
+             let done = false;
+             let buffer = '';
+             while (!done) {
+                const { value, done: readerDone } = await reader.read();
+                if (readerDone) {
+                    done = true;
+                    break;
+                }
+                buffer += decoder.decode(value, { stream: true });
+                
+                // Try to parse the buffer as a complete JSON object.
+                // This is a simple approach; a more robust solution might handle multiple objects in the buffer.
+                try {
+                    const chunkJson = JSON.parse(buffer);
+
+                    // Merge chunks. This simple merge works for this specific object structure.
+                    // A more complex solution would be needed for deeply nested changing objects.
+                    streamingPlan = {
+                        ...streamingPlan,
+                        ...chunkJson,
+                        actionPlan: streamingPlan?.actionPlan ? {
+                            ...streamingPlan.actionPlan,
+                            ...chunkJson.actionPlan,
+                            steps: chunkJson.actionPlan?.steps || streamingPlan.actionPlan.steps,
+                        } : chunkJson.actionPlan
+                    } as ActionPlanOutput;
+
+                    updateData({ streamingPlan: { ...streamingPlan } });
+                    // Clear buffer after successful parse
+                    buffer = ''; 
+                } catch (e) {
+                    // JSON is not complete yet, continue accumulating
+                }
             }
-            const chunkValue = decoder.decode(value);
-            const chunkJson = JSON.parse(chunkValue);
 
-            // Merge chunks. This simple merge works for this specific object structure.
-            // A more complex solution would be needed for deeply nested changing objects.
-            streamingPlan = {
-                ...streamingPlan,
-                ...chunkJson,
-                actionPlan: streamingPlan?.actionPlan ? {
-                    ...streamingPlan.actionPlan,
-                    ...chunkJson.actionPlan,
-                    steps: chunkJson.actionPlan?.steps || streamingPlan.actionPlan.steps,
-                } : chunkJson.actionPlan
-            } as ActionPlanOutput;
+            // Finalize the goal after stream is complete
+            if (!streamingPlan) {
+                throw new Error("Stream finished but no plan was generated.");
+            }
 
-            updateData({ streamingPlan: { ...streamingPlan } });
-        }
-        
-        // Finalize the goal
-        const newGoal: Goal = {
-            id: new Date().toISOString(),
-            title,
-            coachId: data.coachId,
-            planResult: streamingPlan!,
-            actionPlan: streamingPlan!.classification === 'safe' ? streamingPlan!.actionPlan : undefined,
-            status: 'in-progress',
-            createdAt: new Date().toISOString(),
-            currentStepIndex: -1,
-            totalTimeSpent: 0,
-            stepHistory: [],
-            completedSteps: [],
-        };
-      
-        const newGoals = [...data.goals, newGoal];
-        const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
-      
-        let nextScreen: AppStatus = 'action_plan';
-        if (streamingPlan!.classification === 'safe') {
-            const executionMode = data.settings.executionMode;
-            if (executionMode === 'checklist') {
-                nextScreen = 'checklist_execution';
+            const newGoal: Goal = {
+                id: new Date().toISOString(),
+                title,
+                coachId: data.coachId!,
+                planResult: streamingPlan,
+                actionPlan: streamingPlan.classification === 'safe' ? streamingPlan.actionPlan : undefined,
+                status: 'in-progress',
+                createdAt: new Date().toISOString(),
+                currentStepIndex: -1,
+                totalTimeSpent: 0,
+                stepHistory: [],
+                completedSteps: [],
+            };
+          
+            const newGoals = [...data.goals, newGoal];
+            const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
+          
+            let nextScreen: AppStatus = 'action_plan';
+            if (streamingPlan.classification === 'safe') {
+                const executionMode = data.settings.executionMode;
+                if (executionMode === 'checklist') {
+                    nextScreen = 'checklist_execution';
+                } else {
+                    nextScreen = 'action_plan';
+                }
+            }
+          
+            const shouldAskForPermission = 
+                typeof window !== 'undefined' && 'Notification' in window &&
+                Notification.permission === 'default' &&
+                data.settings.notificationPromptSoftDenialCount < 3 &&
+                differenceInCalendarDays(new Date(), new Date(data.settings.notificationPromptLastDenialDate)) >= [1, 7, 30][data.settings.notificationPromptSoftDenialCount];
+
+            if (shouldAskForPermission) {
+                updateData({
+                    goals: newGoals,
+                    activeGoalId: newGoal.id,
+                    appStatus: 'notification_permission',
+                    nextScreen: nextScreen,
+                    settings: newSettings,
+                    streamingPlan: undefined,
+                });
             } else {
-                nextScreen = 'action_plan';
+                updateData({
+                    goals: newGoals,
+                    activeGoalId: newGoal.id,
+                    appStatus: nextScreen,
+                    settings: newSettings,
+                    streamingPlan: undefined,
+                });
             }
-        }
-      
-        const shouldAskForPermission = 
-            typeof window !== 'undefined' && 'Notification' in window &&
-            Notification.permission === 'default' &&
-            data.settings.notificationPromptSoftDenialCount < 3 &&
-            differenceInCalendarDays(new Date(), new Date(data.settings.notificationPromptLastDenialDate)) >= [1, 7, 30][data.settings.notificationPromptSoftDenialCount];
+        };
 
-        if (shouldAskForPermission) {
-            updateData({
-                goals: newGoals,
-                activeGoalId: newGoal.id,
-                appStatus: 'notification_permission',
-                nextScreen: nextScreen,
-                settings: newSettings,
-                streamingPlan: undefined,
+        processStream().catch(error => {
+            console.error('Error processing stream:', error);
+            contextToast({
+                variant: 'destructive',
+                title: 'Stream Error',
+                description: 'An error occurred while generating the plan.',
             });
-        } else {
-            updateData({
-                goals: newGoals,
-                activeGoalId: newGoal.id,
-                appStatus: nextScreen,
-                settings: newSettings,
-                streamingPlan: undefined,
-            });
-        }
+            updateData({ appStatus: 'goal_input', streamingPlan: undefined });
+        });
+
     } catch (error: any) {
       console.error('Failed to generate or process action plan stream', error);
       contextToast({
@@ -467,7 +500,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         title: 'Error',
         description: 'Could not generate an action plan. Please try again.',
       });
-      updateData({ appStatus: 'goal_input' });
+      updateData({ appStatus: 'goal_input', streamingPlan: undefined });
     }
   }, [data.coachId, data.goals, data.settings, updateData, contextToast, viewUpsell]);
 
