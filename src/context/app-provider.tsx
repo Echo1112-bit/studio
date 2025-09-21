@@ -370,20 +370,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
 
         const reader = stream.getReader();
-        const decoder = new TextDecoder("utf-8");
         let streamingPlan: ActionPlanOutput | null = null;
         
         // Wait for the first chunk to switch screens
         const firstChunkResult = await reader.read();
         if (!firstChunkResult.done) {
-            const chunkValue = decoder.decode(firstChunkResult.value, { stream: true });
-            try {
-              streamingPlan = JSON.parse(chunkValue);
-              updateData({ streamingPlan, appStatus: 'streaming_plan' });
-            } catch (e) {
-                console.error("Failed to parse first chunk:", e, "Chunk:", chunkValue);
-                throw new Error("Invalid data from AI.");
-            }
+            streamingPlan = firstChunkResult.value;
+            updateData({ streamingPlan, appStatus: 'streaming_plan' });
         } else {
             throw new Error("Stream ended unexpectedly after first chunk.");
         }
@@ -391,38 +384,25 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         // Process remaining stream in the background
         const processStream = async () => {
              let done = false;
-             let buffer = '';
              while (!done) {
                 const { value, done: readerDone } = await reader.read();
                 if (readerDone) {
                     done = true;
                     break;
                 }
-                buffer += decoder.decode(value, { stream: true });
                 
-                // Try to parse the buffer as a complete JSON object.
-                // This is a simple approach; a more robust solution might handle multiple objects in the buffer.
-                try {
-                    const chunkJson = JSON.parse(buffer);
+                // Merge chunks. This simple merge works for this specific object structure.
+                streamingPlan = {
+                    ...streamingPlan,
+                    ...value,
+                    actionPlan: streamingPlan?.actionPlan ? {
+                        ...streamingPlan.actionPlan,
+                        ...value.actionPlan,
+                        steps: value.actionPlan?.steps || streamingPlan.actionPlan.steps,
+                    } : value.actionPlan
+                } as ActionPlanOutput;
 
-                    // Merge chunks. This simple merge works for this specific object structure.
-                    // A more complex solution would be needed for deeply nested changing objects.
-                    streamingPlan = {
-                        ...streamingPlan,
-                        ...chunkJson,
-                        actionPlan: streamingPlan?.actionPlan ? {
-                            ...streamingPlan.actionPlan,
-                            ...chunkJson.actionPlan,
-                            steps: chunkJson.actionPlan?.steps || streamingPlan.actionPlan.steps,
-                        } : chunkJson.actionPlan
-                    } as ActionPlanOutput;
-
-                    updateData({ streamingPlan: { ...streamingPlan } });
-                    // Clear buffer after successful parse
-                    buffer = ''; 
-                } catch (e) {
-                    // JSON is not complete yet, continue accumulating
-                }
+                updateData({ streamingPlan: { ...streamingPlan } });
             }
 
             // Finalize the goal after stream is complete
@@ -1104,3 +1084,5 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
+
+    
