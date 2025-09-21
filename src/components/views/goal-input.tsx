@@ -153,7 +153,7 @@ export default function GoalInput() {
 
             <Card className="w-full">
                 <CardHeader>
-                    <CardTitle className="text-xl">What's on your mind?</CardTitle>
+                    <CardTitle className="text-xl">What are you putting off?</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <Textarea
