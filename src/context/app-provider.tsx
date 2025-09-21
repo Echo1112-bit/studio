@@ -738,13 +738,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         updateData({
           settings: {
             ...data.settings,
-            subscriptionStatus: 'pro',
+            subscriptionStatus: 'free',
           },
           appStatus: 'settings'
         });
         contextToast({
-            title: "🎉 Congratulations!",
-            description: "You've successfully upgraded to Pro.",
+            title: "Reverted to Free",
+            description: "You are now on the free plan.",
         });
         resolve();
       }, 1500);
@@ -1078,3 +1078,4 @@ export const useAppContext = (): AppContextType => {
     
 
     
+
