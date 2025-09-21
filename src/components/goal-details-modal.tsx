@@ -35,6 +35,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Stamp } from '@/components/ui/stamp';
 
 
 interface GoalDetailsModalProps {
@@ -53,7 +54,8 @@ const SafePlanView = ({ goal, coach }: { goal: Goal, coach: NonNullable<ReturnTy
                     <p className="font-semibold text-green-800">🎉 You crushed this goal! 🎉</p>
                 </div>
             )}
-            <div className="space-y-2 py-4 px-6">
+            <div className="space-y-2 py-4 px-6 relative">
+                 {isCompleted && <Stamp text="Crushed It!" className="top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-20" />}
                 <h3 className="font-semibold">Action Plan Steps</h3>
                 {goal.planResult.actionPlan!.steps.map((step) => {
                     const isStepCompleted = goal.completedSteps.includes(step.stepNumber);
@@ -363,5 +365,7 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
         </>
     );
 }
+
+    
 
     

@@ -22,6 +22,7 @@ import {
 import { cn } from '@/lib/utils';
 import { format, isToday, isThisWeek, parseISO } from 'date-fns';
 import type { Coach, ActionPlan } from '@/lib/types';
+import { Stamp } from '../ui/stamp';
 
 
 const TargetDateDisplay = ({ dateString, coach }: { dateString: string; coach: Coach }) => {
@@ -117,96 +118,99 @@ export default function ChecklistExecution() {
           </Button>
         </header>
         
-        <ScrollArea className="flex-1">
-          <div className="p-4 space-y-4">
-            {isCompleted && activeGoal.completedAt && (
-                <div className="p-3 bg-green-100 border border-green-200 rounded-lg text-center font-semibold text-green-800 flex items-center justify-center gap-2">
-                    <Check className="h-5 w-5" />
-                    Completed on {format(parseISO(activeGoal.completedAt), 'MMM d, yyyy')}
-                </div>
-            )}
-            <div className="space-y-2 rounded-lg bg-secondary p-3 h-auto">
-              <div className="flex items-start gap-3">
-                  <span className="text-2xl mt-1">{coach.emoji}</span>
-                  <div>
-                    <p className="font-semibold text-sm">{coach.name} says:</p>
-                    <p className="text-sm text-muted-foreground italic">"{activeGoal.actionPlan.coachComment}"</p>
-                  </div>
-              </div>
-            </div>
-            
-             <Card>
-                <CardContent className="p-3 space-y-2 text-sm">
-                {planData.intent === 'skill' && planData.timeframe ? (
-                    <>
-                    <p className="font-semibold flex items-center gap-2">
-                        <BookOpen className="h-4 w-4 text-muted-foreground" /> 
-                        Learning Cycle: {planData.timeframe.min}-{planData.timeframe.max} {planData.timeframe.unit}s
-                    </p>
-                    <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
-                    </>
-                ) : (
-                    <>
-                    <p className="font-semibold flex items-center gap-2">
-                        <Clock className="h-4 w-4 text-muted-foreground" /> {planData.totalTimeEstimate}
-                    </p>
-                    <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
-                    </>
+        <div className="flex-1 relative">
+            <ScrollArea className="absolute inset-0">
+            <div className="p-4 space-y-4">
+                {isCompleted && activeGoal.completedAt && (
+                    <div className="p-3 bg-green-100 border border-green-200 rounded-lg text-center font-semibold text-green-800 flex items-center justify-center gap-2">
+                        <Check className="h-5 w-5" />
+                        Completed on {format(parseISO(activeGoal.completedAt), 'MMM d, yyyy')}
+                    </div>
                 )}
-                </CardContent>
-            </Card>
-
-            {data.settings.showTimer && !isCompleted && (
-                <div className="flex items-center justify-center gap-4 p-2 bg-card rounded-md border">
-                    <div className="text-center font-mono text-sm flex-1">
-                        ⏱️ Focused for {formatTime(seconds)}
+                <div className="space-y-2 rounded-lg bg-secondary p-3 h-auto">
+                <div className="flex items-start gap-3">
+                    <span className="text-2xl mt-1">{coach.emoji}</span>
+                    <div>
+                        <p className="font-semibold text-sm">{coach.name} says:</p>
+                        <p className="text-sm text-muted-foreground italic">"{activeGoal.actionPlan.coachComment}"</p>
                     </div>
-                    <Button variant="ghost" size="icon" onClick={() => setIsPaused(!isPaused)}>
-                        {isPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
-                    </Button>
                 </div>
-            )}
+                </div>
+                
+                <Card>
+                    <CardContent className="p-3 space-y-2 text-sm">
+                    {planData.intent === 'skill' && planData.timeframe ? (
+                        <>
+                        <p className="font-semibold flex items-center gap-2">
+                            <BookOpen className="h-4 w-4 text-muted-foreground" /> 
+                            Learning Cycle: {planData.timeframe.min}-{planData.timeframe.max} {planData.timeframe.unit}s
+                        </p>
+                        <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
+                        </>
+                    ) : (
+                        <>
+                        <p className="font-semibold flex items-center gap-2">
+                            <Clock className="h-4 w-4 text-muted-foreground" /> {planData.totalTimeEstimate}
+                        </p>
+                        <TargetDateDisplay dateString={planData.targetDate} coach={coach} />
+                        </>
+                    )}
+                    </CardContent>
+                </Card>
 
-            <div className="space-y-2">
-              {activeGoal.actionPlan.steps.map((step) => {
-                  const isStepCompleted = activeGoal.completedSteps.includes(step.stepNumber);
-                  return (
-                    <div
-                        key={step.stepNumber}
-                        className={cn(
-                            "p-3 rounded-lg transition-all duration-200 bg-card",
-                            !isCompleted && "cursor-pointer hover:bg-card/80",
-                            isCompleted && "opacity-75"
-                        )}
-                        onClick={() => {
-                            if (isCompleted) return;
-                            if (!isStepCompleted) {
-                                addTimeToGoal(seconds);
-                                setSeconds(0);
-                            }
-                            toggleStepInChecklist(activeGoal.id, step.stepNumber)
-                        }}
-                    >
-                        <div className="flex items-start gap-3">
-                            <div>
-                                {isStepCompleted ? (
-                                    <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5" />
-                                ) : (
-                                    <Circle className="h-5 w-5 text-muted-foreground/50 mt-0.5" />
-                                )}
-                            </div>
-                            <div className={cn('flex-1 transition-all', isStepCompleted && 'text-muted-foreground line-through')}>
-                                <p className="font-semibold">{step.emoji} {step.actionTitle}</p>
-                                <p className="text-sm italic mt-1">"{step.coachGuidance}"</p>
-                            </div>
+                {data.settings.showTimer && !isCompleted && (
+                    <div className="flex items-center justify-center gap-4 p-2 bg-card rounded-md border">
+                        <div className="text-center font-mono text-sm flex-1">
+                            ⏱️ Focused for {formatTime(seconds)}
                         </div>
+                        <Button variant="ghost" size="icon" onClick={() => setIsPaused(!isPaused)}>
+                            {isPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
+                        </Button>
                     </div>
-                )
-              })}
-            </div>
+                )}
 
-          </div>
-        </ScrollArea>
+                <div className="space-y-2 relative">
+                    {isCompleted && <Stamp text="Done" />}
+                    {activeGoal.actionPlan.steps.map((step) => {
+                        const isStepCompleted = activeGoal.completedSteps.includes(step.stepNumber);
+                        return (
+                            <div
+                                key={step.stepNumber}
+                                className={cn(
+                                    "p-3 rounded-lg transition-all duration-200 bg-card",
+                                    !isCompleted && "cursor-pointer hover:bg-card/80",
+                                    isStepCompleted && "opacity-75"
+                                )}
+                                onClick={() => {
+                                    if (isCompleted) return;
+                                    if (!isStepCompleted) {
+                                        addTimeToGoal(seconds);
+                                        setSeconds(0);
+                                    }
+                                    toggleStepInChecklist(activeGoal.id, step.stepNumber)
+                                }}
+                            >
+                                <div className="flex items-start gap-3">
+                                    <div>
+                                        {isStepCompleted ? (
+                                            <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5" />
+                                        ) : (
+                                            <Circle className="h-5 w-5 text-muted-foreground/50 mt-0.5" />
+                                        )}
+                                    </div>
+                                    <div className={cn('flex-1 transition-all', isStepCompleted && 'text-muted-foreground line-through')}>
+                                        <p className="font-semibold">{step.emoji} {step.actionTitle}</p>
+                                        <p className="text-sm italic mt-1">"{step.coachGuidance}"</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )
+                    })}
+                </div>
+
+            </div>
+            </ScrollArea>
+        </div>
       </div>
 
       <AlertDialog open={isLeaveAlertOpen} onOpenChange={setIsLeaveAlertOpen}>
