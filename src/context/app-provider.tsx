@@ -2,7 +2,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import React, from 'react';
+import React from 'react';
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import type { AppData, AppSettings, AppStatus, Coach, CoachId, Goal, ActionPlan, UpsellMode, ActionPlanOutput } from '@/lib/types';
 import { coaches, coachList } from '@/lib/coaches';
@@ -380,13 +380,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
 
         const reader = stream.getReader();
-        let streamingPlan: ActionPlanOutput | null = null;
+        let accumulatedPlan: ActionPlanOutput | null = null;
         
         // Wait for the first chunk to switch screens
         const firstChunkResult = await reader.read();
         if (!firstChunkResult.done) {
-            streamingPlan = firstChunkResult.value;
-            updateData({ streamingPlan, appStatus: 'streaming_plan' });
+            accumulatedPlan = firstChunkResult.value;
+            updateData({ streamingPlan: accumulatedPlan, appStatus: 'streaming_plan' });
         } else {
             throw new Error("Stream ended unexpectedly after first chunk.");
         }
@@ -397,14 +397,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             if (done) {
                 break;
             }
-            setData(currentData => {
-                 const newStreamingPlan = merge({}, currentData.streamingPlan, value);
-                 return { ...currentData, streamingPlan: newStreamingPlan };
-            });
+            accumulatedPlan = merge({}, accumulatedPlan, value);
+            setData(currentData => ({
+                 ...currentData,
+                 streamingPlan: merge({}, currentData.streamingPlan, value) 
+            }));
         }
 
         // Finalize the goal after stream is complete
-        const finalPlan = (window as any)._.cloneDeep(data.streamingPlan);
+        const finalPlan = accumulatedPlan;
 
         if (!finalPlan) {
             throw new Error("Stream finished but no plan was generated.");
@@ -466,7 +467,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       });
       updateData({ appStatus: 'goal_input', streamingPlan: undefined });
     }
-  }, [data.coachId, data.goals, data.settings, updateData, contextToast, viewUpsell, data.streamingPlan]);
+  }, [data.coachId, data.goals, data.settings, updateData, contextToast, viewUpsell]);
 
   const markGoalAsComplete = useCallback((goalId: string) => {
       const newGoals = data.goals.map(g => {
