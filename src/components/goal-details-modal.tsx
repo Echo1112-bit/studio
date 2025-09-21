@@ -38,7 +38,7 @@ import {
 import { Stamp } from '@/components/ui/stamp';
 
 
-interface GoalDetailsModalProps {
+interface GoalDetailsSheetProps {
   goal: Goal;
   onClose: () => void;
 }
@@ -167,7 +167,7 @@ const RejectionView = ({ responseData }: { responseData: NonNullable<ActionPlanO
 );
 
 
-export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModalProps) {
+export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsSheetProps) {
     const { data, deleteGoal, continueGoal, setNewGoal, markGoalAsComplete } = useAppContext();
     const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
     
