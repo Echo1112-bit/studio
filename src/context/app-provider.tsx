@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from './auth-provider';
 import { isSameDay, startOfWeek, differenceInCalendarDays, startOfToday, parseISO, format } from 'date-fns';
 import { Button } from '@/components/ui/button';
+import { merge } from 'lodash';
 
 const LOCAL_STORAGE_KEY_PREFIX = 'pro-coach-ai-data-v4';
 const FREE_PLANS_LIMIT = 8;
@@ -243,6 +244,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [user, getLocalStorageKey, isInitialized, simulateHabitToast]);
 
   useEffect(() => {
+    if (!isInitialized) return;
+    const loadLodash = async () => {
+        const _ = await import('lodash');
+        (window as any)._ = _;
+    };
+    loadLodash();
+  }, [isInitialized]);
+
+  useEffect(() => {
     const key = getLocalStorageKey();
     if (isInitialized && key) {
       localStorage.setItem(key, JSON.stringify(data));
@@ -380,98 +390,72 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         } else {
             throw new Error("Stream ended unexpectedly after first chunk.");
         }
-
+        
         // Process remaining stream in the background
-        const processStream = async () => {
-             let done = false;
-             while (!done) {
-                const { value, done: readerDone } = await reader.read();
-                if (readerDone) {
-                    done = true;
-                    break;
-                }
-                
-                // Merge chunks. This simple merge works for this specific object structure.
-                streamingPlan = {
-                    ...streamingPlan,
-                    ...value,
-                    actionPlan: streamingPlan?.actionPlan ? {
-                        ...streamingPlan.actionPlan,
-                        ...value.actionPlan,
-                        steps: value.actionPlan?.steps || streamingPlan.actionPlan.steps,
-                    } : value.actionPlan
-                } as ActionPlanOutput;
-
-                updateData({ streamingPlan: { ...streamingPlan } });
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) {
+                break;
             }
-
-            // Finalize the goal after stream is complete
-            if (!streamingPlan) {
-                throw new Error("Stream finished but no plan was generated.");
-            }
-
-            const newGoal: Goal = {
-                id: new Date().toISOString(),
-                title,
-                coachId: data.coachId!,
-                planResult: streamingPlan,
-                actionPlan: streamingPlan.classification === 'safe' ? streamingPlan.actionPlan : undefined,
-                status: 'in-progress',
-                createdAt: new Date().toISOString(),
-                currentStepIndex: -1,
-                totalTimeSpent: 0,
-                stepHistory: [],
-                completedSteps: [],
-            };
-          
-            const newGoals = [...data.goals, newGoal];
-            const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
-          
-            let nextScreen: AppStatus = 'action_plan';
-            if (streamingPlan.classification === 'safe') {
-                const executionMode = data.settings.executionMode;
-                if (executionMode === 'checklist') {
-                    nextScreen = 'checklist_execution';
-                } else {
-                    nextScreen = 'action_plan';
-                }
-            }
-          
-            const shouldAskForPermission = 
-                typeof window !== 'undefined' && 'Notification' in window &&
-                Notification.permission === 'default' &&
-                data.settings.notificationPromptSoftDenialCount < 3 &&
-                differenceInCalendarDays(new Date(), new Date(data.settings.notificationPromptLastDenialDate)) >= [1, 7, 30][data.settings.notificationPromptSoftDenialCount];
-
-            if (shouldAskForPermission) {
-                updateData({
-                    goals: newGoals,
-                    activeGoalId: newGoal.id,
-                    appStatus: 'notification_permission',
-                    nextScreen: nextScreen,
-                    settings: newSettings,
-                    streamingPlan: undefined,
-                });
-            } else {
-                updateData({
-                    goals: newGoals,
-                    activeGoalId: newGoal.id,
-                    appStatus: nextScreen,
-                    settings: newSettings,
-                    streamingPlan: undefined,
-                });
-            }
-        };
-
-        processStream().catch(error => {
-            console.error('Error processing stream:', error);
-            contextToast({
-                variant: 'destructive',
-                title: 'Stream Error',
-                description: 'An error occurred while generating the plan.',
+            setData(currentData => {
+                 const newStreamingPlan = merge({}, currentData.streamingPlan, value);
+                 return { ...currentData, streamingPlan: newStreamingPlan };
             });
-            updateData({ appStatus: 'goal_input', streamingPlan: undefined });
-        });
+        }
+
+        // Finalize the goal after stream is complete
+        const finalPlan = (window as any)._.cloneDeep(data.streamingPlan);
+
+        if (!finalPlan) {
+            throw new Error("Stream finished but no plan was generated.");
+        }
+
+        const newGoal: Goal = {
+            id: new Date().toISOString(),
+            title,
+            coachId: data.coachId!,
+            planResult: finalPlan,
+            actionPlan: finalPlan.classification === 'safe' ? finalPlan.actionPlan : undefined,
+            status: 'in-progress',
+            createdAt: new Date().toISOString(),
+            currentStepIndex: -1,
+            totalTimeSpent: 0,
+            stepHistory: [],
+            completedSteps: [],
+        };
+      
+        const newGoals = [...data.goals, newGoal];
+        const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
+      
+        let nextScreen: AppStatus = 'action_plan';
+        if (finalPlan.classification === 'safe') {
+            nextScreen = 'action_plan';
+        }
+      
+        const shouldAskForPermission = 
+            typeof window !== 'undefined' && 'Notification' in window &&
+            Notification.permission === 'default' &&
+            data.settings.notificationPromptSoftDenialCount < 3 &&
+            differenceInCalendarDays(new Date(), new Date(data.settings.notificationPromptLastDenialDate)) >= [1, 7, 30][data.settings.notificationPromptSoftDenialCount];
+
+        if (shouldAskForPermission) {
+            updateData({
+                goals: newGoals,
+                activeGoalId: newGoal.id,
+                appStatus: 'notification_permission',
+                nextScreen: nextScreen,
+                settings: newSettings,
+                streamingPlan: undefined,
+            });
+        } else {
+            updateData({
+                goals: newGoals,
+                activeGoalId: newGoal.id,
+                appStatus: nextScreen,
+                settings: newSettings,
+                streamingPlan: undefined,
+            });
+        }
 
     } catch (error: any) {
       console.error('Failed to generate or process action plan stream', error);
@@ -482,7 +466,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       });
       updateData({ appStatus: 'goal_input', streamingPlan: undefined });
     }
-  }, [data.coachId, data.goals, data.settings, updateData, contextToast, viewUpsell]);
+  }, [data.coachId, data.goals, data.settings, updateData, contextToast, viewUpsell, data.streamingPlan]);
 
   const markGoalAsComplete = useCallback((goalId: string) => {
       const newGoals = data.goals.map(g => {
@@ -1084,5 +1068,3 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
-
-    
