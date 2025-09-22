@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -39,7 +40,7 @@ import {
 import { Stamp } from '@/components/ui/stamp';
 
 
-interface GoalDetailsModalProps {
+interface GoalDetailsSheetProps {
   goal: Goal;
   onClose: () => void;
 }
@@ -226,7 +227,7 @@ const UnintelligibleGoalView = ({ responseData, coach }: { responseData: NonNull
 };
 
 
-export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModalProps) {
+export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsSheetProps) {
     const { data, deleteGoal, continueGoal, setNewGoal, markGoalAsComplete } = useAppContext();
     const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
     
@@ -336,7 +337,7 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
                     <SheetHeader className="text-left p-6 pb-4">
                         <SheetTitle className="text-2xl pr-8 flex items-start gap-2">
                             <span>{coach.emoji}</span> 
-                            {planResult.actionPlan?.reframedTitle || goal.title}
+                            {goal.title}
                         </SheetTitle>
                         <SheetDescription>
                             Coached by {coach.name}

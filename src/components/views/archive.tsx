@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -12,7 +13,7 @@ import { coaches } from '@/lib/coaches';
 import type { Goal } from '@/lib/types';
 import { formatDistanceToNow, isSameDay } from 'date-fns';
 import { ArrowLeft, BookCheck, Clock, Trash2, Plus, View, Flame, Target, CheckSquare, Calendar, Zap } from 'lucide-react';
-import { GoalDetailsModal } from '@/components/goal-details-sheet';
+import { GoalDetailsSheet } from '@/components/goal-details-sheet';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -96,7 +97,7 @@ export default function Archive() {
         <div className="space-y-4">
             {filteredGoals.map(goal => {
             const goalCoach = coaches[goal.coachId];
-            const progress = goal.status === 'completed' || !goal.actionPlan ? 100 : Math.round(((goal.currentStepIndex) / goal.actionPlan.steps.length) * 100);
+            const progress = goal.status === 'completed' || !goal.actionPlan ? 100 : Math.round(((goal.completedSteps.length) / goal.actionPlan.steps.length) * 100);
             const timeAgo = formatDistanceToNow(new Date(goal.status === 'completed' ? goal.completedAt! : goal.createdAt), { addSuffix: true });
             const totalTimeMinutes = Math.floor(goal.totalTimeSpent / 60);
 
@@ -115,20 +116,16 @@ export default function Archive() {
                     </Badge>
                     <p className="text-xs text-muted-foreground">{timeAgo}</p>
                     </div>
-                    <h3 className="font-bold text-lg flex items-center gap-2 pt-2">
-                    <span>{goalCoach.emoji}</span>
-                    {goal.planResult.actionPlan?.reframedTitle || goal.title}
+                    <h3 className="font-bold text-lg flex items-start gap-2 pt-2">
+                      <span className="mt-1">{goalCoach.emoji}</span>
+                      <span className="flex-1">{goal.title}</span>
                     </h3>
                 </CardHeader>
                 <CardContent className="p-3">
                   <div className="flex justify-between items-center text-sm mb-3">
                     <p>{goalCoach.name}</p>
                     {isActionable ? (
-                      goal.status === 'in-progress' ? (
-                          <p className="text-muted-foreground">{goal.currentStepIndex < 0 ? 0 : goal.currentStepIndex}/{goal.actionPlan!.steps.length} steps</p>
-                      ) : (
-                          <p className="text-muted-foreground">{goal.actionPlan!.steps.length}/{goal.actionPlan!.steps.length} steps</p>
-                      )
+                        <p className="text-muted-foreground">{goal.completedSteps.length}/{goal.actionPlan!.steps.length} steps</p>
                     ) : (
                       <p className='text-muted-foreground'>Guidance provided</p>
                     )}
@@ -140,7 +137,7 @@ export default function Archive() {
                         <Button onClick={() => continueGoal(goal.id)} className="flex-1" style={{backgroundColor: goalCoach.colors.primary}}>Continue</Button>
                     )}
                     
-                    <Button onClick={() => setSelectedGoal(goal)} variant={goal.status === 'completed' && isActionable ? "secondary" : "outline"} className="flex-1">
+                    <Button onClick={() => setSelectedGoal(goal)} variant={goal.status === 'completed' || !isActionable ? "secondary" : "outline"} className="flex-1">
                         <View className="mr-2 h-4 w-4" />
                         View Details
                     </Button>
@@ -163,7 +160,7 @@ export default function Archive() {
       </footer>
       
       {selectedGoal && (
-        <GoalDetailsModal
+        <GoalDetailsSheet
           goal={selectedGoal} 
           onClose={() => setSelectedGoal(null)}
         />
@@ -194,4 +191,3 @@ export default function Archive() {
     </div>
   );
 }
-
