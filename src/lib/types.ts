@@ -29,7 +29,8 @@ export const ActionPlanInputSchema = z.object({
   coachPersonality: z
     .enum(['Dr. Chen', 'Luna', 'Marcus', 'Zoe'])
     .describe('The selected coach personality.'),
-  currentDate: z.string().describe('The current date in ISO format (e.g., 2024-08-21). This is used as a reference for scheduling.')
+  currentDate: z.string().describe('The current date in ISO format (e.g., 2024-08-21). This is used as a reference for scheduling.'),
+  pastGoalTitles: z.array(z.string()).optional().describe("A list of the user's past goal titles to provide context for suggestions.")
 });
 export type ActionPlanInput = z.infer<typeof ActionPlanInputSchema>;
 
@@ -134,6 +135,7 @@ export const ActionPlanOutputSchema = z.object({
   unintelligibleResponse: z.object({
       title: z.string().describe("A friendly title indicating the goal wasn't understood."),
       message: z.string().describe("A brief message asking the user to rephrase their goal."),
+      suggestions: z.array(z.string()).optional().describe("A list of 2-3 suggested goals based on the user's past goals.")
   }).optional().describe("A response for when the user's goal is gibberish or lacks clear intent.")
 });
 export type ActionPlanOutput = z.infer<typeof ActionPlanOutputSchema>;
@@ -176,7 +178,7 @@ export interface Goal {
     title: string;
     coachId: CoachId;
     planResult: ActionPlanOutput; // Source of truth
-    actionPlan?: ActionPlan; // Keep for compatibility where used, will be populated if planResult.classification is 'safe'
+    actionPlan?: ActionPlan; // Keep for compatibility where used, will be populated if planResult.classification is 'safe' or 'positiveIntervention'
     status: GoalStatus;
     createdAt: string;
     completedAt?: string;

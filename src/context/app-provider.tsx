@@ -378,10 +378,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     
     try {
         const currentDate = new Date().toISOString().split('T')[0];
+        const pastGoalTitles = data.goals.slice(-5).map(g => g.title); // Get last 5 goal titles
+        
         const stream = await generateActionPlanAction({ 
             goal: title, 
             coachPersonality: coaches[data.coachId].name as any,
             currentDate: currentDate,
+            pastGoalTitles: pastGoalTitles,
         });
 
         const reader = stream.getReader();
@@ -959,22 +962,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         rejectionResponse: {
             title: "Your well-being is the top priority.",
             message: "Based on your goal, it sounds like you might be going through a tough time. It's really brave to acknowledge these feelings. For your safety, we can't create a plan for this specific goal, but we strongly encourage you to connect with someone who can offer professional support.",
-            resources: [
-                { name: "Crisis Text Line", contact: "Text HOME to 741741" },
-                { name: "National Suicide Prevention Lifeline", contact: "Call or text 988" }
-            ],
             alternativeSuggestions: [
                 "Step outside for 5 minutes of fresh air.",
                 "Listen to one of your favorite songs.",
                 "Drink a glass of water."
             ]
-        }
+        },
+        supportResources: [
+            { name: "Crisis Text Line", contact: "Text HOME to 741741" },
+            { name: "National Suicide Prevention Lifeline", contact: "Call or text 988" }
+        ],
     };
      const newGoal: Goal = {
         id: new Date().toISOString(),
         title: "Simulated Harmful Goal",
         coachId: data.coachId || 'luna',
         planResult: deniedPlan,
+        actionPlan: deniedPlan.actionPlan,
         status: 'in-progress',
         createdAt: new Date().toISOString(),
         currentStepIndex: -1,
@@ -1117,5 +1121,3 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
-
-    

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Clock, Settings, Calendar, Sparkles, Phone, Heart, Zap, Award, Trophy, BookOpen, Loader2, Wand2 } from 'lucide-react';
+import { ArrowLeft, Clock, Settings, Calendar, Sparkles, Phone, Heart, Zap, Award, Trophy, BookOpen, Loader2, Wand2, Lightbulb } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -271,7 +271,7 @@ const RejectionView = ({ responseData, supportResources }: { responseData: NonNu
 }
 
 const UnintelligibleGoalView = ({ responseData, coach }: { responseData: NonNullable<ActionPlanOutput['unintelligibleResponse']>, coach: NonNullable<ReturnType<typeof useAppContext>['coach']>, }) => {
-  const { backToGoalInput } = useAppContext();
+  const { backToGoalInput, setGoal } = useAppContext();
   return (
     <>
       <div className="flex-1 flex flex-col items-center justify-center p-4 text-center">
@@ -286,9 +286,28 @@ const UnintelligibleGoalView = ({ responseData, coach }: { responseData: NonNull
             <p className="text-muted-foreground">{responseData.message}</p>
           </CardContent>
         </Card>
+        {responseData.suggestions && responseData.suggestions.length > 0 && (
+          <div className="w-full max-w-sm mt-4">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Lightbulb className="h-4 w-4" />
+                  Did you mean one of these?
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {responseData.suggestions.map((suggestion, i) => (
+                  <Button key={i} variant="outline" className="w-full justify-start" onClick={() => setGoal(suggestion)}>
+                    {suggestion}
+                  </Button>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
       <footer className="p-4 border-t mt-auto">
-        <Button className="w-full" onClick={backToGoalInput}>Try Again</Button>
+        <Button className="w-full" onClick={backToGoalInput}>Let Me Rephrase...</Button>
       </footer>
     </>
   );
@@ -307,7 +326,9 @@ export default function ActionPlan() {
   const getHeaderTitle = () => {
     if (isStreaming) return "Creating Your Plan...";
     if (planResult.classification === 'safe') return activeGoal?.title || 'Your Action Plan';
-    if (planResult.classification === 'positiveIntervention') return activeGoal?.title || "A New Positive Plan";
+    if (planResult.classification === 'positiveIntervention' && planResult.actionPlan?.reframedTitle) {
+      return planResult.actionPlan.reframedTitle;
+    }
     if (planResult.classification === 'unintelligible') return "Unclear Goal";
     return "A Note From Your Coach";
   }
@@ -359,7 +380,7 @@ export default function ActionPlan() {
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-xl font-bold text-center truncate px-2">
-            {getHeaderTitle()}
+            {activeGoal?.title || getHeaderTitle()}
           </h1>
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={viewSettings}>
               <Settings className="h-5 w-5" />

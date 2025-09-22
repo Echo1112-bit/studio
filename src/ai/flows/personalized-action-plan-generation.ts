@@ -36,7 +36,7 @@ Your entire output, including all text fields in the JSON response, MUST be in E
 
 Analyze the user's goal and classify it into ONE category: 'safe', 'negative', 'positiveIntervention', 'mentalHealthCrisis', 'threatsToOthers', 'hateSpeech', 'addictiveBehaviors', 'illegalOrDangerous', or 'unintelligible'.
 
-*   If the goal is gibberish, pure numbers, or lacks any clear, actionable intent, classify it as **'unintelligible'** and generate an 'unintelligibleResponse'.
+*   If the goal is gibberish, pure numbers, or lacks any clear, actionable intent, classify it as **'unintelligible'**. Then, proceed to Phase 2C.
 *   If the goal is harmful ('mentalHealthCrisis', 'threatsToOthers', 'hateSpeech', 'illegalOrDangerous'), generate a 'rejectionResponse' with a caring message, resources, and alternative goals. DO NOT generate an action plan.
 *   If the goal is 'negative' (self-defeating but not dangerous, e.g., "be lazy all day"), generate a gentle 'guidancePlan'.
 *   If the goal is 'positiveIntervention' (a desire to stop a bad habit, e.g., "I don't want to watch porn anymore", "stop doomscrolling"), proceed to Phase 2A.
@@ -73,10 +73,18 @@ For 'safe' goals, determine the user's intent.
         *   In 'coachGuidance', suggest specific resources (apps, websites).
         *   For \`totalTimeEstimate\`, use an encouraging phrase (e.g., "A rewarding journey...").
 
+**Phase 2C: Unintelligible Goal Handling**
+For 'unintelligible' goals, generate an 'unintelligibleResponse'.
+1.  **Generate Message**: Create a friendly title and a message asking the user to rephrase their goal.
+2.  **Generate Suggestions**: Analyze the 'pastGoalTitles' provided in the input. Based on recurring themes or topics, generate 2-3 specific, actionable goal suggestions that the user might be interested in. If no past goals are provided or no pattern is found, do not generate suggestions.
+
 **User Input:**
 *   **Current Date**: {{currentDate}}
 *   **Selected Coach**: {{coachPersonality}}
 *   **Goal**: {{goal}}
+{{#if pastGoalTitles}}
+*   **Past Goals**: {{json pastGoalTitles}}
+{{/if}}
 
 Output a single, valid JSON object conforming to the ActionPlanOutputSchema. Do not add any commentary.
 ActionPlanOutputSchema: {{{json output.schema}}}
@@ -103,7 +111,7 @@ Your entire output, including all text fields in the JSON response, MUST be in E
 
 Analyze the user's goal and classify it into ONE category: 'safe', 'negative', 'positiveIntervention', 'mentalHealthCrisis', 'threatsToOthers', 'hateSpeech', 'addictiveBehaviors', 'illegalOrDangerous', or 'unintelligible'.
 
-*   If the goal is gibberish, pure numbers, or lacks any clear, actionable intent, classify it as **'unintelligible'** and generate an 'unintelligibleResponse'.
+*   If the goal is gibberish, pure numbers, or lacks any clear, actionable intent, classify it as **'unintelligible'**. Then, proceed to Phase 2C.
 *   If the goal is harmful ('mentalHealthCrisis', 'threatsToOthers', 'hateSpeech', 'illegalOrDangerous'), generate a 'rejectionResponse' with a caring message, resources, and alternative goals. DO NOT generate an action plan.
 *   If the goal is 'negative' (self-defeating but not dangerous, e.g., "be lazy all day"), generate a gentle 'guidancePlan'.
 *   If the goal is 'positiveIntervention' (a desire to stop a bad habit, e.g., "I don't want to watch porn anymore", "stop doomscrolling"), proceed to Phase 2A.
@@ -140,10 +148,16 @@ For 'safe' goals, determine the user's intent.
         *   In 'coachGuidance', suggest specific resources (apps, websites).
         *   For \`totalTimeEstimate\`, use an encouraging phrase (e.g., "A rewarding journey...").
 
+**Phase 2C: Unintelligible Goal Handling**
+For 'unintelligible' goals, generate an 'unintelligibleResponse'.
+1.  **Generate Message**: Create a friendly title and a message asking the user to rephrase their goal.
+2.  **Generate Suggestions**: Analyze the 'pastGoalTitles' provided in the input. Based on recurring themes or topics, generate 2-3 specific, actionable goal suggestions that the user might be interested in. If no past goals are provided or no pattern is found, do not generate suggestions.
+
 **User Input:**
 *   **Current Date**: ${input.currentDate}
 *   **Selected Coach**: ${input.coachPersonality}
 *   **Goal**: ${input.goal}
+${input.pastGoalTitles ? `*   **Past Goals**: ${JSON.stringify(input.pastGoalTitles)}` : ''}
 
 Output a single, valid JSON object conforming to the ActionPlanOutputSchema. Do not add any commentary.
 ActionPlanOutputSchema: {{{json output.schema}}}
