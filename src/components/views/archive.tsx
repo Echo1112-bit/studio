@@ -117,23 +117,18 @@ export default function Archive() {
                     </div>
                     <h3 className="font-bold text-lg flex items-center gap-2 pt-2">
                     <span>{goalCoach.emoji}</span>
-                    {goal.title}
+                    {goal.planResult.actionPlan?.reframedTitle || goal.title}
                     </h3>
                 </CardHeader>
                 <CardContent className="p-3">
                   <div className="flex justify-between items-center text-sm mb-3">
                     <p>{goalCoach.name}</p>
                     {isActionable ? (
-                      <>
-                        {goal.status === 'in-progress' ? (
-                            <p className="text-muted-foreground">{goal.currentStepIndex < 0 ? 0 : goal.currentStepIndex}/{goal.actionPlan!.steps.length} steps</p>
-                        ) : (
-                            <div className="flex items-center gap-1 text-muted-foreground">
-                            <Clock className="h-4 w-4" />
-                            {totalTimeMinutes} min focus
-                            </div>
-                        )}
-                      </>
+                      goal.status === 'in-progress' ? (
+                          <p className="text-muted-foreground">{goal.currentStepIndex < 0 ? 0 : goal.currentStepIndex}/{goal.actionPlan!.steps.length} steps</p>
+                      ) : (
+                          <p className="text-muted-foreground">{goal.actionPlan!.steps.length}/{goal.actionPlan!.steps.length} steps</p>
+                      )
                     ) : (
                       <p className='text-muted-foreground'>Guidance provided</p>
                     )}

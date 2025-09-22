@@ -50,7 +50,7 @@ const SafePlanView = ({ goal, coach }: { goal: Goal, coach: NonNullable<ReturnTy
     return (
         <>
             {isCompleted && (
-                <div className="mb-4 text-center p-2 rounded-lg bg-green-100 border border-green-200 mx-6">
+                <div className="mb-4 text-center p-2 rounded-lg bg-green-100 border-green-200 mx-6">
                     <p className="font-semibold text-green-800">🎉 You crushed this goal! 🎉</p>
                 </div>
             )}
@@ -292,7 +292,7 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
                     <DialogHeader className="text-left p-6 pb-4">
                         <DialogTitle className="text-2xl pr-8 flex items-start gap-2">
                             <span>{coach.emoji}</span> 
-                            {goal.title}
+                            {planResult.actionPlan?.reframedTitle || goal.title}
                         </DialogTitle>
                         <DialogDescription>
                             Coached by {coach.name}
