@@ -100,6 +100,8 @@ export default function Archive() {
             const timeAgo = formatDistanceToNow(new Date(goal.status === 'completed' ? goal.completedAt! : goal.createdAt), { addSuffix: true });
             const totalTimeMinutes = Math.floor(goal.totalTimeSpent / 60);
 
+            const isActionable = goal.planResult.classification === 'safe' || goal.planResult.classification === 'positiveIntervention';
+
             return (
                 <Card key={goal.id} className="overflow-hidden bg-background">
                 <CardHeader className="p-3">
@@ -114,11 +116,11 @@ export default function Archive() {
                     </div>
                     <h3 className="font-bold text-lg flex items-center gap-2 pt-2">
                     <span>{goalCoach.emoji}</span>
-                    {goal.title}
+                    {goal.planResult.actionPlan?.reframedTitle || goal.title}
                     </h3>
                 </CardHeader>
                 <CardContent className="p-3">
-                  {goal.actionPlan && (
+                  {goal.actionPlan && isActionable && (
                     <>
                       <div className="flex justify-between items-center text-sm mb-3">
                         <p>{goalCoach.name}</p>
@@ -136,11 +138,11 @@ export default function Archive() {
                   )}
                     
                     <div className="flex gap-2 mt-4">
-                    {goal.status === 'in-progress' && goal.actionPlan && (
+                    {goal.status === 'in-progress' && isActionable && (
                         <Button onClick={() => continueGoal(goal.id)} className="flex-1" style={{backgroundColor: goalCoach.colors.primary}}>Continue</Button>
                     )}
                     
-                    <Button onClick={() => setSelectedGoal(goal)} variant={goal.status === 'completed' ? "secondary" : "outline"} className="flex-1">
+                    <Button onClick={() => setSelectedGoal(goal)} variant={goal.status === 'completed' && isActionable ? "secondary" : "outline"} className="flex-1">
                         <View className="mr-2 h-4 w-4" />
                         View Details
                     </Button>

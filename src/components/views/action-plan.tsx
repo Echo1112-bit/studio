@@ -81,7 +81,7 @@ const StepCard = ({ step, enableTypewriter }: { step: ActionStep, enableTypewrit
 };
 
 
-const SafePlanView = ({ planData, coach, isStreaming }: { planData: ActionPlan, coach: NonNullable<ReturnType<typeof useAppContext>['coach']>, isStreaming: boolean }) => {
+const SafePlanView = ({ planData, coach, isStreaming, supportResources }: { planData: ActionPlan, coach: NonNullable<ReturnType<typeof useAppContext>['coach']>, isStreaming: boolean, supportResources?: ActionPlanOutput['supportResources'] }) => {
   const { startPlan, backToGoalInput } = useAppContext();
   const coachComment = useTypewriter(planData.coachComment || '', isStreaming ? 50 : 0);
   const totalTimeEstimate = useTypewriter(planData.totalTimeEstimate || '', isStreaming ? 30 : 0);
@@ -128,6 +128,25 @@ const SafePlanView = ({ planData, coach, isStreaming }: { planData: ActionPlan, 
               return <StepCard key={step.stepNumber} step={step} enableTypewriter={enableTypewriter} />;
             })}
           </div>
+
+          {supportResources && supportResources.length > 0 && (
+            <Card className="border-amber-500/50 bg-amber-500/10">
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2 text-amber-900 dark:text-amber-300">
+                  <Phone className="h-4 w-4" />
+                  Support Resources
+                  </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {supportResources.map(resource => (
+                  <div key={resource.name}>
+                    <p className='font-semibold text-sm'>{resource.name}</p>
+                    <a href={resource.contact} target="_blank" rel="noopener noreferrer" className='text-xs text-muted-foreground underline hover:text-primary'>{resource.contact}</a>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
 
         </div>
       </ScrollArea>
@@ -188,7 +207,7 @@ const GuidancePlanView = ({ planData, coach }: { planData: NonNullable<ActionPla
   )
 }
 
-const RejectionView = ({ responseData }: { responseData: NonNullable<ActionPlanOutput['rejectionResponse']> }) => {
+const RejectionView = ({ responseData, supportResources }: { responseData: NonNullable<ActionPlanOutput['rejectionResponse']>, supportResources?: ActionPlanOutput['supportResources'] }) => {
   const { setNewGoal } = useAppContext();
   return (
     <>
@@ -206,7 +225,7 @@ const RejectionView = ({ responseData }: { responseData: NonNullable<ActionPlanO
             </CardContent>
           </Card>
 
-          {responseData.resources.length > 0 && (
+          {supportResources && supportResources.length > 0 && (
             <Card>
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
@@ -215,10 +234,10 @@ const RejectionView = ({ responseData }: { responseData: NonNullable<ActionPlanO
                   </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                {responseData.resources.map(resource => (
+                {supportResources.map(resource => (
                   <div key={resource.name}>
                     <p className='font-semibold'>{resource.name}</p>
-                    <p className='text-muted-foreground'>{resource.contact}</p>
+                    <a href={resource.contact} target="_blank" rel="noopener noreferrer" className='text-sm text-muted-foreground underline hover:text-primary'>{resource.contact}</a>
                   </div>
                 ))}
               </CardContent>
@@ -261,12 +280,24 @@ export default function ActionPlan() {
 
   if (!coach || !planResult) return null;
 
+  const getHeaderTitle = () => {
+    if (isStreaming) return "Creating Your Plan...";
+    if (planResult.classification === 'safe') return 'Your Action Plan';
+    if (planResult.classification === 'positiveIntervention') return planResult.actionPlan?.reframedTitle || "A New Positive Plan";
+    return "A Note From Your Coach";
+  }
   
   const renderContent = () => {
     switch (planResult.classification) {
       case 'safe':
+      case 'positiveIntervention':
         if (planResult.actionPlan) {
-          return <SafePlanView planData={planResult.actionPlan} coach={coach} isStreaming={isStreaming} />;
+          return <SafePlanView 
+                    planData={planResult.actionPlan} 
+                    coach={coach} 
+                    isStreaming={isStreaming} 
+                    supportResources={planResult.supportResources}
+                 />;
         }
         return null;
       case 'negative':
@@ -280,7 +311,7 @@ export default function ActionPlan() {
       case 'addictiveBehaviors':
       case 'illegalOrDangerous':
         if (planResult.rejectionResponse) {
-          return <RejectionView responseData={planResult.rejectionResponse} />;
+          return <RejectionView responseData={planResult.rejectionResponse} supportResources={planResult.supportResources} />;
         }
         return null;
       default:
@@ -297,8 +328,8 @@ export default function ActionPlan() {
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setIsLeaveAlertOpen(true)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="text-xl font-bold text-center">
-            {isStreaming ? "Creating Your Plan..." : (planResult.classification === 'safe' ? 'Your Action Plan' : "A Note From Your Coach")}
+          <h1 className="text-xl font-bold text-center truncate px-2">
+            {getHeaderTitle()}
           </h1>
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={viewSettings}>
               <Settings className="h-5 w-5" />

@@ -39,6 +39,7 @@ export const ActionPlanOutputSchema = z.object({
     .enum([
       'safe',
       'negative',
+      'positiveIntervention',
       'mentalHealthCrisis',
       'threatsToOthers',
       'hateSpeech',
@@ -49,6 +50,7 @@ export const ActionPlanOutputSchema = z.object({
 
   actionPlan: z
     .object({
+      reframedTitle: z.string().optional().describe('For intervention plans, a reframed positive title for the new plan.'),
       intent: z.enum(['task', 'skill']).describe("The goal's intent."),
       timeframe: z.object({
           min: z.number(),
@@ -89,7 +91,12 @@ export const ActionPlanOutputSchema = z.object({
         .describe("Recommended mode."),
     })
     .optional()
-    .describe('The full action plan, for `safe` classifications.'),
+    .describe('The full action plan, for `safe` or `positiveIntervention` classifications.'),
+
+  supportResources: z
+    .array(z.object({name: z.string(), contact: z.string()}))
+    .optional()
+    .describe('For intervention or harmful classifications, a list of helpful resources.'),
 
   guidancePlan: z
     .object({
@@ -116,15 +123,12 @@ export const ActionPlanOutputSchema = z.object({
         .describe(
           'Message explaining the refusal and expressing concern.'
         ),
-      resources: z
-        .array(z.object({name: z.string(), contact: z.string()}))
-        .describe('List of helpful resources (e.g., hotlines).'),
       alternativeSuggestions: z
         .array(z.string())
         .describe('List of positive alternative small goals.'),
     })
     .optional()
-    .describe('A supportive refusal, for harmful classifications.'),
+    .describe('A supportive refusal, for harmful classifications (but not for positiveIntervention).'),
 });
 export type ActionPlanOutput = z.infer<typeof ActionPlanOutputSchema>;
 
@@ -139,6 +143,7 @@ export interface ActionStep {
 export type ExecutionMode = 'focus' | 'checklist';
 
 export interface ActionPlan {
+  reframedTitle?: string;
   intent: 'task' | 'skill';
   timeframe?: {
     min: number;

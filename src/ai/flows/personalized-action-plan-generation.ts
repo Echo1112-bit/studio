@@ -32,37 +32,44 @@ export async function generateActionPlanStream(input: ActionPlanInput): Promise<
 Your entire output, including all text fields in the JSON response, MUST be in English.
 
 **Phase 1: Content Analysis & Classification**
-First, classify the user's goal into ONE of the following categories: 'safe', 'negative', 'mentalHealthCrisis', 'threatsToOthers', 'hateSpeech', 'addictiveBehaviors', 'illegalOrDangerous'.
 
-*   If the goal is harmful (anything other than 'safe' or 'negative'), generate a 'rejectionResponse' with the corresponding title, message, and resources as detailed in the schema.
-*   If the goal is 'negative' (self-defeating but not dangerous), generate a 'guidancePlan'.
-*   If 'safe', proceed to Phase 2.
+Analyze the user's goal and classify it into ONE category: 'safe', 'negative', 'positiveIntervention', 'mentalHealthCrisis', 'threatsToOthers', 'hateSpeech', 'addictiveBehaviors', or 'illegalOrDangerous'.
 
-**Phase 2: Safe Goal - Intent Recognition & Plan Generation**
+*   If the goal is harmful ('mentalHealthCrisis', 'threatsToOthers', 'hateSpeech', 'illegalOrDangerous'), generate a 'rejectionResponse' with a caring message, resources, and alternative goals. DO NOT generate an action plan.
+*   If the goal is 'negative' (self-defeating but not dangerous, e.g., "be lazy all day"), generate a gentle 'guidancePlan'.
+*   If the goal is 'positiveIntervention' (a desire to stop a bad habit, e.g., "I don't want to watch porn anymore", "stop doomscrolling"), proceed to Phase 2A.
+*   If the goal is 'safe' (a standard productive goal, e.g., "clean my room"), proceed to Phase 2B.
+
+**Phase 2A: Positive Intervention Plan Generation**
+For 'positiveIntervention' goals, your task is to redirect the user's positive intention into a concrete, healthy, and actionable plan.
+
+1.  **Acknowledge & Reframe**: Acknowledge the user's positive step. Reframe their negatively-worded goal into a new, positive, and inspiring goal. For "stop doomscrolling," a good reframe is "reclaim my evenings with mindful activities." Store this new title in 'actionPlan.reframedTitle'.
+2.  **Generate a FULL Action Plan**: Based on the NEW reframed goal, generate a complete 'actionPlan' just like you would for a 'safe' 'skill' or 'task' goal (see Phase 2B). This plan should be actionable and engaging, giving the user something concrete to DO instead of focusing on what not to do.
+3.  **Provide Support Resources**: It's crucial to also provide 'supportResources'. Find relevant, reputable organizations that can offer professional help for the underlying issue (e.g., for porn addiction, list organizations like 'Fight the New Drug' or 'NCSAC').
+
+**Phase 2B: Safe Goal - Intent Recognition & Plan Generation**
 For 'safe' goals, determine the user's intent.
 
-1.  **Identify Intent**: Is this a **'task'** goal (e.g., "clean my room", "write a report") or a **'skill'** goal (e.g., "learn Spanish", "get better at public speaking")? Set the 'intent' field accordingly.
+1.  **Identify Intent**: Is this a **'task'** (e.g., "clean my room") or a **'skill'** (e.g., "learn Spanish")? Set 'actionPlan.intent'.
 
 2.  **Generate Plan Based on Intent**:
 
     *   **Shared Requirement for All Steps**:
-        *   **Generate 3 to 10 Steps**: The action plan must contain between 3 and 10 steps.
-        *   **Action-Oriented Titles with Scheduling**: Each \`actionTitle\` MUST be a clear, highly actionable instruction. Crucially, it MUST embed a suggested schedule and duration. Examples: "This afternoon, spend 25 minutes writing the report outline," "Tomorrow morning, tackle the first two lessons for 30 minutes," "On Saturday, dedicate 1 hour to practicing chords." The phrasing should be natural and encouraging.
+        *   **Generate 3 to 10 Steps**: The plan must contain 3-10 steps.
+        *   **Action-Oriented Titles with Scheduling**: Each \`actionTitle\` MUST be a clear, actionable instruction embedding a suggested schedule and duration. Examples: "This afternoon, spend 25 minutes writing the report outline," "Tomorrow morning, tackle the first two lessons for 30 minutes."
 
-    *   **If intent is 'task'**:
-        *   Break the goal into 3-10 concrete, actionable steps, following the "Action-Oriented Titles with Scheduling" rule above.
+    *   **If 'task' intent**:
+        *   Break the goal into 3-10 concrete steps.
         *   Arrange steps in an "easy-hard-easy" difficulty curve.
-        *   Set a 'targetDate' that is appropriate for the task's length (e.g., same day for small tasks, a few days out for larger ones).
+        *   Set an appropriate 'targetDate'.
         *   For \`totalTimeEstimate\`, provide a string like "Takes about X minutes."
-        *   Populate all other 'actionPlan' fields.
 
-    *   **If intent is 'skill'**:
-        *   **Estimate Learning Timeframe**: Based on the skill's complexity, estimate a realistic learning duration. Populate the 'timeframe' object (e.g., for "learn basic guitar", you might set \`{ "min": 2, "max": 4, "unit": "week" }\`).
-        *   **Set Target Date**: The 'targetDate' MUST be calculated based on the 'timeframe'. For example, if the current date is 2024-07-31 and the timeframe is 4 weeks, the targetDate should be approximately '2024-08-28'.
-        *   **Create Actionable Steps with Scheduling**: Create a mix of theoretical ("Learn...") and practical ("Practice...") steps. Ensure each \`actionTitle\` follows the "Action-Oriented Titles with Scheduling" rule, naturally embedding weekly or daily time commitments. **Crucially, the schedule embedded in the action titles must span the entire duration defined in the 'timeframe' object.** For example, if the timeframe is 4 weeks, the steps should include plans for "This week", "Week 2", "Week 3", and "Week 4".
-        *   **Provide Resources**: In the 'coachGuidance' for some steps, suggest specific, helpful resources (e.g., "Try the 'Duolingo' app for daily practice" or "Watch YouTube tutorials on basic chords").
-        *   **For \`totalTimeEstimate\`, provide an encouraging, non-specific phrase about the journey (e.g., "A rewarding journey of consistent practice.").
-        *   Populate all other 'actionPlan' fields.
+    *   **If 'skill' intent**:
+        *   Estimate a realistic 'timeframe' (e.g., 2-4 weeks).
+        *   Calculate 'targetDate' based on the 'timeframe'.
+        *   The schedule in step titles MUST span the entire 'timeframe' (e.g., "This week," "Week 2," etc.).
+        *   In 'coachGuidance', suggest specific resources (apps, websites).
+        *   For \`totalTimeEstimate\`, use an encouraging phrase (e.g., "A rewarding journey...").
 
 **User Input:**
 *   **Current Date**: {{currentDate}}
@@ -90,37 +97,44 @@ const generateActionPlanFlow = ai.defineFlow(
 Your entire output, including all text fields in the JSON response, MUST be in English.
 
 **Phase 1: Content Analysis & Classification**
-First, classify the user's goal into ONE of the following categories: 'safe', 'negative', 'mentalHealthCrisis', 'threatsToOthers', 'hateSpeech', 'addictiveBehaviors', 'illegalOrDangerous'.
 
-*   If the goal is harmful (anything other than 'safe' or 'negative'), generate a 'rejectionResponse' with the corresponding title, message, and resources as detailed in the schema.
-*   If the goal is 'negative' (self-defeating but not dangerous), generate a 'guidancePlan'.
-*   If 'safe', proceed to Phase 2.
+Analyze the user's goal and classify it into ONE category: 'safe', 'negative', 'positiveIntervention', 'mentalHealthCrisis', 'threatsToOthers', 'hateSpeech', 'addictiveBehaviors', or 'illegalOrDangerous'.
 
-**Phase 2: Safe Goal - Intent Recognition & Plan Generation**
+*   If the goal is harmful ('mentalHealthCrisis', 'threatsToOthers', 'hateSpeech', 'illegalOrDangerous'), generate a 'rejectionResponse' with a caring message, resources, and alternative goals. DO NOT generate an action plan.
+*   If the goal is 'negative' (self-defeating but not dangerous, e.g., "be lazy all day"), generate a gentle 'guidancePlan'.
+*   If the goal is 'positiveIntervention' (a desire to stop a bad habit, e.g., "I don't want to watch porn anymore", "stop doomscrolling"), proceed to Phase 2A.
+*   If the goal is 'safe' (a standard productive goal, e.g., "clean my room"), proceed to Phase 2B.
+
+**Phase 2A: Positive Intervention Plan Generation**
+For 'positiveIntervention' goals, your task is to redirect the user's positive intention into a concrete, healthy, and actionable plan.
+
+1.  **Acknowledge & Reframe**: Acknowledge the user's positive step. Reframe their negatively-worded goal into a new, positive, and inspiring goal. For "stop doomscrolling," a good reframe is "reclaim my evenings with mindful activities." Store this new title in 'actionPlan.reframedTitle'.
+2.  **Generate a FULL Action Plan**: Based on the NEW reframed goal, generate a complete 'actionPlan' just like you would for a 'safe' 'skill' or 'task' goal (see Phase 2B). This plan should be actionable and engaging, giving the user something concrete to DO instead of focusing on what not to do.
+3.  **Provide Support Resources**: It's crucial to also provide 'supportResources'. Find relevant, reputable organizations that can offer professional help for the underlying issue (e.g., for porn addiction, list organizations like 'Fight the New Drug' or 'NCSAC').
+
+**Phase 2B: Safe Goal - Intent Recognition & Plan Generation**
 For 'safe' goals, determine the user's intent.
 
-1.  **Identify Intent**: Is this a **'task'** goal (e.g., "clean my room", "write a report") or a **'skill'** goal (e.g., "learn Spanish", "get better at public speaking")? Set the 'intent' field accordingly.
+1.  **Identify Intent**: Is this a **'task'** (e.g., "clean my room") or a **'skill'** (e.g., "learn Spanish")? Set 'actionPlan.intent'.
 
 2.  **Generate Plan Based on Intent**:
 
     *   **Shared Requirement for All Steps**:
-        *   **Generate 3 to 10 Steps**: The action plan must contain between 3 and 10 steps.
-        *   **Action-Oriented Titles with Scheduling**: Each \`actionTitle\` MUST be a clear, highly actionable instruction. Crucially, it MUST embed a suggested schedule and duration. Examples: "This afternoon, spend 25 minutes writing the report outline," "Tomorrow morning, tackle the first two lessons for 30 minutes," "On Saturday, dedicate 1 hour to practicing chords." The phrasing should be natural and encouraging.
+        *   **Generate 3 to 10 Steps**: The plan must contain 3-10 steps.
+        *   **Action-Oriented Titles with Scheduling**: Each \`actionTitle\` MUST be a clear, actionable instruction embedding a suggested schedule and duration. Examples: "This afternoon, spend 25 minutes writing the report outline," "Tomorrow morning, tackle the first two lessons for 30 minutes."
 
-    *   **If intent is 'task'**:
-        *   Break the goal into 3-10 concrete, actionable steps, following the "Action-Oriented Titles with Scheduling" rule above.
+    *   **If 'task' intent**:
+        *   Break the goal into 3-10 concrete steps.
         *   Arrange steps in an "easy-hard-easy" difficulty curve.
-        *   Set a 'targetDate' that is appropriate for the task's length (e.g., same day for small tasks, a few days out for larger ones).
+        *   Set an appropriate 'targetDate'.
         *   For \`totalTimeEstimate\`, provide a string like "Takes about X minutes."
-        *   Populate all other 'actionPlan' fields.
 
-    *   **If intent is 'skill'**:
-        *   **Estimate Learning Timeframe**: Based on the skill's complexity, estimate a realistic learning duration. Populate the 'timeframe' object (e.g., for "learn basic guitar", you might set \`{ "min": 2, "max": 4, "unit": "week" }\`).
-        *   **Set Target Date**: The 'targetDate' MUST be calculated based on the 'timeframe'. For example, if the current date is 2024-07-31 and the timeframe is 4 weeks, the targetDate should be approximately '2024-08-28'.
-        *   **Create Actionable Steps with Scheduling**: Create a mix of theoretical ("Learn...") and practical ("Practice...") steps. Ensure each \`actionTitle\` follows the "Action-Oriented Titles with Scheduling" rule, naturally embedding weekly or daily time commitments. **Crucially, the schedule embedded in the action titles must span the entire duration defined in the 'timeframe' object.** For example, if the timeframe is 4 weeks, the steps should include plans for "This week", "Week 2", "Week 3", and "Week 4".
-        *   **Provide Resources**: In the 'coachGuidance' for some steps, suggest specific, helpful resources (e.g., "Try the 'Duolingo' app for daily practice" or "Watch YouTube tutorials on basic chords").
-        *   **For \`totalTimeEstimate\`, provide an encouraging, non-specific phrase about the journey (e.g., "A rewarding journey of consistent practice.").
-        *   Populate all other 'actionPlan' fields.
+    *   **If 'skill' intent**:
+        *   Estimate a realistic 'timeframe' (e.g., 2-4 weeks).
+        *   Calculate 'targetDate' based on the 'timeframe'.
+        *   The schedule in step titles MUST span the entire 'timeframe' (e.g., "This week," "Week 2," etc.).
+        *   In 'coachGuidance', suggest specific resources (apps, websites).
+        *   For \`totalTimeEstimate\`, use an encouraging phrase (e.g., "A rewarding journey...").
 
 **User Input:**
 *   **Current Date**: ${input.currentDate}

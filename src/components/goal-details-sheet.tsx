@@ -84,6 +84,26 @@ const SafePlanView = ({ goal, coach }: { goal: Goal, coach: NonNullable<ReturnTy
                     )
                 })}
             </div>
+             {goal.planResult.supportResources && goal.planResult.supportResources.length > 0 && (
+                <div className="p-6">
+                <Card className="border-amber-500/50 bg-amber-500/10">
+                <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2 text-amber-900 dark:text-amber-300">
+                    <Phone className="h-4 w-4" />
+                    Support Resources
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                    {goal.planResult.supportResources.map(resource => (
+                    <div key={resource.name}>
+                        <p className='font-semibold text-sm'>{resource.name}</p>
+                        <a href={resource.contact} target="_blank" rel="noopener noreferrer" className='text-xs text-muted-foreground underline hover:text-primary'>{resource.contact}</a>
+                    </div>
+                    ))}
+                </CardContent>
+                </Card>
+                </div>
+            )}
         </>
     );
 };
@@ -120,7 +140,7 @@ const GuidancePlanView = ({ planData, coach }: { planData: NonNullable<ActionPla
     </div>
 );
 
-const RejectionView = ({ responseData }: { responseData: NonNullable<ActionPlanOutput['rejectionResponse']> }) => (
+const RejectionView = ({ responseData, supportResources }: { responseData: NonNullable<ActionPlanOutput['rejectionResponse']>, supportResources?: ActionPlanOutput['supportResources'] }) => (
     <div className="p-6 space-y-4">
         <Card className='bg-destructive/10 border-destructive/20'>
             <CardHeader>
@@ -133,7 +153,7 @@ const RejectionView = ({ responseData }: { responseData: NonNullable<ActionPlanO
               <p className="text-sm text-destructive/80 font-medium">{responseData.message}</p>
             </CardContent>
         </Card>
-        {responseData.resources.length > 0 && (
+        {supportResources && supportResources.length > 0 && (
             <Card>
                 <CardHeader className="pb-3">
                     <CardTitle className="text-sm flex items-center gap-2">
@@ -141,10 +161,10 @@ const RejectionView = ({ responseData }: { responseData: NonNullable<ActionPlanO
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
-                    {responseData.resources.map(resource => (
+                    {supportResources.map(resource => (
                         <div key={resource.name}>
                             <p className='font-semibold'>{resource.name}</p>
-                            <p className='text-muted-foreground'>{resource.contact}</p>
+                            <a href={resource.contact} target="_blank" rel="noopener noreferrer" className='text-xs text-muted-foreground underline hover:text-primary'>{resource.contact}</a>
                         </div>
                     ))}
                 </CardContent>
@@ -183,8 +203,8 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
     const coach = coaches[goal.coachId];
     const totalTimeMinutes = Math.floor(goal.totalTimeSpent / 60);
     const isCompleted = goal.status === 'completed';
-    const isSafePlan = planResult.classification === 'safe' && planResult.actionPlan;
-    const isSkillIntent = isSafePlan && planResult.actionPlan?.intent === 'skill';
+    const isActionablePlan = (planResult.classification === 'safe' || planResult.classification === 'positiveIntervention') && planResult.actionPlan;
+    const isSkillIntent = isActionablePlan && planResult.actionPlan?.intent === 'skill';
 
     
     const handleDeleteClick = () => setIsDeleteAlertOpen(true);
@@ -201,6 +221,7 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
     const renderContent = () => {
         switch (planResult.classification) {
             case 'safe':
+            case 'positiveIntervention':
                 if (planResult.actionPlan) {
                     return <SafePlanView goal={goal} coach={coach} />;
                 }
@@ -216,7 +237,7 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
             case 'addictiveBehaviors':
             case 'illegalOrDangerous':
                 if (planResult.rejectionResponse) {
-                    return <RejectionView responseData={planResult.rejectionResponse} />;
+                    return <RejectionView responseData={planResult.rejectionResponse} supportResources={planResult.supportResources} />;
                 }
                 break;
             default:
@@ -226,9 +247,9 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
     };
     
     const renderFooter = () => {
-        const showMoreMenu = isSafePlan;
-        const showContinue = !isCompleted && isSafePlan;
-        const showStartAnother = isCompleted && isSafePlan;
+        const showMoreMenu = isActionablePlan;
+        const showContinue = !isCompleted && isActionablePlan;
+        const showStartAnother = isCompleted && isActionablePlan;
 
         return (
             <div className={cn(
@@ -260,7 +281,7 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
 
                 {showContinue && <Button onClick={handleContinue} className="col-span-2">Continue</Button>}
                 {showStartAnother && <Button onClick={handleStartAnother} className="col-span-2">Start Another</Button>}
-                {!isSafePlan && <SheetClose asChild><Button onClick={onClose} className="w-full">Close</Button></SheetClose>}
+                {!isActionablePlan && <SheetClose asChild><Button onClick={onClose} className="w-full">Close</Button></SheetClose>}
             </div>
         );
     }
@@ -272,7 +293,7 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
                     <SheetHeader className="text-left p-6 pb-4">
                         <SheetTitle className="text-2xl pr-8 flex items-start gap-2">
                             <span>{coach.emoji}</span> 
-                            {goal.title}
+                            {planResult.actionPlan?.reframedTitle || goal.title}
                         </SheetTitle>
                         <SheetDescription>
                             Coached by {coach.name}
@@ -297,7 +318,7 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
                             </div>
                         </div>
                         
-                        {isSafePlan && isSkillIntent && goal.planResult.actionPlan!.timeframe && (
+                        {isActionablePlan && isSkillIntent && goal.planResult.actionPlan!.timeframe && (
                              <div className="flex items-center gap-2">
                                 <BookOpen className="h-4 w-4 text-muted-foreground" />
                                 <div>
@@ -309,7 +330,7 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
                             </div>
                         )}
 
-                        {isSafePlan && !isSkillIntent && (
+                        {isActionablePlan && !isSkillIntent && (
                             <div className="flex items-center gap-2">
                                 <Clock className="h-4 w-4 text-muted-foreground" />
                                 <div>
@@ -319,7 +340,7 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
                             </div>
                         )}
 
-                        {isSafePlan && (
+                        {isActionablePlan && (
                             <div className="flex items-center gap-2">
                                 <Calendar className="h-4 w-4 text-muted-foreground" />
                                 <div>
