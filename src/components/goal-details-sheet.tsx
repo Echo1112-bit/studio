@@ -4,12 +4,13 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter
+} from '@/components/ui/sheet';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -251,7 +252,7 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
         const showStartAnother = isCompleted && isActionablePlan;
 
         return (
-            <div className={cn(
+            <SheetFooter className={cn(
                 "grid gap-3 p-4 border-t mt-auto",
                 showMoreMenu ? "grid-cols-3" : "grid-cols-1"
             )}>
@@ -281,23 +282,23 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
                 {showContinue && <Button onClick={handleContinue} className="col-span-2">Continue</Button>}
                 {showStartAnother && <Button onClick={handleStartAnother} className="col-span-2">Start Another</Button>}
                 {!isActionablePlan && <Button onClick={onClose} className="w-full">Close</Button>}
-            </div>
+            </SheetFooter>
         );
     }
 
     return (
         <>
-            <Dialog open={true} onOpenChange={onClose}>
-                <DialogContent className="max-w-[370px] rounded-2xl flex flex-col h-[90vh] p-0">
-                    <DialogHeader className="text-left p-6 pb-4">
-                        <DialogTitle className="text-2xl pr-8 flex items-start gap-2">
+            <Sheet open={true} onOpenChange={onClose}>
+                <SheetContent side="bottom" className="max-w-[390px] mx-auto rounded-t-2xl flex flex-col h-auto max-h-[90vh] p-0">
+                    <SheetHeader className="text-left p-6 pb-4">
+                        <SheetTitle className="text-2xl pr-8 flex items-start gap-2">
                             <span>{coach.emoji}</span> 
                             {planResult.actionPlan?.reframedTitle || goal.title}
-                        </DialogTitle>
-                        <DialogDescription>
+                        </SheetTitle>
+                        <SheetDescription>
                             Coached by {coach.name}
-                        </DialogDescription>
-                    </DialogHeader>
+                        </SheetDescription>
+                    </SheetHeader>
 
                      <div className="grid grid-cols-2 gap-4 text-sm px-6 pb-4 border-b">
                         <div className="flex items-center gap-2">
@@ -361,8 +362,8 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
                     
                     {renderFooter()}
                     
-                </DialogContent>
-            </Dialog>
+                </SheetContent>
+            </Sheet>
 
             <AlertDialog open={isDeleteAlertOpen} onOpenChange={setIsDeleteAlertOpen}>
                 <AlertDialogContent>
@@ -386,3 +387,4 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
         </>
     );
 }
+

@@ -12,7 +12,7 @@ import { coaches } from '@/lib/coaches';
 import type { Goal } from '@/lib/types';
 import { formatDistanceToNow, isSameDay } from 'date-fns';
 import { ArrowLeft, BookCheck, Clock, Trash2, Plus, View, Flame, Target, CheckSquare, Calendar, Zap } from 'lucide-react';
-import { GoalDetailsModal } from '@/components/goal-details-modal';
+import { GoalDetailsModal } from '@/components/goal-details-sheet';
 import {
   AlertDialog,
   AlertDialogAction,
