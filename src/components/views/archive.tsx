@@ -116,7 +116,7 @@ export default function Archive() {
                     </div>
                     <h3 className="font-bold text-lg flex items-center gap-2 pt-2">
                     <span>{goalCoach.emoji}</span>
-                    {goal.planResult.actionPlan?.reframedTitle || goal.title}
+                    {goal.title}
                     </h3>
                 </CardHeader>
                 <CardContent className="p-3">

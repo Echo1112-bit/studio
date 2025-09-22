@@ -57,6 +57,19 @@ const SafePlanView = ({ goal, coach }: { goal: Goal, coach: NonNullable<ReturnTy
             )}
             <div className="space-y-2 py-4 px-6 relative">
                  {isCompleted && goal.completedAt && <Stamp date={goal.completedAt} className="top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-20" />}
+                 {goal.planResult.actionPlan?.reframedTitle && (
+                    <Card className="mb-4 bg-secondary">
+                        <CardHeader className="p-3">
+                            <CardTitle className="text-sm">New Positive Goal</CardTitle>
+                            <CardDescription className="text-sm">
+                                We've reframed your original intention into this actionable positive goal.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="p-3 pt-0">
+                            <p className="font-semibold">{goal.planResult.actionPlan.reframedTitle}</p>
+                        </CardContent>
+                    </Card>
+                 )}
                 <h3 className="font-semibold">Action Plan Steps</h3>
                 {goal.planResult.actionPlan!.steps.map((step) => {
                     const isStepCompleted = goal.completedSteps.includes(step.stepNumber);
@@ -293,7 +306,7 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
                     <SheetHeader className="text-left p-6 pb-4">
                         <SheetTitle className="text-2xl pr-8 flex items-start gap-2">
                             <span>{coach.emoji}</span> 
-                            {planResult.actionPlan?.reframedTitle || goal.title}
+                            {goal.title}
                         </SheetTitle>
                         <SheetDescription>
                             Coached by {coach.name}
