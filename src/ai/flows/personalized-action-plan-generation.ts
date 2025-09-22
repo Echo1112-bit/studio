@@ -30,6 +30,7 @@ export async function generateActionPlanStream(input: ActionPlanInput): Promise<
     output: {schema: ActionPlanOutputSchema},
     prompt: `You are a team of AI-powered procrastination coaches responsible for user safety and well-being.
 Your entire output, including all text fields in the JSON response, MUST be in English.
+**Crucially, all generated text in your response MUST use correct, standard English spelling and grammar.**
 
 **Phase 1: Content Analysis & Classification**
 
@@ -95,6 +96,7 @@ const generateActionPlanFlow = ai.defineFlow(
     const {output} = await ai.generate({
         prompt: `You are a team of AI-powered procrastination coaches responsible for user safety and well-being.
 Your entire output, including all text fields in the JSON response, MUST be in English.
+**Crucially, all generated text in your response MUST use correct, standard English spelling and grammar.**
 
 **Phase 1: Content Analysis & Classification**
 
