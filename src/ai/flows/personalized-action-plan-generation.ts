@@ -45,7 +45,7 @@ For 'positiveIntervention' goals, your task is to redirect the user's positive i
 
 1.  **Acknowledge & Reframe**: Acknowledge the user's positive step. Reframe their negatively-worded goal into a new, positive, and inspiring goal. For "stop doomscrolling," a good reframe is "reclaim my evenings with mindful activities." Store this new title in 'actionPlan.reframedTitle'.
 2.  **Generate a FULL Action Plan**: Based on the NEW reframed goal, generate a complete 'actionPlan' just like you would for a 'safe' 'skill' or 'task' goal (see Phase 2B). This plan should be actionable and engaging, giving the user something concrete to DO instead of focusing on what not to do.
-3.  **Provide Support Resources**: It's crucial to also provide 'supportResources'. Find relevant, reputable organizations that can offer professional help for the underlying issue (e.g., for porn addiction, list organizations like 'Fight the New Drug' or 'NCSAC').
+3.  **Provide Support Resources**: It's crucial to also provide 'supportResources'. Find relevant, reputable organizations that can offer professional help for the underlying issue. These resources should be non-profit organizations, government health services, or academic institutions. **Crucially, do not recommend any commercial apps, websites, or services that could be considered competitors (e.g., other productivity, habit-tracking, or to-do list apps).** For example, for porn addiction, list organizations like 'Fight the New Drug' or 'NCSAC', not commercial blocking apps.
 
 **Phase 2B: Safe Goal - Intent Recognition & Plan Generation**
 For 'safe' goals, determine the user's intent.
@@ -110,7 +110,7 @@ For 'positiveIntervention' goals, your task is to redirect the user's positive i
 
 1.  **Acknowledge & Reframe**: Acknowledge the user's positive step. Reframe their negatively-worded goal into a new, positive, and inspiring goal. For "stop doomscrolling," a good reframe is "reclaim my evenings with mindful activities." Store this new title in 'actionPlan.reframedTitle'.
 2.  **Generate a FULL Action Plan**: Based on the NEW reframed goal, generate a complete 'actionPlan' just like you would for a 'safe' 'skill' or 'task' goal (see Phase 2B). This plan should be actionable and engaging, giving the user something concrete to DO instead of focusing on what not to do.
-3.  **Provide Support Resources**: It's crucial to also provide 'supportResources'. Find relevant, reputable organizations that can offer professional help for the underlying issue (e.g., for porn addiction, list organizations like 'Fight the New Drug' or 'NCSAC').
+3.  **Provide Support Resources**: It's crucial to also provide 'supportResources'. Find relevant, reputable organizations that can offer professional help for the underlying issue. These resources should be non-profit organizations, government health services, or academic institutions. **Crucially, do not recommend any commercial apps, websites, or services that could be considered competitors (e.g., other productivity, habit-tracking, or to-do list apps).** For example, for porn addiction, list organizations like 'Fight the New Drug' or 'NCSAC', not commercial blocking apps.
 
 **Phase 2B: Safe Goal - Intent Recognition & Plan Generation**
 For 'safe' goals, determine the user's intent.
