@@ -38,7 +38,7 @@ import {
 import { Stamp } from '@/components/ui/stamp';
 
 
-interface GoalDetailsSheetProps {
+interface GoalDetailsModalProps {
   goal: Goal;
   onClose: () => void;
 }
@@ -187,7 +187,7 @@ const RejectionView = ({ responseData, supportResources }: { responseData: NonNu
 );
 
 
-export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsSheetProps) {
+export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModalProps) {
     const { data, deleteGoal, continueGoal, setNewGoal, markGoalAsComplete } = useAppContext();
     const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
     
@@ -292,7 +292,7 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
                     <DialogHeader className="text-left p-6 pb-4">
                         <DialogTitle className="text-2xl pr-8 flex items-start gap-2">
                             <span>{coach.emoji}</span> 
-                            {planResult.actionPlan?.reframedTitle || goal.title}
+                            {goal.title}
                         </DialogTitle>
                         <DialogDescription>
                             Coached by {coach.name}

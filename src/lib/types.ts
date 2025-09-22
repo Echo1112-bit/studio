@@ -45,6 +45,7 @@ export const ActionPlanOutputSchema = z.object({
       'hateSpeech',
       'addictiveBehaviors',
       'illegalOrDangerous',
+      'unintelligible',
     ])
     .describe('Classification of the user goal.'),
 
@@ -129,6 +130,11 @@ export const ActionPlanOutputSchema = z.object({
     })
     .optional()
     .describe('A supportive refusal, for harmful classifications (but not for positiveIntervention).'),
+  
+  unintelligibleResponse: z.object({
+      title: z.string().describe("A friendly title indicating the goal wasn't understood."),
+      message: z.string().describe("A brief message asking the user to rephrase their goal."),
+  }).optional().describe("A response for when the user's goal is gibberish or lacks clear intent.")
 });
 export type ActionPlanOutput = z.infer<typeof ActionPlanOutputSchema>;
 

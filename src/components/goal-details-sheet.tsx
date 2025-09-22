@@ -4,13 +4,12 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetClose
-} from '@/components/ui/sheet';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,7 +38,7 @@ import {
 import { Stamp } from '@/components/ui/stamp';
 
 
-interface GoalDetailsSheetProps {
+interface GoalDetailsModalProps {
   goal: Goal;
   onClose: () => void;
 }
@@ -56,20 +55,7 @@ const SafePlanView = ({ goal, coach }: { goal: Goal, coach: NonNullable<ReturnTy
                 </div>
             )}
             <div className="space-y-2 py-4 px-6 relative">
-                 {isCompleted && goal.completedAt && <Stamp date={goal.completedAt} className="top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-20" />}
-                 {goal.planResult.actionPlan?.reframedTitle && (
-                    <Card className="mb-4 bg-secondary">
-                        <CardHeader className="p-3">
-                            <CardTitle className="text-sm">New Positive Goal</CardTitle>
-                            <CardDescription className="text-sm">
-                                We've reframed your original intention into this actionable positive goal.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="p-3 pt-0">
-                            <p className="font-semibold">{goal.planResult.actionPlan.reframedTitle}</p>
-                        </CardContent>
-                    </Card>
-                 )}
+                 {isCompleted && goal.completedAt && <Stamp date={goal.completedAt} className="top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-20" />}
                 <h3 className="font-semibold">Action Plan Steps</h3>
                 {goal.planResult.actionPlan!.steps.map((step) => {
                     const isStepCompleted = goal.completedSteps.includes(step.stepNumber);
@@ -177,7 +163,7 @@ const RejectionView = ({ responseData, supportResources }: { responseData: NonNu
                     {supportResources.map(resource => (
                         <div key={resource.name}>
                             <p className='font-semibold'>{resource.name}</p>
-                            <a href={resource.contact} target="_blank" rel="noopener noreferrer" className='text-xs text-muted-foreground underline hover:text-primary'>{resource.contact}</a>
+                             <a href={resource.contact} target="_blank" rel="noopener noreferrer" className='text-xs text-muted-foreground underline hover:text-primary'>{resource.contact}</a>
                         </div>
                     ))}
                 </CardContent>
@@ -201,7 +187,7 @@ const RejectionView = ({ responseData, supportResources }: { responseData: NonNu
 );
 
 
-export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsSheetProps) {
+export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModalProps) {
     const { data, deleteGoal, continueGoal, setNewGoal, markGoalAsComplete } = useAppContext();
     const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
     
@@ -294,24 +280,24 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
 
                 {showContinue && <Button onClick={handleContinue} className="col-span-2">Continue</Button>}
                 {showStartAnother && <Button onClick={handleStartAnother} className="col-span-2">Start Another</Button>}
-                {!isActionablePlan && <SheetClose asChild><Button onClick={onClose} className="w-full">Close</Button></SheetClose>}
+                {!isActionablePlan && <Button onClick={onClose} className="w-full">Close</Button>}
             </div>
         );
     }
 
     return (
         <>
-            <Sheet open={true} onOpenChange={onClose}>
-                <SheetContent side="bottom" className="max-w-[390px] mx-auto rounded-t-2xl flex flex-col h-auto max-h-[85vh] p-0">
-                    <SheetHeader className="text-left p-6 pb-4">
-                        <SheetTitle className="text-2xl pr-8 flex items-start gap-2">
+            <Dialog open={true} onOpenChange={onClose}>
+                <DialogContent className="max-w-[370px] rounded-2xl flex flex-col h-[90vh] p-0">
+                    <DialogHeader className="text-left p-6 pb-4">
+                        <DialogTitle className="text-2xl pr-8 flex items-start gap-2">
                             <span>{coach.emoji}</span> 
-                            {goal.title}
-                        </SheetTitle>
-                        <SheetDescription>
+                            {planResult.actionPlan?.reframedTitle || goal.title}
+                        </DialogTitle>
+                        <DialogDescription>
                             Coached by {coach.name}
-                        </SheetDescription>
-                    </SheetHeader>
+                        </DialogDescription>
+                    </DialogHeader>
 
                      <div className="grid grid-cols-2 gap-4 text-sm px-6 pb-4 border-b">
                         <div className="flex items-center gap-2">
@@ -375,8 +361,8 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
                     
                     {renderFooter()}
                     
-                </SheetContent>
-            </Sheet>
+                </DialogContent>
+            </Dialog>
 
             <AlertDialog open={isDeleteAlertOpen} onOpenChange={setIsDeleteAlertOpen}>
                 <AlertDialogContent>

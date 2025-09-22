@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Clock, Settings, Calendar, Sparkles, Phone, Heart, Zap, Award, Trophy, BookOpen, Loader2 } from 'lucide-react';
+import { ArrowLeft, Clock, Settings, Calendar, Sparkles, Phone, Heart, Zap, Award, Trophy, BookOpen, Loader2, Wand2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -270,6 +270,30 @@ const RejectionView = ({ responseData, supportResources }: { responseData: NonNu
   )
 }
 
+const UnintelligibleGoalView = ({ responseData, coach }: { responseData: NonNullable<ActionPlanOutput['unintelligibleResponse']>, coach: NonNullable<ReturnType<typeof useAppContext>['coach']>, }) => {
+  const { backToGoalInput } = useAppContext();
+  return (
+    <>
+      <div className="flex-1 flex flex-col items-center justify-center p-4 text-center">
+        <Card className="w-full max-w-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center justify-center gap-3">
+              <span className="text-2xl mt-0">{coach.emoji}</span>
+              <span>{responseData.title}</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">{responseData.message}</p>
+          </CardContent>
+        </Card>
+      </div>
+      <footer className="p-4 border-t mt-auto">
+        <Button className="w-full" onClick={backToGoalInput}>Try Again</Button>
+      </footer>
+    </>
+  );
+};
+
 
 export default function ActionPlan() {
   const { activeGoal, coach, backToGoalInput, viewSettings, appStatus, streamingPlan } = useAppContext();
@@ -282,8 +306,9 @@ export default function ActionPlan() {
 
   const getHeaderTitle = () => {
     if (isStreaming) return "Creating Your Plan...";
-    if (planResult.classification === 'safe') return 'Your Action Plan';
-    if (planResult.classification === 'positiveIntervention') return planResult.actionPlan?.reframedTitle || "A New Positive Plan";
+    if (planResult.classification === 'safe') return activeGoal?.title || 'Your Action Plan';
+    if (planResult.classification === 'positiveIntervention') return activeGoal?.title || "A New Positive Plan";
+    if (planResult.classification === 'unintelligible') return "Unclear Goal";
     return "A Note From Your Coach";
   }
   
@@ -312,6 +337,11 @@ export default function ActionPlan() {
       case 'illegalOrDangerous':
         if (planResult.rejectionResponse) {
           return <RejectionView responseData={planResult.rejectionResponse} supportResources={planResult.supportResources} />;
+        }
+        return null;
+      case 'unintelligible':
+        if (planResult.unintelligibleResponse) {
+          return <UnintelligibleGoalView responseData={planResult.unintelligibleResponse} coach={coach} />;
         }
         return null;
       default:

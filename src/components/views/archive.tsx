@@ -12,7 +12,7 @@ import { coaches } from '@/lib/coaches';
 import type { Goal } from '@/lib/types';
 import { formatDistanceToNow, isSameDay } from 'date-fns';
 import { ArrowLeft, BookCheck, Clock, Trash2, Plus, View, Flame, Target, CheckSquare, Calendar, Zap } from 'lucide-react';
-import { GoalDetailsSheet } from '@/components/goal-details-sheet';
+import { GoalDetailsModal } from '@/components/goal-details-modal';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -165,7 +165,7 @@ export default function Archive() {
       </footer>
       
       {selectedGoal && (
-        <GoalDetailsSheet 
+        <GoalDetailsModal
           goal={selectedGoal} 
           onClose={() => setSelectedGoal(null)}
         />
