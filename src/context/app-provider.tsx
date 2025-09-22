@@ -417,7 +417,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             title,
             coachId: data.coachId!,
             planResult: finalPlan,
-            actionPlan: finalPlan.classification === 'safe' ? finalPlan.actionPlan : undefined,
+            actionPlan: finalPlan.actionPlan,
             status: 'in-progress',
             createdAt: new Date().toISOString(),
             currentStepIndex: -1,
@@ -430,7 +430,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const newSettings = {...data.settings, freePlansUsed: data.settings.freePlansUsed + 1 };
       
         let nextScreen: AppStatus = 'action_plan';
-        if (finalPlan.classification === 'safe') {
+        if (finalPlan.classification === 'safe' || finalPlan.classification === 'positiveIntervention') {
             if (data.settings.executionMode === 'checklist') {
                 // For checklist mode, we go directly to execution
                 nextScreen = 'checklist_execution';
@@ -498,17 +498,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (!data.activeGoalId) return;
     
     const activeGoal = data.goals.find(g => g.id === data.activeGoalId);
-    if (!activeGoal || !activeGoal.planResult.actionPlan) return;
+    if (!activeGoal || !activeGoal.actionPlan) return;
 
-    let firstUncompletedIndex = -1;
-    for (let i = 0; i < activeGoal.planResult.actionPlan.steps.length; i++) {
-        if (!activeGoal.completedSteps.includes(activeGoal.planResult.actionPlan.steps[i].stepNumber)) {
+    let firstUncompletedIndex = 0; // Default to the first step
+    for (let i = 0; i < activeGoal.actionPlan.steps.length; i++) {
+        if (!activeGoal.completedSteps.includes(activeGoal.actionPlan.steps[i].stepNumber)) {
             firstUncompletedIndex = i;
             break;
         }
     }
     
-    if (firstUncompletedIndex === -1) {
+    // If all steps are somehow already completed, mark goal as complete
+    if (firstUncompletedIndex === -1 && activeGoal.completedSteps.length === activeGoal.actionPlan.steps.length) {
         markGoalAsComplete(data.activeGoalId);
         return;
     }
@@ -525,7 +526,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const goalToContinue = data.goals.find(g => g.id === goalId);
     if(!goalToContinue) return;
 
-    if (goalToContinue.planResult.classification !== 'safe') {
+    if (goalToContinue.planResult.classification !== 'safe' && goalToContinue.planResult.classification !== 'positiveIntervention') {
         updateData({ activeGoalId: goalId, appStatus: 'action_plan', coachId: goalToContinue.coachId });
         return;
     }
@@ -703,7 +704,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       if(activeGoal?.status === 'in-progress') {
         const targetStatus = data.settings.executionMode === 'focus' ? 'execution' : 'checklist_execution';
 
-        if(activeGoal.planResult.classification !== 'safe') {
+        if(activeGoal.planResult.classification !== 'safe' && activeGoal.planResult.classification !== 'positiveIntervention') {
             updateData({appStatus: 'action_plan'});
             return;
         }
@@ -1116,3 +1117,5 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
+
+    
