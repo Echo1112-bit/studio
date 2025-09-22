@@ -100,7 +100,8 @@ export default function Archive() {
             const timeAgo = formatDistanceToNow(new Date(goal.status === 'completed' ? goal.completedAt! : goal.createdAt), { addSuffix: true });
             const totalTimeMinutes = Math.floor(goal.totalTimeSpent / 60);
 
-            const isActionable = goal.planResult.classification === 'safe' || goal.planResult.classification === 'positiveIntervention';
+            const isActionable = (goal.planResult.classification === 'safe' || goal.planResult.classification === 'positiveIntervention') && goal.actionPlan;
+
 
             return (
                 <Card key={goal.id} className="overflow-hidden bg-background">
@@ -120,22 +121,24 @@ export default function Archive() {
                     </h3>
                 </CardHeader>
                 <CardContent className="p-3">
-                  {goal.actionPlan && isActionable && (
-                    <>
-                      <div className="flex justify-between items-center text-sm mb-3">
-                        <p>{goalCoach.name}</p>
+                  <div className="flex justify-between items-center text-sm mb-3">
+                    <p>{goalCoach.name}</p>
+                    {isActionable ? (
+                      <>
                         {goal.status === 'in-progress' ? (
-                            <p className="text-muted-foreground">{goal.currentStepIndex < 0 ? 0 : goal.currentStepIndex}/{goal.actionPlan.steps.length} steps</p>
+                            <p className="text-muted-foreground">{goal.currentStepIndex < 0 ? 0 : goal.currentStepIndex}/{goal.actionPlan!.steps.length} steps</p>
                         ) : (
                             <div className="flex items-center gap-1 text-muted-foreground">
                             <Clock className="h-4 w-4" />
                             {totalTimeMinutes} min focus
                             </div>
                         )}
-                      </div>
-                      {goal.status === 'in-progress' && <Progress value={progress} />}
-                    </>
-                  )}
+                      </>
+                    ) : (
+                      <p className='text-muted-foreground'>Guidance provided</p>
+                    )}
+                  </div>
+                  {goal.status === 'in-progress' && isActionable && <Progress value={progress} />}
                     
                     <div className="flex gap-2 mt-4">
                     {goal.status === 'in-progress' && isActionable && (
@@ -196,3 +199,4 @@ export default function Archive() {
     </div>
   );
 }
+
