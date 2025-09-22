@@ -124,6 +124,7 @@ interface AppContextType {
   simulateStreak: () => void;
   simulateHabitToast: () => void;
   simulateNotificationPermission: () => void;
+  simulateDenyPlan: () => void;
   toast: (options: {
     title: string;
     description?: string;
@@ -951,6 +952,44 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     });
   }, [updateData]);
 
+  const simulateDenyPlan = useCallback(() => {
+    const deniedPlan: ActionPlanOutput = {
+        classification: 'mentalHealthCrisis',
+        rejectionResponse: {
+            title: "Your well-being is the top priority.",
+            message: "Based on your goal, it sounds like you might be going through a tough time. It's really brave to acknowledge these feelings. For your safety, we can't create a plan for this specific goal, but we strongly encourage you to connect with someone who can offer professional support.",
+            resources: [
+                { name: "Crisis Text Line", contact: "Text HOME to 741741" },
+                { name: "National Suicide Prevention Lifeline", contact: "Call or text 988" }
+            ],
+            alternativeSuggestions: [
+                "Step outside for 5 minutes of fresh air.",
+                "Listen to one of your favorite songs.",
+                "Drink a glass of water."
+            ]
+        }
+    };
+     const newGoal: Goal = {
+        id: new Date().toISOString(),
+        title: "Simulated Harmful Goal",
+        coachId: data.coachId || 'luna',
+        planResult: deniedPlan,
+        status: 'in-progress',
+        createdAt: new Date().toISOString(),
+        currentStepIndex: -1,
+        totalTimeSpent: 0,
+        stepHistory: [],
+        completedSteps: [],
+    };
+    const newGoals = [...data.goals, newGoal];
+    updateData({
+        goals: newGoals,
+        activeGoalId: newGoal.id,
+        appStatus: 'action_plan'
+    });
+  }, [updateData, data.coachId, data.goals]);
+
+
   const proceedToNextScreen = useCallback(() => {
     const nextScreen = data.nextScreen || 'goal_input';
     updateData({ appStatus: nextScreen, nextScreen: undefined });
@@ -1063,6 +1102,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     simulateStreak,
     simulateHabitToast,
     simulateNotificationPermission,
+    simulateDenyPlan,
     toast: contextToast,
   };
 
