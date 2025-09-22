@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/button';
 import type { Goal, ActionPlanOutput } from '@/lib/types';
 import { coaches } from '@/lib/coaches';
 import { format } from 'date-fns';
-import { Clock, Calendar, CheckCircle2, Circle, MoreHorizontal, Trash2, Check, ExternalLink, CheckSquare, Sparkles, Phone, Heart, BookOpen } from 'lucide-react';
+import { Clock, Calendar, CheckCircle2, Circle, MoreHorizontal, Trash2, Check, ExternalLink, CheckSquare, Sparkles, Phone, Heart, BookOpen, Lightbulb } from 'lucide-react';
 import { useAppContext } from '@/context/app-provider';
 import { cn } from '@/lib/utils';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -187,6 +187,44 @@ const RejectionView = ({ responseData, supportResources }: { responseData: NonNu
     </div>
 );
 
+const UnintelligibleGoalView = ({ responseData, coach }: { responseData: NonNullable<ActionPlanOutput['unintelligibleResponse']>, coach: NonNullable<ReturnType<typeof useAppContext>['coach']> }) => {
+  const { setGoal } = useAppContext();
+  return (
+    <div className="p-6 space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3 text-base">
+              <span className="text-lg mt-0">{coach.emoji}</span>
+              <span>{responseData.title}</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">{responseData.message}</p>
+          </CardContent>
+        </Card>
+        {responseData.suggestions && responseData.suggestions.length > 0 && (
+          <div>
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Lightbulb className="h-4 w-4" />
+                  Suggested Goals
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {responseData.suggestions.map((suggestion, i) => (
+                  <Button key={i} variant="outline" className="w-full justify-start" onClick={() => setGoal(suggestion)}>
+                    {suggestion}
+                  </Button>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+    </div>
+  );
+};
+
 
 export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModalProps) {
     const { data, deleteGoal, continueGoal, setNewGoal, markGoalAsComplete } = useAppContext();
@@ -238,6 +276,11 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
             case 'illegalOrDangerous':
                 if (planResult.rejectionResponse) {
                     return <RejectionView responseData={planResult.rejectionResponse} supportResources={planResult.supportResources} />;
+                }
+                break;
+            case 'unintelligible':
+                if (planResult.unintelligibleResponse) {
+                    return <UnintelligibleGoalView responseData={planResult.unintelligibleResponse} coach={coach} />;
                 }
                 break;
             default:
@@ -388,3 +431,4 @@ export function GoalDetailsModal({ goal: initialGoal, onClose }: GoalDetailsModa
     );
 }
 
+    
