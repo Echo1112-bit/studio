@@ -52,8 +52,8 @@ export const coaches: Record<CoachId, Coach> = {
     perfectFor: 'Need motivation',
     welcomeMessage: "What's the mission, soldier?",
     colors: {
-      primary: '#dc2626',
-      primaryHsl: '0 72% 51%',
+      primary: '#16a34a',
+      primaryHsl: '145 75% 36%',
     },
     serviceEmoji: '🏆',
     examples: ['Send those 3 important emails', 'Make that phone call'],
