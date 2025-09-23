@@ -22,6 +22,12 @@ import WidgetSimulation from '@/components/views/widget-simulation';
 import { Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import type { CoachId } from '@/lib/types';
+
+const goalInputBgColors: Partial<Record<CoachId, string>> = {
+  luna: '#FFEFEF',
+  zoe: '#FFF5CE',
+};
 
 export default function Home() {
   const { user, loading: authLoading } = useAuth();
@@ -96,7 +102,7 @@ export default function Home() {
     }
   };
 
-  const isLunaGoalInput = appStatus === 'goal_input' && coach?.id === 'luna';
+  const goalInputBg = appStatus === 'goal_input' && coach?.id ? goalInputBgColors[coach.id] : undefined;
 
   return (
     <main 
@@ -105,7 +111,7 @@ export default function Home() {
           (appStatus === 'generating_plan' || appStatus === 'checklist_execution' || appStatus === 'coach_details' || appStatus === 'notification_permission') && 'bg-muted'
       )}
       style={{
-        backgroundColor: isLunaGoalInput ? '#FFEFEF' : undefined
+        backgroundColor: goalInputBg
       }}
     >
       {appStatus === 'loading' ? (
