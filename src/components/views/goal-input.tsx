@@ -107,9 +107,7 @@ export default function GoalInput() {
               <Settings className="h-6 w-6" />
             </Button>
             <Button variant="ghost" size="icon" className="h-16 w-16" onClick={viewCoachDetails}>
-               <div className="w-12 h-12 relative">
                  <Image src={displayCoach.imageUrl} alt={displayCoach.name} fill className="rounded-full object-cover" />
-               </div>
             </Button>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={viewArchive}>
