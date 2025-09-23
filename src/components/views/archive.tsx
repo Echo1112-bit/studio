@@ -116,9 +116,7 @@ export default function Archive() {
                     <p className="text-xs text-muted-foreground">{timeAgo}</p>
                     </div>
                     <h3 className="font-bold text-lg flex items-start gap-2 pt-2">
-                      <div className="w-8 h-8 relative flex-shrink-0">
-                        <Image src={goalCoach.imageUrl} alt={goalCoach.name} fill className="rounded-full object-cover" />
-                      </div>
+                      <span className="text-2xl pt-1">{goal.actionPlan?.goalEmoji || goalCoach.emoji}</span>
                       <span className="flex-1 pt-1">{goal.title}</span>
                     </h3>
                 </CardHeader>

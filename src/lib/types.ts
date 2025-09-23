@@ -54,6 +54,7 @@ export const ActionPlanOutputSchema = z.object({
   actionPlan: z
     .object({
       reframedTitle: z.string().optional().describe('For intervention plans, a reframed positive title for the new plan.'),
+      goalEmoji: z.string().optional().describe("A single emoji that best represents the overall goal."),
       intent: z.enum(['task', 'skill']).describe("The goal's intent."),
       timeframe: z.object({
           min: z.number(),
@@ -153,6 +154,7 @@ export type ExecutionMode = 'focus' | 'checklist';
 
 export interface ActionPlan {
   reframedTitle?: string;
+  goalEmoji?: string;
   intent: 'task' | 'skill';
   timeframe?: {
     min: number;

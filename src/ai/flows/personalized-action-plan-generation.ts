@@ -53,8 +53,8 @@ For 'positiveIntervention' goals, your task is to redirect the user's positive i
 For 'safe' goals, determine the user's intent.
 
 1.  **Identify Intent**: Is this a **'task'** (e.g., "clean my room") or a **'skill'** (e.g., "learn Spanish")? Set 'actionPlan.intent'.
-
-2.  **Generate Plan Based on Intent**:
+2.  **Generate Goal Emoji**: Based on the goal's core subject, select a single, representative emoji and set 'actionPlan.goalEmoji'.
+3.  **Generate Plan Based on Intent**:
 
     *   **Shared Requirement for All Steps**:
         *   **Generate 3 to 10 Steps**: The plan must contain 3-10 steps.
@@ -128,8 +128,8 @@ For 'positiveIntervention' goals, your task is to redirect the user's positive i
 For 'safe' goals, determine the user's intent.
 
 1.  **Identify Intent**: Is this a **'task'** (e.g., "clean my room") or a **'skill'** (e.g., "learn Spanish")? Set 'actionPlan.intent'.
-
-2.  **Generate Plan Based on Intent**:
+2.  **Generate Goal Emoji**: Based on the goal's core subject, select a single, representative emoji and set 'actionPlan.goalEmoji'.
+3.  **Generate Plan Based on Intent**:
 
     *   **Shared Requirement for All Steps**:
         *   **Generate 3 to 10 Steps**: The plan must contain 3-10 steps.
