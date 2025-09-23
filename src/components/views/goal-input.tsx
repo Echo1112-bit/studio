@@ -117,7 +117,7 @@ export default function GoalInput() {
         </header>
 
         <main className="flex-1 flex flex-col justify-center">
-            <Carousel setApi={setApi} className="w-full">
+            <Carousel setApi={setApi} className="w-full mb-0">
                 <CarouselContent>
                     {coachList.map(c => (
                         <CarouselItem key={c.id}>
