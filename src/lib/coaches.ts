@@ -10,7 +10,7 @@ export const coaches: Record<CoachId, Coach> = {
     imageUrl: '/images/coaches/luna.png',
     quote: "We'll take it slow together, no pressure at all.",
     perfectFor: 'Need encouragement',
-    welcomeMessage: "What gentle step can we take together?",
+    welcomeMessage: "What's our gentle goal for today?",
     colors: {
       primary: '#f43f5e',
       primaryHsl: '350 89% 60%',
@@ -30,7 +30,7 @@ export const coaches: Record<CoachId, Coach> = {
     imageUrl: '/images/coaches/zoe.png',
     quote: "Let's make this super fun and totally stress-free!",
     perfectFor: 'Want it fun',
-    welcomeMessage: "Ready for a quest? What challenge are we conquering?",
+    welcomeMessage: "What quest are we conquering today?",
     colors: {
       primary: '#facc15',
       primaryHsl: '45 96% 52%',
@@ -50,7 +50,7 @@ export const coaches: Record<CoachId, Coach> = {
     imageUrl: '/images/coaches/marcus.png',
     quote: 'Stop thinking, start doing RIGHT NOW!',
     perfectFor: 'Need motivation',
-    welcomeMessage: "No excuses. What's the target? Let's get it.",
+    welcomeMessage: "Target acquired. What's the objective?",
     colors: {
       primary: '#dc2626',
       primaryHsl: '0 72% 51%',
@@ -70,7 +70,7 @@ export const coaches: Record<CoachId, Coach> = {
     imageUrl: '/images/coaches/Dr.chen.png',
     quote: "Let's solve this step by step with data and logic.",
     perfectFor: 'Analytical thinkers',
-    welcomeMessage: "Data loaded. Please input your objective.",
+    welcomeMessage: "System ready. What's your objective?",
     colors: {
       primary: '#1e3a8a',
       primaryHsl: '223 64% 32%',
