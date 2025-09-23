@@ -106,8 +106,8 @@ export default function GoalInput() {
             <Button variant="ghost" size="icon" onClick={viewSettings}>
               <Settings className="h-6 w-6" />
             </Button>
-             <Button variant="ghost" size="icon" className="h-16 w-16" onClick={viewCoachDetails}>
-                <Image src={displayCoach.imageUrl} alt={displayCoach.name} fill className="rounded-full object-cover" />
+            <Button variant="ghost" size="icon" className="h-16 w-16" onClick={viewCoachDetails}>
+                <Image src={displayCoach.imageUrl} alt={displayCoach.name} width={64} height={64} className="rounded-full object-cover" />
             </Button>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={viewArchive}>
@@ -125,7 +125,7 @@ export default function GoalInput() {
                     {coachList.map(c => (
                         <CarouselItem key={c.id}>
                             <div className="w-full h-48 flex justify-center items-center group cursor-pointer" onClick={viewCoachDetails}>
-                                <div className="w-40 h-40 relative group-hover:scale-110 transition-transform duration-200">
+                                <div className="w-40 h-40 relative">
                                   <Image src={c.imageUrl} alt={c.name} fill className="object-contain" />
                                 </div>
                             </div>
