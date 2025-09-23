@@ -27,6 +27,7 @@ import type { CoachId } from '@/lib/types';
 const goalInputBgColors: Partial<Record<CoachId, string>> = {
   luna: '#FFEFEF',
   zoe: '#FFF5CE',
+  'dr-chen': '#E8EEFF',
 };
 
 export default function Home() {
