@@ -50,7 +50,7 @@ export const coaches: Record<CoachId, Coach> = {
     imageUrl: '/images/coaches/marcus.png',
     quote: 'Stop thinking, start doing RIGHT NOW!',
     perfectFor: 'Need motivation',
-    welcomeMessage: "Target acquired. What's the objective?",
+    welcomeMessage: "State your objective for immediate action.",
     colors: {
       primary: '#dc2626',
       primaryHsl: '0 72% 51%',
