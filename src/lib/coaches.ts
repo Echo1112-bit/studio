@@ -67,7 +67,7 @@ export const coaches: Record<CoachId, Coach> = {
     name: 'Dr. Chen',
     title: 'Rational Analyst',
     emoji: '🧠',
-    imageUrl: '/images/coaches/Dr.chen.png',
+    imageUrl: '/images/coaches/Dr-chen.png',
     quote: "Let's solve this step by step with data and logic.",
     perfectFor: 'Analytical thinkers',
     welcomeMessage: "Data loaded. Please input your objective.",
