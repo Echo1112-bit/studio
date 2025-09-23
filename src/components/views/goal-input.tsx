@@ -5,14 +5,11 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Settings, BookOpen, User, Zap, CheckSquare, X, ChevronRight, Info, Switch } from 'lucide-react';
+import { Settings, BookOpen, User } from 'lucide-react';
 import { useAppContext } from '@/context/app-provider';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { coachList, coaches } from '@/lib/coaches';
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel"
-import { cn } from '@/lib/utils';
-import type { ExecutionMode } from '@/lib/types';
-import { ExecutionModeSheet } from '@/components/execution-mode-sheet';
 
 const placeholders = [
     "I want to learn Spanish...",
@@ -27,17 +24,6 @@ const placeholders = [
 ];
 
 const FREE_PLANS_LIMIT = 8;
-
-const executionModeMap = {
-    checklist: {
-        icon: CheckSquare,
-        title: "Checklist Mode",
-    },
-    focus: {
-        icon: Zap,
-        title: "Focus Mode",
-    }
-}
 
 export default function GoalInput() {
   const { data, setGoal, viewArchive, viewPersonalCenter, coach, viewSettings, setCoach, viewCoachDetails, resetFocusGoalInput } = useAppContext();
@@ -117,7 +103,8 @@ export default function GoalInput() {
         </header>
 
         <main className="flex-1 flex flex-col justify-center">
-            <Carousel setApi={setApi} className="w-full mb-0">
+          <div className="relative">
+            <Carousel setApi={setApi} className="w-full">
                 <CarouselContent>
                     {coachList.map(c => (
                         <CarouselItem key={c.id}>
@@ -132,8 +119,8 @@ export default function GoalInput() {
             </Carousel>
 
 
-            <Card className="w-full shadow-lg mt-[-4rem]">
-                <CardHeader className="text-center pt-24">
+            <Card className="w-full shadow-lg">
+                <CardHeader className="text-center pt-8">
                     <CardTitle className="text-xl">{displayCoach.welcomeMessage}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -162,7 +149,7 @@ export default function GoalInput() {
                     </div>
                 </CardContent>
             </Card>
-
+          </div>
         </main>
         <footer className="text-center p-4">
             <p className="text-xs text-muted-foreground/50">Powered by DoNext</p>
