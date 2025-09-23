@@ -50,7 +50,7 @@ export const coaches: Record<CoachId, Coach> = {
     imageUrl: '/images/coaches/marcus.png',
     quote: 'Stop thinking, start doing RIGHT NOW!',
     perfectFor: 'Need motivation',
-    welcomeMessage: "What's your immediate action objective?",
+    welcomeMessage: "What's the mission, soldier?",
     colors: {
       primary: '#dc2626',
       primaryHsl: '0 72% 51%',
@@ -67,7 +67,7 @@ export const coaches: Record<CoachId, Coach> = {
     name: 'Dr. Chen',
     title: 'Rational Analyst',
     emoji: '🧠',
-    imageUrl: '/images/coaches/Dr-chen.png',
+    imageUrl: '/images/coaches/Dr.chen.png',
     quote: "Let's solve this step by step with data and logic.",
     perfectFor: 'Analytical thinkers',
     welcomeMessage: "System ready. What's your objective?",
