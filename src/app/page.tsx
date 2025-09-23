@@ -96,11 +96,18 @@ export default function Home() {
     }
   };
 
+  const isLunaGoalInput = appStatus === 'goal_input' && coach?.id === 'luna';
+
   return (
-    <main className={cn(
-        "flex flex-1 flex-col",
-        (appStatus === 'goal_input' || appStatus === 'generating_plan' || appStatus === 'checklist_execution' || appStatus === 'coach_details' || appStatus === 'notification_permission') && 'bg-muted'
-    )}>
+    <main 
+      className={cn(
+          "flex flex-1 flex-col",
+          (appStatus === 'generating_plan' || appStatus === 'checklist_execution' || appStatus === 'coach_details' || appStatus === 'notification_permission') && 'bg-muted'
+      )}
+      style={{
+        backgroundColor: isLunaGoalInput ? '#FFEFEF' : undefined
+      }}
+    >
       {appStatus === 'loading' ? (
         <div className="flex flex-1 flex-col items-center justify-center">
           <Loader2 className="h-12 w-12 animate-spin text-primary" />

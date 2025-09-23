@@ -86,7 +86,7 @@ export default function GoalInput() {
   }
 
   return (
-    <>
+    <div className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col p-4">
         <header className="flex items-center justify-between">
             <Button variant="ghost" size="icon" onClick={viewSettings}>
@@ -155,6 +155,6 @@ export default function GoalInput() {
             <p className="text-xs text-muted-foreground/50">Powered by DoNext</p>
         </footer>
       </div>
-    </>
+    </div>
   );
 }
