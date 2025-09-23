@@ -337,6 +337,9 @@ export default function ActionPlan() {
     if (planResult.classification === 'unintelligible') return "Unclear Goal";
     return "A Note From Your Coach";
   }
+
+  const emoji = planResult.actionPlan?.goalEmoji || coach.emoji;
+  const title = activeGoal?.title || getHeaderTitle();
   
   const renderContent = () => {
     switch (planResult.classification) {
@@ -384,8 +387,9 @@ export default function ActionPlan() {
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setIsLeaveAlertOpen(true)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="text-xl font-bold text-center truncate px-2">
-            {activeGoal?.title || getHeaderTitle()}
+          <h1 className="text-xl font-bold text-center truncate px-2 flex items-center gap-2">
+            <span>{emoji}</span>
+            <span className="truncate">{title}</span>
           </h1>
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={viewSettings}>
               <Settings className="h-5 w-5" />
