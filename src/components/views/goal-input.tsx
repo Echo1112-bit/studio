@@ -102,9 +102,14 @@ export default function GoalInput() {
   return (
     <>
       <div className="flex flex-1 flex-col p-4">
-        <header className="flex items-center justify-between mb-4">
+        <header className="flex items-center justify-between">
             <Button variant="ghost" size="icon" onClick={viewSettings}>
               <Settings className="h-6 w-6" />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-16 w-16" onClick={viewCoachDetails}>
+               <div className="w-12 h-12 relative">
+                 <Image src={displayCoach.imageUrl} alt={displayCoach.name} fill className="rounded-full object-cover" />
+               </div>
             </Button>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={viewArchive}>
@@ -116,24 +121,24 @@ export default function GoalInput() {
           </div>
         </header>
 
-        <main className="flex-1 flex flex-col">
+        <main className="flex-1 flex flex-col justify-center">
             <Carousel setApi={setApi} className="w-full">
                 <CarouselContent>
                     {coachList.map(c => (
                         <CarouselItem key={c.id}>
-                             <button onClick={viewCoachDetails} className="w-full text-center h-32 flex flex-col justify-end items-center group mb-2">
-                                <div className="w-24 h-24 relative shadow-md rounded-full mb-2 group-hover:scale-110 transition-transform duration-200">
-                                  <Image src={c.imageUrl} alt={c.name} fill className="rounded-full object-cover" />
+                            <div className="w-full text-center h-48 flex flex-col justify-center items-center group mb-2 cursor-pointer" onClick={viewCoachDetails}>
+                                <div className="w-40 h-40 relative group-hover:scale-110 transition-transform duration-200">
+                                  <Image src={c.imageUrl} alt={c.name} fill className="object-contain" />
                                 </div>
-                            </button>
+                            </div>
                         </CarouselItem>
                     ))}
                 </CarouselContent>
             </Carousel>
 
 
-            <Card className="w-full">
-                <CardHeader>
+            <Card className="w-full shadow-lg">
+                <CardHeader className="text-center">
                     <CardTitle className="text-xl">{displayCoach.welcomeMessage}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
