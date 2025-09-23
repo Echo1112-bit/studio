@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Settings, BookOpen, User, Zap, CheckSquare, X, ChevronRight, Info } from 'lucide-react';
+import { Settings, BookOpen, User, Zap, CheckSquare, X, ChevronRight, Info, Switch } from 'lucide-react';
 import { useAppContext } from '@/context/app-provider';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { coachList, coaches } from '@/lib/coaches';
@@ -40,7 +40,7 @@ const executionModeMap = {
 }
 
 export default function GoalInput() {
-  const { data, setGoal, viewArchive, viewPersonalCenter, coach, viewSettings, setCoach, updateSetting, viewCoachDetails, resetFocusGoalInput } = useAppContext();
+  const { data, setGoal, viewArchive, viewPersonalCenter, coach, viewSettings, setCoach, viewCoachDetails, resetFocusGoalInput } = useAppContext();
   const [goalText, setGoalText] = useState('');
   const [api, setApi] = useState<CarouselApi>();
   const [currentPlaceholderIndex, setCurrentPlaceholderIndex] = useState(0);
@@ -106,8 +106,8 @@ export default function GoalInput() {
             <Button variant="ghost" size="icon" onClick={viewSettings}>
               <Settings className="h-6 w-6" />
             </Button>
-            <Button variant="ghost" size="icon" className="h-16 w-16" onClick={viewCoachDetails}>
-                 <Image src={displayCoach.imageUrl} alt={displayCoach.name} fill className="rounded-full object-cover" />
+             <Button variant="ghost" size="icon" className="h-16 w-16" onClick={viewCoachDetails}>
+                <Image src={displayCoach.imageUrl} alt={displayCoach.name} fill className="rounded-full object-cover" />
             </Button>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={viewArchive}>
@@ -124,7 +124,7 @@ export default function GoalInput() {
                 <CarouselContent>
                     {coachList.map(c => (
                         <CarouselItem key={c.id}>
-                            <div className="w-full text-center h-48 flex flex-col justify-center items-center group mb-2 cursor-pointer" onClick={viewCoachDetails}>
+                            <div className="w-full h-48 flex justify-center items-center group cursor-pointer" onClick={viewCoachDetails}>
                                 <div className="w-40 h-40 relative group-hover:scale-110 transition-transform duration-200">
                                   <Image src={c.imageUrl} alt={c.name} fill className="object-contain" />
                                 </div>
