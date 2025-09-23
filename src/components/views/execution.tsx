@@ -72,7 +72,9 @@ export default function Execution() {
           </CardHeader>
           <CardContent className="flex-1 flex flex-col justify-between gap-4">
             <div className="flex items-start gap-3 rounded-lg bg-secondary p-3">
-              <span className="text-3xl mt-1">{coach.emoji}</span>
+              <div className="w-12 h-12 relative flex-shrink-0">
+                <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+              </div>
               <p className="text-muted-foreground italic">"{currentStep.coachGuidance}"</p>
             </div>
             {data.settings.showTimer && (

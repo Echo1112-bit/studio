@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import Confetti from 'react-confetti';
+import Image from 'next/image';
 import { useWindowSize } from '@uidotdev/usehooks';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -129,7 +130,9 @@ export default function ChecklistExecution() {
                 )}
                 <div className="space-y-2 rounded-lg bg-secondary p-3 h-auto">
                 <div className="flex items-start gap-3">
-                    <span className="text-2xl mt-1">{coach.emoji}</span>
+                    <div className="w-10 h-10 relative flex-shrink-0">
+                      <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+                    </div>
                     <div>
                         <p className="font-semibold text-sm">{coach.name} says:</p>
                         <p className="text-sm text-muted-foreground italic">"{activeGoal.actionPlan.coachComment}"</p>

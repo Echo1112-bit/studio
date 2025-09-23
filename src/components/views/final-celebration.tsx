@@ -61,7 +61,9 @@ export default function FinalCelebration() {
             🎉 You Did It! 🎉
             </h1>
         )}
-        <div className="text-7xl bg-background p-4 rounded-full mb-4 shadow-lg animate-bounce">{coach.emoji}</div>
+        <div className="w-32 h-32 relative bg-background p-4 rounded-full mb-4 shadow-lg animate-bounce">
+            <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+        </div>
         <p className="text-lg italic text-foreground/80 max-w-md">"{finalCelebrationMessage}"</p>
       </main>
 

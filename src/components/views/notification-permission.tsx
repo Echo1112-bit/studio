@@ -1,6 +1,7 @@
 
 'use client';
 
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { useAppContext } from '@/context/app-provider';
 import { Target, Heart, PartyPopper } from 'lucide-react';
@@ -35,7 +36,9 @@ export default function NotificationPermission() {
     return (
         <div className="flex flex-1 flex-col items-center justify-center p-6 text-center bg-background">
             <div className="flex-1 flex flex-col items-center justify-center max-w-md">
-                <div className="text-8xl mb-6">{coach.emoji}</div>
+                <div className="w-32 h-32 relative mb-6">
+                  <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+                </div>
                 <h1 className="text-3xl font-extrabold tracking-tight mb-4">{copy.title}</h1>
                 <p className="text-muted-foreground mb-8">
                     Allow notifications so your coach can send timely reminders and motivation to help you crush your goal.

@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
@@ -92,7 +93,9 @@ const SafePlanView = ({ planData, coach, isStreaming, supportResources }: { plan
         <div className="p-4 space-y-4">
           <div className="space-y-2 rounded-lg bg-secondary p-3 h-auto">
             <div className="flex items-start gap-3">
-              <span className="text-2xl mt-1">{coach.emoji}</span>
+                <div className="w-10 h-10 relative flex-shrink-0">
+                  <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+                </div>
               <div>
                 <p className="font-semibold text-sm">{coach.name} says:</p>
                 <p className="text-sm text-muted-foreground italic">"{coachComment}"</p>
@@ -172,15 +175,15 @@ const GuidancePlanView = ({ planData, coach }: { planData: NonNullable<ActionPla
       <ScrollArea className="flex-1">
         <div className="p-4 space-y-4">
           <Card className='bg-primary/5 border-primary/20'>
-            <CardHeader>
-                <CardTitle className="flex items-start gap-3">
-                  <span className="text-2xl mt-0">{coach.emoji}</span>
-                  <span>{planData.title}</span>
-                </CardTitle>
+            <CardHeader className="flex-row items-start gap-3 space-y-0">
+                <div className="w-12 h-12 relative flex-shrink-0">
+                  <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+                </div>
+                <div className="flex-1">
+                    <CardTitle className="text-base mb-1">{planData.title}</CardTitle>
+                    <p className="text-sm text-muted-foreground italic">"{planData.coachComment}"</p>
+                </div>
             </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground italic">"{planData.coachComment}"</p>
-            </CardContent>
           </Card>
 
           <div className="space-y-2">
@@ -276,15 +279,17 @@ const UnintelligibleGoalView = ({ responseData, coach }: { responseData: NonNull
     <>
       <div className="flex-1 flex flex-col items-center justify-center p-4 text-center">
         <Card className="w-full max-w-sm">
-          <CardHeader>
-            <CardTitle className="flex items-center justify-center gap-3">
-              <span className="text-2xl mt-0">{coach.emoji}</span>
-              <span>{responseData.title}</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">{responseData.message}</p>
-          </CardContent>
+            <CardContent className="p-6">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="w-20 h-20 relative">
+                        <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+                    </div>
+                    <div className="flex-1 text-center">
+                        <p className="font-semibold">{responseData.title}</p>
+                        <p className="text-sm text-muted-foreground">{responseData.message}</p>
+                    </div>
+                </div>
+            </CardContent>
         </Card>
         {responseData.suggestions && responseData.suggestions.length > 0 && (
           <div className="w-full max-w-sm mt-4">

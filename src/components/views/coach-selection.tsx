@@ -24,7 +24,9 @@ export default function CoachSelection() {
           >
             <CardHeader>
               <div className="flex items-center gap-4">
-                <div className="text-6xl">{coach.emoji}</div>
+                <div className="w-20 h-20 relative">
+                  <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+                </div>
                 <div>
                   <CardTitle>{coach.name}</CardTitle>
                   <CardDescription className="font-semibold">{coach.title}</CardDescription>

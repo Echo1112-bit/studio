@@ -64,7 +64,9 @@ export default function StepCompletion() {
         <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
             <div className="flex-1 flex flex-col items-center justify-center">
                 <h1 className="text-5xl font-bold mb-4">{celebration}</h1>
-                <div className="text-5xl bg-background p-3 rounded-full mb-6 shadow-lg">{coach.emoji}</div>
+                <div className="w-24 h-24 relative bg-background p-3 rounded-full mb-6 shadow-lg">
+                  <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+                </div>
                 
                 <Card className="w-full mb-4 text-left shadow-md">
                 <CardHeader>

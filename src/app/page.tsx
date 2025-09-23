@@ -1,6 +1,7 @@
 
 'use client';
 
+import Image from 'next/image';
 import { useAppContext } from '@/context/app-provider';
 import { useAuth } from '@/context/auth-provider';
 import CoachSelection from '@/components/views/coach-selection';
@@ -51,7 +52,11 @@ export default function Home() {
           <div className="flex flex-1 flex-col items-center justify-center gap-4 p-4 text-center">
             <Card className="w-full max-w-sm">
                 <CardContent className="p-8 text-center">
-                    <div className="text-6xl mb-4">{coach?.emoji}</div>
+                    {coach && (
+                      <div className="w-24 h-24 relative mx-auto mb-4">
+                        <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+                      </div>
+                    )}
                     <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
                     <p className="font-semibold text-lg mt-4">{coach?.name} is building the perfect plan...</p>
                     <p className="text-muted-foreground mt-1">This should only take a moment.</p>

@@ -8,6 +8,7 @@ export interface Coach {
   name: string;
   title: string;
   emoji: string;
+  imageUrl: string;
   isCharacter?: boolean;
   quote: string;
   perfectFor: string;

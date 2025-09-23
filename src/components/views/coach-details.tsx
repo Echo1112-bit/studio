@@ -1,6 +1,7 @@
 
 'use client';
 
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
@@ -23,7 +24,9 @@ export default function CoachDetails() {
         </header>
 
         <main className="flex-1 p-4 flex flex-col items-center justify-center text-center">
-            <div className="text-8xl mb-4">{coach.emoji}</div>
+            <div className="w-32 h-32 relative mb-4">
+              <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+            </div>
             <h2 className="text-3xl font-extrabold tracking-tight">{coach.name}</h2>
             <p className="text-muted-foreground font-semibold mb-6">{coach.title}</p>
             

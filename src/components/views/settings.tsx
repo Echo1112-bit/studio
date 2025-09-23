@@ -108,7 +108,9 @@ export default function Settings() {
                       : 'hover:bg-secondary'
                   )}
                 >
-                  <span className="text-2xl">{c.emoji}</span>
+                  <div className="w-10 h-10 relative">
+                    <Image src={c.imageUrl} alt={c.name} fill className="rounded-full object-cover" />
+                  </div>
                   <div>
                     <p className="font-semibold text-sm">{c.name}</p>
                     <p className="text-xs text-muted-foreground">{c.title}</p>

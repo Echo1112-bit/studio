@@ -107,7 +107,9 @@ export default function PersonalCenter() {
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         <Card>
             <CardContent className="p-4 flex items-center gap-4">
-                <div className="text-5xl bg-background p-2 rounded-full shadow-sm">{currentCoach.emoji}</div>
+                <div className="w-16 h-16 relative flex-shrink-0">
+                  <Image src={currentCoach.imageUrl} alt={currentCoach.name} fill className="rounded-full object-cover" />
+                </div>
                 <div>
                     <p className="font-semibold text-lg">Hi there!</p>
                     <p className="text-sm text-muted-foreground italic">"You're building such great habits. Keep it up!"</p>

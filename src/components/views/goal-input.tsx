@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Settings, BookOpen, User, Zap, CheckSquare, X, ChevronRight, Info } from 'lucide-react';
@@ -121,7 +122,9 @@ export default function GoalInput() {
                     {coachList.map(c => (
                         <CarouselItem key={c.id}>
                              <button onClick={viewCoachDetails} className="w-full text-center h-32 flex flex-col justify-end items-center group">
-                                <div className="text-6xl bg-background p-2 rounded-full shadow-sm inline-block mb-2 group-hover:scale-110 transition-transform duration-200">{c.emoji}</div>
+                                <div className="w-24 h-24 relative shadow-md rounded-full mb-2 group-hover:scale-110 transition-transform duration-200">
+                                  <Image src={c.imageUrl} alt={c.name} fill className="rounded-full object-cover" />
+                                </div>
                             </button>
                         </CarouselItem>
                     ))}

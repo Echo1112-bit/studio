@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState } from 'react';
@@ -113,15 +112,15 @@ const SafePlanView = ({ goal, coach }: { goal: Goal, coach: NonNullable<ReturnTy
 const GuidancePlanView = ({ planData, coach }: { planData: NonNullable<ActionPlanOutput['guidancePlan']>, coach: NonNullable<ReturnType<typeof useAppContext>['coach']> }) => (
     <div className="p-6 space-y-4">
         <Card className='bg-primary/5 border-primary/20'>
-            <CardHeader>
-                <CardTitle className="flex items-start gap-3 text-base">
-                  <span className="text-lg mt-0">{coach.emoji}</span>
-                  <span>{planData.title}</span>
-                </CardTitle>
+             <CardHeader className="flex-row items-start gap-3 space-y-0">
+                <div className="w-12 h-12 relative flex-shrink-0">
+                  <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+                </div>
+                <div className="flex-1">
+                    <CardTitle className="text-base mb-1">{planData.title}</CardTitle>
+                    <p className="text-sm text-muted-foreground italic">"{planData.coachComment}"</p>
+                </div>
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground italic">"{planData.coachComment}"</p>
-            </CardContent>
         </Card>
         <div className="space-y-2">
             {planData.steps.map((step, index) => (
@@ -193,14 +192,16 @@ const UnintelligibleGoalView = ({ responseData, coach }: { responseData: NonNull
   return (
     <div className="p-6 space-y-4">
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-3 text-base">
-              <span className="text-lg mt-0">{coach.emoji}</span>
-              <span>{responseData.title}</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">{responseData.message}</p>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+                <div className="w-12 h-12 relative flex-shrink-0">
+                    <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+                </div>
+                <div className="flex-1">
+                    <p className="font-semibold">{responseData.title}</p>
+                    <p className="text-sm text-muted-foreground">{responseData.message}</p>
+                </div>
+            </div>
           </CardContent>
         </Card>
         {responseData.suggestions && responseData.suggestions.length > 0 && (
@@ -335,9 +336,11 @@ export function GoalDetailsSheet({ goal: initialGoal, onClose }: GoalDetailsShee
             <Sheet open={true} onOpenChange={onClose}>
                 <SheetContent side="bottom" className="max-w-[390px] mx-auto rounded-t-2xl flex flex-col h-auto max-h-[90vh] p-0">
                     <SheetHeader className="text-left p-6 pb-4">
-                        <SheetTitle className="text-2xl pr-8 flex items-start gap-2">
-                            <span>{coach.emoji}</span> 
-                            {goal.title}
+                        <SheetTitle className="text-2xl pr-8 flex items-start gap-3">
+                           <div className="w-10 h-10 relative flex-shrink-0">
+                             <Image src={coach.imageUrl} alt={coach.name} fill className="rounded-full object-cover" />
+                           </div>
+                            <span className="pt-1">{goal.title}</span>
                         </SheetTitle>
                         <SheetDescription>
                             Coached by {coach.name}
