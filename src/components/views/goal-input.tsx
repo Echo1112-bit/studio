@@ -103,12 +103,12 @@ export default function GoalInput() {
         </header>
 
         <main className="flex-1 flex flex-col justify-center">
-          <div className="relative">
-            <Carousel setApi={setApi} className="w-full">
+          <div className="relative mt-[-4rem]">
+            <Carousel setApi={setApi} className="w-full mb-0">
                 <CarouselContent>
                     {coachList.map(c => (
                         <CarouselItem key={c.id}>
-                            <div className="w-full h-48 flex justify-center items-center group cursor-pointer" onClick={viewCoachDetails}>
+                            <div className="w-full h-40 flex justify-center items-center group cursor-pointer" onClick={viewCoachDetails}>
                                 <div className="w-40 h-40 relative">
                                   <Image src={c.imageUrl} alt={c.name} fill className="object-contain" />
                                 </div>
