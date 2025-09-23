@@ -121,7 +121,7 @@ export default function GoalInput() {
                 <CarouselContent>
                     {coachList.map(c => (
                         <CarouselItem key={c.id}>
-                             <button onClick={viewCoachDetails} className="w-full text-center h-32 flex flex-col justify-end items-center group">
+                             <button onClick={viewCoachDetails} className="w-full text-center h-32 flex flex-col justify-end items-center group mb-2">
                                 <div className="w-24 h-24 relative shadow-md rounded-full mb-2 group-hover:scale-110 transition-transform duration-200">
                                   <Image src={c.imageUrl} alt={c.name} fill className="rounded-full object-cover" />
                                 </div>
@@ -131,13 +131,10 @@ export default function GoalInput() {
                 </CarouselContent>
             </Carousel>
 
-            <div className="text-center h-12 flex items-center justify-center px-4 mb-2">
-                 <p className="font-semibold text-base text-muted-foreground italic">"{displayCoach.welcomeMessage}"</p>
-            </div>
 
             <Card className="w-full">
                 <CardHeader>
-                    <CardTitle className="text-xl">What are you putting off?</CardTitle>
+                    <CardTitle className="text-xl">{displayCoach.welcomeMessage}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <Textarea
