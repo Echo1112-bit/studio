@@ -28,6 +28,7 @@ const goalInputBgColors: Partial<Record<CoachId, string>> = {
   luna: '#FFEFEF',
   zoe: '#FFF7D8',
   'dr-chen': '#E8EEFF',
+  marcus: '#E0FFEB',
 };
 
 export default function Home() {
