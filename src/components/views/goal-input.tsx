@@ -132,8 +132,8 @@ export default function GoalInput() {
             </Carousel>
 
 
-            <Card className="w-full shadow-lg">
-                <CardHeader className="text-center">
+            <Card className="w-full shadow-lg mt-[-4rem]">
+                <CardHeader className="text-center pt-24">
                     <CardTitle className="text-xl">{displayCoach.welcomeMessage}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
