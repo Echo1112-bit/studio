@@ -6,14 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
-import { ArrowLeft, Plus, Trash2, Wand2 } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Wand2, CheckCircle2, Circle } from 'lucide-react';
 import { ScrollArea } from '../ui/scroll-area';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { Stamp } from '@/components/ui/stamp';
 
 export default function DailyPlannerInput() {
-    const { backToGoalInput, data, addDailyPlannerTask, removeDailyPlannerTask, generateDailyPlan } = useAppContext();
+    const { backToGoalInput, data, addDailyPlannerTask, removeDailyPlannerTask, generateDailyPlan, updateDailyPlannerTaskStatus } = useAppContext();
     const [taskText, setTaskText] = useState('');
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
 
@@ -39,6 +40,8 @@ export default function DailyPlannerInput() {
             generateDailyPlan(format(selectedDate, 'yyyy-MM-dd'));
         }
     };
+    
+    const allTasksCompleted = tasksForSelectedDate.length > 0 && tasksForSelectedDate.every(t => t.completed);
 
     return (
         <div className="flex flex-1 flex-col">
@@ -67,17 +70,40 @@ export default function DailyPlannerInput() {
                             <CardHeader>
                                 <CardTitle className="text-base">Tasks for {selectedDate ? format(selectedDate, 'MMM d') : ''}</CardTitle>
                             </CardHeader>
-                            <CardContent>
-                                <ul className="space-y-2">
-                                    {tasksForSelectedDate.map(task => (
-                                        <li key={task.id} className="flex items-center justify-between bg-muted p-2 rounded-md shadow-sm">
-                                            <span className="flex-1 pr-2 text-sm">{task.text}</span>
-                                            <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground" onClick={() => removeDailyPlannerTask(task.id)}>
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </li>
-                                    ))}
-                                </ul>
+                            <CardContent className="relative">
+                                {allTasksCompleted && <Stamp date={new Date().toISOString()} className="top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />}
+                                <div className="space-y-2">
+                                    {tasksForSelectedDate.map(task => {
+                                        const isCompleted = task.completed;
+                                        return (
+                                            <div
+                                                key={task.id}
+                                                className={cn(
+                                                    "flex items-start gap-3 p-3 rounded-lg transition-all duration-200 cursor-pointer hover:bg-secondary",
+                                                     isCompleted && "bg-secondary/70"
+                                                )}
+                                                onClick={() => updateDailyPlannerTaskStatus(task.id, !isCompleted)}
+                                            >
+                                                <div>
+                                                    {isCompleted ? (
+                                                        <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5" />
+                                                    ) : (
+                                                        <Circle className="h-5 w-5 text-muted-foreground/50 mt-0.5" />
+                                                    )}
+                                                </div>
+                                                <div className={cn('flex-1 transition-all flex justify-between items-center', isCompleted && 'text-muted-foreground line-through opacity-70')}>
+                                                   <p className="text-sm">{task.text}</p>
+                                                    <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground shrink-0" onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        removeDailyPlannerTask(task.id);
+                                                    }}>
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
                             </CardContent>
                         </Card>
                     )}
@@ -109,7 +135,7 @@ export default function DailyPlannerInput() {
             <footer className="p-4 border-t sticky bottom-0 bg-background">
                 <Button 
                     className="w-full h-12 text-lg font-bold"
-                    disabled={tasksForSelectedDate.length === 0}
+                    disabled={tasksForSelectedDate.filter(t => !t.completed).length === 0}
                     onClick={handleGenerate}
                 >
                     <Wand2 className="mr-2 h-5 w-5" />

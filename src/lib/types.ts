@@ -235,6 +235,7 @@ export interface DailyPlannerTask {
     id: string;
     text: string;
     date: string; // YYYY-MM-DD
+    completed: boolean;
 }
 
 export const DailyPlanTaskSchema = z.object({
