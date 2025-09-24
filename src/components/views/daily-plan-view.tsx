@@ -11,17 +11,20 @@ import { ScrollArea } from '../ui/scroll-area';
 import { cn } from '@/lib/utils';
 import type { DailyPlanTask } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
 
 export default function DailyPlanView() {
-    const { backToGoalInput, data, coach } = useAppContext();
+    const { backToGoalInput, data, coach, updateTasksFromPlan } = useAppContext();
     const [completedTasks, setCompletedTasks] = useState<string[]>([]);
     const { toast } = useToast();
 
     if (!data.dailyPlanResult || !coach) {
         return (
-            <div className="flex-1 flex items-center justify-center">
-                <p>No plan generated. Please go back and create one.</p>
-                <Button onClick={backToGoalInput}>Go Back</Button>
+            <div className="flex-1 flex items-center justify-center p-4 text-center">
+                <div>
+                    <p className="mb-4">No plan generated. Please go back and create one.</p>
+                    <Button onClick={backToGoalInput}>Go Back</Button>
+                </div>
             </div>
         );
     }
@@ -35,10 +38,8 @@ export default function DailyPlanView() {
     };
     
     const handleAddToCalendar = () => {
-        toast({
-            title: "Feature Coming Soon!",
-            description: "Adding to your device's calendar will be available in a future update.",
-        });
+        const currentDate = format(new Date(), 'yyyy-MM-dd');
+        updateTasksFromPlan(data.dailyPlanResult!, currentDate);
     };
 
     return (
@@ -52,7 +53,7 @@ export default function DailyPlanView() {
                 </div>
                 <Button variant="outline" size="sm" onClick={handleAddToCalendar}>
                     <CalendarPlus className="h-4 w-4 mr-2" />
-                    Add to Calendar
+                    Save to My Calendar
                 </Button>
             </header>
 
@@ -104,4 +105,3 @@ export default function DailyPlanView() {
         </div>
     );
 }
-    

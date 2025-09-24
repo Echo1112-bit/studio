@@ -122,6 +122,7 @@ interface AppContextType {
   addDailyPlannerTask: (taskText: string, date: string) => void;
   removeDailyPlannerTask: (taskId: string) => void;
   generateDailyPlan: () => Promise<void>;
+  updateTasksFromPlan: (plan: DailyPlanOutput, date: string) => void;
   // Notification Permission
   requestNotificationPermission: () => void;
   skipNotificationPermission: () => void;
@@ -663,7 +664,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         bestStreak: Math.max(data.bestStreak || 0, stats.streak),
         showStreakUpsell: false,
         dailyPlanResult: undefined,
-        dailyPlannerTasks: [],
     });
   }, [updateData, data.coachId, data.bestStreak, stats.streak]);
 
@@ -1086,47 +1086,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [data.dailyPlannerTasks, updateData]);
 
   const generateDailyPlan = useCallback(async () => {
-    if (!coach || !data.dailyPlannerTasks || data.dailyPlannerTasks.length === 0) return;
+    const tasksForSelectedDate = data.dailyPlannerTasks?.filter(t => t.date === format(new Date(), 'yyyy-MM-dd'));
+    if (!coach || !tasksForSelectedDate || tasksForSelectedDate.length === 0) return;
     
     updateData({ appStatus: 'generating_plan' });
 
     try {
         const plan = await generateDailyPlanAction({
-            tasks: data.dailyPlannerTasks.map(({id, text}) => ({id, text})),
+            tasks: tasksForSelectedDate.map(({id, text}) => ({id, text})),
             coachPersonality: coach.name as any,
             currentDate: new Date().toISOString(),
         });
         
-        const newGoal: Goal = {
-            id: `daily_plan_${new Date().toISOString()}`,
-            title: plan.planTitle,
-            coachId: coach.id,
-            status: 'in-progress',
-            createdAt: new Date().toISOString(),
-            currentStepIndex: -1,
-            totalTimeSpent: 0,
-            stepHistory: [],
-            completedSteps: [],
-            planResult: {
-                classification: 'safe',
-                 actionPlan: {
-                    intent: 'task',
-                    steps: plan.schedule.map((task, index) => ({
-                        stepNumber: index + 1,
-                        actionTitle: task.title,
-                        coachGuidance: `Relates to your task: "${data.dailyPlannerTasks?.find(t => t.id === task.taskId)?.text}"`,
-                        emoji: task.emoji,
-                    })),
-                    totalTimeEstimate: "One day's plan",
-                    coachComment: plan.coachComment,
-                    targetDate: new Date().toISOString().split('T')[0],
-                    recommendedMode: 'checklist',
-                },
-            }
-        };
-
-        const newGoals = [...data.goals, newGoal];
-        updateData({ dailyPlanResult: plan, appStatus: 'daily_plan_view', goals: newGoals });
+        updateData({ dailyPlanResult: plan, appStatus: 'daily_plan_view' });
 
     } catch (error) {
         console.error("Failed to generate daily plan", error);
@@ -1137,7 +1109,31 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
         updateData({ appStatus: 'daily_planner_input' });
     }
-  }, [coach, data.dailyPlannerTasks, updateData, contextToast, data.goals]);
+  }, [coach, data.dailyPlannerTasks, updateData, contextToast]);
+  
+  const updateTasksFromPlan = useCallback((plan: DailyPlanOutput, date: string) => {
+    // Remove old tasks for the specific date
+    const otherDateTasks = (data.dailyPlannerTasks || []).filter(t => t.date !== date);
+    
+    // Create new tasks from the generated plan's schedule
+    const newTasksFromPlan: DailyPlannerTask[] = plan.schedule.map(item => ({
+      id: item.id,
+      text: `${item.emoji} ${item.title} (${item.time})`,
+      date: date,
+    }));
+
+    updateData({
+      dailyPlannerTasks: [...otherDateTasks, ...newTasksFromPlan],
+      dailyPlanResult: undefined, // Clear the result after processing
+      appStatus: 'daily_planner_input', // Go back to the input view
+    });
+
+    toast({
+        title: "Plan Saved!",
+        description: "Your AI-generated schedule has been saved to your calendar view."
+    });
+
+  }, [data.dailyPlannerTasks, updateData, toast]);
 
 
   const value: AppContextType = {
@@ -1184,6 +1180,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     addDailyPlannerTask,
     removeDailyPlannerTask,
     generateDailyPlan,
+    updateTasksFromPlan,
     requestNotificationPermission,
     skipNotificationPermission,
 simulateStreak,

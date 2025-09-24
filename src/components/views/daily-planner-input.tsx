@@ -34,6 +34,12 @@ export default function DailyPlannerInput() {
         task => task.date === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '')
     ) || [];
 
+    const handleGenerate = () => {
+        if (selectedDate) {
+            generateDailyPlan(format(selectedDate, 'yyyy-MM-dd'));
+        }
+    };
+
     return (
         <div className="flex flex-1 flex-col">
             <header className="p-4 border-b flex items-center gap-2 bg-background sticky top-0 z-10">
@@ -103,8 +109,8 @@ export default function DailyPlannerInput() {
             <footer className="p-4 border-t sticky bottom-0 bg-background">
                 <Button 
                     className="w-full h-12 text-lg font-bold"
-                    disabled={!data.dailyPlannerTasks || data.dailyPlannerTasks.length === 0}
-                    onClick={generateDailyPlan}
+                    disabled={tasksForSelectedDate.length === 0}
+                    onClick={handleGenerate}
                 >
                     <Wand2 className="mr-2 h-5 w-5" />
                     Generate My Day
