@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A flow for generating a smart daily plan from a list of tasks.
@@ -20,7 +21,7 @@ export async function generateDailyPlanFlow(input: DailyPlanInput): Promise<Dail
     prompt: `You are an expert productivity coach. Your user has given you a list of tasks they want to accomplish today. Your job is to organize these tasks into a logical, actionable, and motivating daily schedule.
 
 **User Input:**
-*   **Tasks**: {{JSON.stringify tasks}}
+*   **Tasks**: {{json tasks}}
 *   **Coach Personality**: {{coachPersonality}}
 *   **Current Date**: {{currentDate}}
 
@@ -49,7 +50,7 @@ export async function generateDailyPlanFlow(input: DailyPlanInput): Promise<Dail
 
 **Output Format**:
 Produce a single, valid JSON object that conforms to the DailyPlanOutputSchema.
-{{{JSON.stringify output.schema}}}
+{{{json output.schema}}}
 `
   });
 
