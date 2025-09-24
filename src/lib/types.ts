@@ -1,3 +1,4 @@
+
 import {z} from 'genkit';
 
 export type CoachId = 'luna' | 'zoe' | 'marcus' | 'dr-chen';
@@ -296,5 +297,3 @@ export const FeedbackOutputSchema = z.object({
   feedbackMessage: z.string().describe("The generated feedback message from the coach, tailored to their personality and the context. Keep it concise (15-25 words)."),
 });
 export type FeedbackOutput = z.infer<typeof FeedbackOutputSchema>;
-
-    

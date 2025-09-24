@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { ReactNode } from 'react';
@@ -1171,5 +1172,3 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
-
-    
