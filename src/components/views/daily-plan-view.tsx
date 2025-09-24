@@ -14,7 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 
 export default function DailyPlanView() {
-    const { backToGoalInput, data, coach, updateTasksFromPlan } = useAppContext();
+    const { backToDailyPlanner, data, coach, updateTasksFromPlan } = useAppContext();
     const [completedTasks, setCompletedTasks] = useState<string[]>([]);
     const { toast } = useToast();
 
@@ -23,7 +23,7 @@ export default function DailyPlanView() {
             <div className="flex-1 flex items-center justify-center p-4 text-center">
                 <div>
                     <p className="mb-4">No plan generated. Please go back and create one.</p>
-                    <Button onClick={backToGoalInput}>Go Back</Button>
+                    <Button onClick={backToDailyPlanner}>Go Back</Button>
                 </div>
             </div>
         );
@@ -38,7 +38,10 @@ export default function DailyPlanView() {
     };
     
     const handleAddToCalendar = () => {
-        const currentDate = format(new Date(), 'yyyy-MM-dd');
+        const currentDate = data.dailyPlanResult?.schedule?.[0]?.taskId
+            ? (data.dailyPlannerTasks?.find(t => t.id === data.dailyPlanResult!.schedule[0].taskId)?.date || format(new Date(), 'yyyy-MM-dd'))
+            : format(new Date(), 'yyyy-MM-dd');
+        
         updateTasksFromPlan(data.dailyPlanResult!, currentDate);
     };
 
@@ -46,7 +49,7 @@ export default function DailyPlanView() {
         <div className="flex flex-1 flex-col">
             <header className="p-4 border-b flex items-center justify-between gap-2 bg-background sticky top-0 z-10">
                 <div className='flex items-center gap-2'>
-                    <Button variant="ghost" size="icon" className="h-9 w-9" onClick={backToGoalInput}>
+                    <Button variant="ghost" size="icon" className="h-9 w-9" onClick={backToDailyPlanner}>
                         <ArrowLeft className="h-5 w-5" />
                     </Button>
                     <h1 className="text-xl font-bold truncate">{planTitle}</h1>

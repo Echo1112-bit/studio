@@ -121,8 +121,9 @@ interface AppContextType {
   startDailyPlannerTest: () => void;
   addDailyPlannerTask: (taskText: string, date: string) => void;
   removeDailyPlannerTask: (taskId: string) => void;
-  generateDailyPlan: () => Promise<void>;
+  generateDailyPlan: (date: string) => Promise<void>;
   updateTasksFromPlan: (plan: DailyPlanOutput, date: string) => void;
+  backToDailyPlanner: () => void;
   // Notification Permission
   requestNotificationPermission: () => void;
   skipNotificationPermission: () => void;
@@ -1085,8 +1086,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateData({ dailyPlannerTasks: newTasks });
   }, [data.dailyPlannerTasks, updateData]);
 
-  const generateDailyPlan = useCallback(async () => {
-    const tasksForSelectedDate = data.dailyPlannerTasks?.filter(t => t.date === format(new Date(), 'yyyy-MM-dd'));
+  const generateDailyPlan = useCallback(async (date: string) => {
+    const tasksForSelectedDate = data.dailyPlannerTasks?.filter(t => t.date === date);
     if (!coach || !tasksForSelectedDate || tasksForSelectedDate.length === 0) return;
     
     updateData({ appStatus: 'generating_plan' });
@@ -1123,17 +1124,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }));
 
     updateData({
-      dailyPlannerTasks: [...otherDateTasks, ...newTasksFromPlan],
-      dailyPlanResult: undefined, // Clear the result after processing
-      appStatus: 'daily_planner_input', // Go back to the input view
+      dailyPlannerTasks: [...otherDateTasks, ...newTasksFromPlan]
     });
 
     toast({
         title: "Plan Saved!",
         description: "Your AI-generated schedule has been saved to your calendar view."
     });
+    
+    // Navigate back to the planner input after saving
+    backToDailyPlanner();
 
   }, [data.dailyPlannerTasks, updateData, toast]);
+
+  const backToDailyPlanner = useCallback(() => {
+    updateData({ appStatus: 'daily_planner_input' });
+  }, [updateData]);
 
 
   const value: AppContextType = {
@@ -1181,6 +1187,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     removeDailyPlannerTask,
     generateDailyPlan,
     updateTasksFromPlan,
+    backToDailyPlanner,
     requestNotificationPermission,
     skipNotificationPermission,
 simulateStreak,

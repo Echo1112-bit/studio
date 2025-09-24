@@ -239,7 +239,7 @@ export interface DailyPlannerTask {
 
 export const DailyPlanTaskSchema = z.object({
   id: z.string().describe("A unique ID for the task, e.g., 'task_001'"),
-  time: z.string().describe("A suggested time block for the task, e.g., '9:30-10:30' or 'Afternoon'"),
+  time: z.string().describe("A suggested time block for the task, e.g., '9:30 AM - 10:30 AM' or 'Afternoon'"),
   title: z.string().describe("The description of the task to be done."),
   emoji: z.string().describe("An emoji that represents the task."),
   taskId: z.string().describe("The original task ID from the input array."),
