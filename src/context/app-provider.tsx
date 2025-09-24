@@ -1,13 +1,11 @@
-
-
 'use client';
 
 import type { ReactNode } from 'react';
 import React from 'react';
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import type { AppData, AppSettings, AppStatus, Coach, CoachId, Goal, ActionPlan, UpsellMode, ActionPlanOutput } from '@/lib/types';
+import type { AppData, AppSettings, AppStatus, Coach, CoachId, Goal, ActionPlan, UpsellMode, ActionPlanOutput, DailyPlanOutput } from '@/lib/types';
 import { coaches, coachList } from '@/lib/coaches';
-import { generateActionPlanAction, generateFeedbackAction } from '@/ai/actions';
+import { generateActionPlanAction, generateFeedbackAction, generateDailyPlanAction } from '@/ai/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from './auth-provider';
 import { isSameDay, startOfWeek, differenceInCalendarDays, startOfToday, parseISO, format } from 'date-fns';
@@ -117,6 +115,11 @@ interface AppContextType {
   viewWidgetSimulation: () => void;
   returnToGoalInputWithFocus: () => void;
   resetFocusGoalInput: () => void;
+  // Daily Planner
+  startDailyPlannerTest: () => void;
+  addDailyPlannerTask: (taskText: string) => void;
+  removeDailyPlannerTask: (taskId: string) => void;
+  generateDailyPlan: () => Promise<void>;
   // Notification Permission
   requestNotificationPermission: () => void;
   skipNotificationPermission: () => void;
@@ -657,6 +660,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         coachId: currentCoachId,
         bestStreak: Math.max(data.bestStreak || 0, stats.streak),
         showStreakUpsell: false,
+        dailyPlanResult: undefined,
+        dailyPlannerTasks: [],
     });
   }, [updateData, data.coachId, data.bestStreak, stats.streak]);
 
@@ -1062,6 +1067,47 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateData({ focusGoalInput: false });
   }, [updateData]);
 
+  // Daily Planner Functions
+  const startDailyPlannerTest = useCallback(() => {
+    updateData({ appStatus: 'daily_planner_input', dailyPlannerTasks: [] });
+  }, [updateData]);
+
+  const addDailyPlannerTask = useCallback((taskText: string) => {
+    const newTask = { id: `task_${new Date().getTime()}`, text: taskText };
+    const newTasks = [...(data.dailyPlannerTasks || []), newTask];
+    updateData({ dailyPlannerTasks: newTasks });
+  }, [data.dailyPlannerTasks, updateData]);
+
+  const removeDailyPlannerTask = useCallback((taskId: string) => {
+    const newTasks = (data.dailyPlannerTasks || []).filter(t => t.id !== taskId);
+    updateData({ dailyPlannerTasks: newTasks });
+  }, [data.dailyPlannerTasks, updateData]);
+
+  const generateDailyPlan = useCallback(async () => {
+    if (!coach || !data.dailyPlannerTasks || data.dailyPlannerTasks.length === 0) return;
+    
+    updateData({ appStatus: 'generating_plan' });
+
+    try {
+        const plan = await generateDailyPlanAction({
+            tasks: data.dailyPlannerTasks,
+            coachPersonality: coach.name as any,
+            currentDate: new Date().toISOString(),
+        });
+        updateData({ dailyPlanResult: plan, appStatus: 'daily_plan_view' });
+
+    } catch (error) {
+        console.error("Failed to generate daily plan", error);
+        contextToast({
+            title: "Planning Failed",
+            description: "Sorry, I couldn't generate a plan. Please try again.",
+            variant: "destructive",
+        });
+        updateData({ appStatus: 'daily_planner_input' });
+    }
+  }, [coach, data.dailyPlannerTasks, updateData, contextToast]);
+
+
   const value: AppContextType = {
     data,
     coach,
@@ -1102,6 +1148,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     viewWidgetSimulation,
     returnToGoalInputWithFocus,
     resetFocusGoalInput,
+    startDailyPlannerTest,
+    addDailyPlannerTask,
+    removeDailyPlannerTask,
+    generateDailyPlan,
     requestNotificationPermission,
     skipNotificationPermission,
     simulateStreak,
@@ -1121,3 +1171,5 @@ export const useAppContext = (): AppContextType => {
   }
   return context;
 };
+
+    

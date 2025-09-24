@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -19,6 +18,8 @@ import CoachDetails from '@/components/views/coach-details';
 import Upsell from '@/components/views/upsell';
 import NotificationPermission from '@/components/views/notification-permission';
 import WidgetSimulation from '@/components/views/widget-simulation';
+import DailyPlannerInput from '@/components/views/daily-planner-input';
+import DailyPlanView from '@/components/views/daily-plan-view';
 import { Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -28,7 +29,7 @@ const goalInputBgColors: Partial<Record<CoachId, string>> = {
   luna: '#FFEFEF',
   zoe: '#FFF7D8',
   'dr-chen': '#E8EEFF',
-  marcus: '#E0FFEB',
+  marcus: '#E6FFED',
 };
 
 export default function Home() {
@@ -95,6 +96,10 @@ export default function Home() {
         return <NotificationPermission />;
       case 'widget_simulation':
         return <WidgetSimulation />;
+      case 'daily_planner_input':
+        return <DailyPlannerInput />;
+      case 'daily_plan_view':
+        return <DailyPlanView />;
       default:
         return (
            <div className="flex flex-1 flex-col items-center justify-center">
@@ -110,7 +115,7 @@ export default function Home() {
     <main 
       className={cn(
           "flex flex-1 flex-col",
-          (appStatus === 'generating_plan' || appStatus === 'checklist_execution' || appStatus === 'coach_details' || appStatus === 'notification_permission') && 'bg-muted'
+          (appStatus === 'generating_plan' || appStatus === 'checklist_execution' || appStatus === 'coach_details' || appStatus === 'notification_permission' || appStatus === 'daily_planner_input' || appStatus === 'daily_plan_view') && 'bg-muted'
       )}
       style={{
         backgroundColor: goalInputBg
@@ -124,3 +129,5 @@ export default function Home() {
     </main>
   );
 }
+
+    

@@ -1,11 +1,10 @@
-
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Settings, BookOpen, User } from 'lucide-react';
+import { Settings, BookOpen, User, Beaker } from 'lucide-react';
 import { useAppContext } from '@/context/app-provider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { coachList, coaches } from '@/lib/coaches';
@@ -26,7 +25,7 @@ const placeholders = [
 const FREE_PLANS_LIMIT = 8;
 
 export default function GoalInput() {
-  const { data, setGoal, viewArchive, viewPersonalCenter, coach, viewSettings, setCoach, viewCoachDetails, resetFocusGoalInput } = useAppContext();
+  const { data, setGoal, viewArchive, viewPersonalCenter, coach, viewSettings, setCoach, viewCoachDetails, resetFocusGoalInput, startDailyPlannerTest } = useAppContext();
   const [goalText, setGoalText] = useState('');
   const [api, setApi] = useState<CarouselApi>();
   const [currentPlaceholderIndex, setCurrentPlaceholderIndex] = useState(0);
@@ -119,7 +118,7 @@ export default function GoalInput() {
             </Carousel>
 
 
-            <Card className="w-full shadow-lg">
+            <Card className="w-full shadow-lg rounded-2xl">
                 <CardHeader className="text-center pt-8">
                     <CardTitle className="text-xl">{displayCoach.welcomeMessage}</CardTitle>
                 </CardHeader>
@@ -152,9 +151,14 @@ export default function GoalInput() {
           </div>
         </main>
         <footer className="text-center p-4">
-            <p className="text-xs text-muted-foreground/50">Powered by DoNext</p>
+             <Button variant="outline" size="sm" onClick={startDailyPlannerTest}>
+                <Beaker className="mr-2 h-4 w-4" />
+                Test: Smart Daily Planner
+            </Button>
         </footer>
       </div>
     </div>
   );
 }
+
+    

@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -8,9 +7,10 @@
 import {
   generateActionPlanStream,
 } from './flows/personalized-action-plan-generation';
-import type { ActionPlanInput, ActionPlanOutput } from '@/lib/types';
+import type { ActionPlanInput, ActionPlanOutput, DailyPlanInput, DailyPlanOutput } from '@/lib/types';
 import { generateFeedback } from './flows/feedback-generation';
 import type { FeedbackInput, FeedbackOutput } from '@/lib/types';
+import { generateDailyPlanFlow } from './flows/daily-plan-generation';
 
 
 export async function generateActionPlanAction(
@@ -50,3 +50,11 @@ export async function generateFeedbackAction(
 ): Promise<FeedbackOutput> {
   return await generateFeedback(input);
 }
+
+export async function generateDailyPlanAction(
+  input: DailyPlanInput
+): Promise<DailyPlanOutput> {
+  return await generateDailyPlanFlow(input);
+}
+
+    

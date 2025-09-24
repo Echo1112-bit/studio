@@ -1,4 +1,3 @@
-
 import {z} from 'genkit';
 
 export type CoachId = 'luna' | 'zoe' | 'marcus' | 'dr-chen';
@@ -209,7 +208,9 @@ export type AppStatus =
   | 'upsell'
   | 'notification_permission'
   | 'widget_simulation'
-  | 'streaming_plan';
+  | 'streaming_plan'
+  | 'daily_planner_input'
+  | 'daily_plan_view';
 
 export type UpsellMode = 'generic' | 'streak' | 'habit';
 
@@ -228,6 +229,34 @@ export interface AppSettings {
     hasSeenExecutionModeHint: boolean;
 }
 
+// Types for Daily Planner Feature
+export const DailyPlanTaskSchema = z.object({
+  id: z.string().describe("A unique ID for the task, e.g., 'task_001'"),
+  time: z.string().describe("A suggested time block for the task, e.g., '9:30-10:30' or 'Afternoon'"),
+  title: z.string().describe("The description of the task to be done."),
+  emoji: z.string().describe("An emoji that represents the task."),
+  taskId: z.string().describe("The original task ID from the input array."),
+});
+export type DailyPlanTask = z.infer<typeof DailyPlanTaskSchema>;
+
+export const DailyPlanOutputSchema = z.object({
+  planTitle: z.string().describe("A summary title for the day's plan, e.g., 'Your Action Plan for Today'."),
+  coachComment: z.string().describe("A short, encouraging comment from the coach about the day's strategy."),
+  schedule: z.array(DailyPlanTaskSchema).describe("The array of scheduled tasks for the day."),
+});
+export type DailyPlanOutput = z.infer<typeof DailyPlanOutputSchema>;
+
+export const DailyPlanInputSchema = z.object({
+  tasks: z.array(z.object({
+    id: z.string(),
+    text: z.string()
+  })).describe("An array of tasks the user wants to accomplish."),
+  coachPersonality: z.enum(['Dr. Chen', 'Luna', 'Marcus', 'Zoe']).describe("The selected coach's personality."),
+  currentDate: z.string().describe("The current date, for context."),
+});
+export type DailyPlanInput = z.infer<typeof DailyPlanInputSchema>;
+
+
 export interface AppData {
   appStatus: AppStatus;
   coachId?: CoachId;
@@ -242,6 +271,9 @@ export interface AppData {
   nextScreen?: AppStatus;
   focusGoalInput?: boolean;
   streamingPlan?: ActionPlanOutput;
+  // Daily Planner State
+  dailyPlannerTasks?: { id: string, text: string }[];
+  dailyPlanResult?: DailyPlanOutput;
 }
 
 
@@ -264,3 +296,5 @@ export const FeedbackOutputSchema = z.object({
   feedbackMessage: z.string().describe("The generated feedback message from the coach, tailored to their personality and the context. Keep it concise (15-25 words)."),
 });
 export type FeedbackOutput = z.infer<typeof FeedbackOutputSchema>;
+
+    
