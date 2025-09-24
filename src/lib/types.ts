@@ -231,6 +231,12 @@ export interface AppSettings {
 }
 
 // Types for Daily Planner Feature
+export interface DailyPlannerTask {
+    id: string;
+    text: string;
+    date: string; // YYYY-MM-DD
+}
+
 export const DailyPlanTaskSchema = z.object({
   id: z.string().describe("A unique ID for the task, e.g., 'task_001'"),
   time: z.string().describe("A suggested time block for the task, e.g., '9:30-10:30' or 'Afternoon'"),
@@ -273,7 +279,7 @@ export interface AppData {
   focusGoalInput?: boolean;
   streamingPlan?: ActionPlanOutput;
   // Daily Planner State
-  dailyPlannerTasks?: { id: string, text: string }[];
+  dailyPlannerTasks?: DailyPlannerTask[];
   dailyPlanResult?: DailyPlanOutput;
 }
 

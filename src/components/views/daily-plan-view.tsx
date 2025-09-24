@@ -6,14 +6,16 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { useAppContext } from '@/context/app-provider';
-import { ArrowLeft, CheckCircle2, Circle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Circle, CalendarPlus } from 'lucide-react';
 import { ScrollArea } from '../ui/scroll-area';
 import { cn } from '@/lib/utils';
 import type { DailyPlanTask } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DailyPlanView() {
     const { backToGoalInput, data, coach } = useAppContext();
     const [completedTasks, setCompletedTasks] = useState<string[]>([]);
+    const { toast } = useToast();
 
     if (!data.dailyPlanResult || !coach) {
         return (
@@ -31,14 +33,27 @@ export default function DailyPlanView() {
             prev.includes(taskId) ? prev.filter(id => id !== taskId) : [...prev, taskId]
         );
     };
+    
+    const handleAddToCalendar = () => {
+        toast({
+            title: "Feature Coming Soon!",
+            description: "Adding to your device's calendar will be available in a future update.",
+        });
+    };
 
     return (
         <div className="flex flex-1 flex-col">
-            <header className="p-4 border-b flex items-center gap-2 bg-background sticky top-0 z-10">
-                <Button variant="ghost" size="icon" className="h-9 w-9" onClick={backToGoalInput}>
-                    <ArrowLeft className="h-5 w-5" />
+            <header className="p-4 border-b flex items-center justify-between gap-2 bg-background sticky top-0 z-10">
+                <div className='flex items-center gap-2'>
+                    <Button variant="ghost" size="icon" className="h-9 w-9" onClick={backToGoalInput}>
+                        <ArrowLeft className="h-5 w-5" />
+                    </Button>
+                    <h1 className="text-xl font-bold truncate">{planTitle}</h1>
+                </div>
+                <Button variant="outline" size="sm" onClick={handleAddToCalendar}>
+                    <CalendarPlus className="h-4 w-4 mr-2" />
+                    Add to Calendar
                 </Button>
-                <h1 className="text-xl font-bold truncate">{planTitle}</h1>
             </header>
 
             <ScrollArea className="flex-1">

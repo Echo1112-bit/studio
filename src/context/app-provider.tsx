@@ -4,7 +4,7 @@
 import type { ReactNode } from 'react';
 import React from 'react';
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import type { AppData, AppSettings, AppStatus, Coach, CoachId, Goal, ActionPlan, UpsellMode, ActionPlanOutput, DailyPlanOutput } from '@/lib/types';
+import type { AppData, AppSettings, AppStatus, Coach, CoachId, Goal, ActionPlan, UpsellMode, ActionPlanOutput, DailyPlanOutput, DailyPlannerTask } from '@/lib/types';
 import { coaches, coachList } from '@/lib/coaches';
 import { generateActionPlanAction, generateFeedbackAction, generateDailyPlanAction } from '@/ai/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -38,6 +38,7 @@ const defaultAppData: AppData = {
   settings: defaultSettings,
   bestStreak: 0,
   focusGoalInput: false,
+  dailyPlannerTasks: [],
 };
 
 // Mock action plan for development when API quota is exceeded
@@ -118,7 +119,7 @@ interface AppContextType {
   resetFocusGoalInput: () => void;
   // Daily Planner
   startDailyPlannerTest: () => void;
-  addDailyPlannerTask: (taskText: string) => void;
+  addDailyPlannerTask: (taskText: string, date: string) => void;
   removeDailyPlannerTask: (taskId: string) => void;
   generateDailyPlan: () => Promise<void>;
   // Notification Permission
@@ -1070,11 +1071,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   // Daily Planner Functions
   const startDailyPlannerTest = useCallback(() => {
-    updateData({ appStatus: 'daily_planner_input', dailyPlannerTasks: [] });
+    updateData({ appStatus: 'daily_planner_input' });
   }, [updateData]);
 
-  const addDailyPlannerTask = useCallback((taskText: string) => {
-    const newTask = { id: `task_${new Date().getTime()}`, text: taskText };
+  const addDailyPlannerTask = useCallback((taskText: string, date: string) => {
+    const newTask = { id: `task_${new Date().getTime()}`, text: taskText, date: date };
     const newTasks = [...(data.dailyPlannerTasks || []), newTask];
     updateData({ dailyPlannerTasks: newTasks });
   }, [data.dailyPlannerTasks, updateData]);
@@ -1091,11 +1092,41 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     try {
         const plan = await generateDailyPlanAction({
-            tasks: data.dailyPlannerTasks,
+            tasks: data.dailyPlannerTasks.map(({id, text}) => ({id, text})),
             coachPersonality: coach.name as any,
             currentDate: new Date().toISOString(),
         });
-        updateData({ dailyPlanResult: plan, appStatus: 'daily_plan_view' });
+        
+        const newGoal: Goal = {
+            id: `daily_plan_${new Date().toISOString()}`,
+            title: plan.planTitle,
+            coachId: coach.id,
+            status: 'in-progress',
+            createdAt: new Date().toISOString(),
+            currentStepIndex: -1,
+            totalTimeSpent: 0,
+            stepHistory: [],
+            completedSteps: [],
+            planResult: {
+                classification: 'safe',
+                 actionPlan: {
+                    intent: 'task',
+                    steps: plan.schedule.map((task, index) => ({
+                        stepNumber: index + 1,
+                        actionTitle: task.title,
+                        coachGuidance: `Relates to your task: "${data.dailyPlannerTasks?.find(t => t.id === task.taskId)?.text}"`,
+                        emoji: task.emoji,
+                    })),
+                    totalTimeEstimate: "One day's plan",
+                    coachComment: plan.coachComment,
+                    targetDate: new Date().toISOString().split('T')[0],
+                    recommendedMode: 'checklist',
+                },
+            }
+        };
+
+        const newGoals = [...data.goals, newGoal];
+        updateData({ dailyPlanResult: plan, appStatus: 'daily_plan_view', goals: newGoals });
 
     } catch (error) {
         console.error("Failed to generate daily plan", error);
@@ -1106,7 +1137,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
         updateData({ appStatus: 'daily_planner_input' });
     }
-  }, [coach, data.dailyPlannerTasks, updateData, contextToast]);
+  }, [coach, data.dailyPlannerTasks, updateData, contextToast, data.goals]);
 
 
   const value: AppContextType = {
@@ -1155,7 +1186,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     generateDailyPlan,
     requestNotificationPermission,
     skipNotificationPermission,
-    simulateStreak,
+simulateStreak,
     simulateHabitToast,
     simulateNotificationPermission,
     simulateDenyPlan,

@@ -52,7 +52,7 @@ export async function generateDailyPlanFlow(input: DailyPlanInput): Promise<Dail
 **Output Format**:
 Produce a single, valid JSON object that conforms to the DailyPlanOutputSchema.
 {{{json output.schema}}}
-`
+`,
   });
 
   const { output } = await dailyPlanPrompt(input);
