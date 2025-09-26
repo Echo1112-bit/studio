@@ -103,6 +103,7 @@ const generateActionPlanFlow = ai.defineFlow(
   },
   async (input) => {
     const {output} = await ai.generate({
+        model: 'gemini-pro',
         prompt: `You are a team of AI-powered procrastination coaches responsible for user safety and well-being.
 Your entire output, including all text fields in the JSON response, MUST be in English.
 **Crucially, all generated text in your response MUST use correct, standard English spelling and grammar.**
