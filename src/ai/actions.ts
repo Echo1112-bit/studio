@@ -56,5 +56,3 @@ export async function generateDailyPlanAction(
 ): Promise<DailyPlanOutput> {
   return await generateDailyPlanFlow(input);
 }
-
-    
