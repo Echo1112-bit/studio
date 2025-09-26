@@ -18,7 +18,9 @@ export async function generateDailyPlanFlow(input: DailyPlanInput): Promise<Dail
     name: 'dailyPlanPrompt',
     input: { schema: DailyPlanInputSchema },
     output: { schema: DailyPlanOutputSchema },
-    model: 'gemini-1.5-flash',
+    config: {
+      model: 'gemini-1.5-flash',
+    },
     prompt: `You are an expert productivity coach. Your user has given you a list of tasks they want to accomplish today. Your job is to organize these tasks into a logical, actionable, and motivating daily schedule. **Do not simply list the user's tasks back to them.** Your value is in breaking down larger tasks and structuring the day intelligently.
 
 **User Input:**
