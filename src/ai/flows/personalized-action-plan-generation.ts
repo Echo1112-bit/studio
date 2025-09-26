@@ -24,7 +24,7 @@ const actionPlanPrompt = ai.definePrompt({
   name: 'actionPlanPrompt',
   input: {schema: ActionPlanInputSchema},
   output: {schema: ActionPlanOutputSchema},
-  model: 'gemini-2.5-flash',
+  model: 'gemini-1.5-flash',
   prompt: `You are a team of AI-powered procrastination coaches responsible for user safety and well-being.
 Your entire output, including all text fields in the JSON response, MUST be in English.
 **Crucially, all generated text in your response MUST use correct, standard English spelling and grammar.**
