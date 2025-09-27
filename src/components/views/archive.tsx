@@ -96,7 +96,9 @@ export default function Archive() {
         <div className="space-y-4">
             {filteredGoals.map(goal => {
             const goalCoach = coaches[goal.coachId];
-            const progress = goal.status === 'completed' || !goal.actionPlan ? 100 : Math.round(((goal.completedSteps.length) / goal.actionPlan.steps.length) * 100);
+            const progress = goal.status === 'completed' || !goal.actionPlan || !goal.actionPlan.steps?.length
+              ? goal.status === 'completed' ? 100 : 0
+              : Math.round((goal.completedSteps.length / goal.actionPlan.steps.length) * 100);
             const timeAgo = formatDistanceToNow(new Date(goal.status === 'completed' ? goal.completedAt! : goal.createdAt), { addSuffix: true });
             const totalTimeMinutes = Math.floor(goal.totalTimeSpent / 60);
 
