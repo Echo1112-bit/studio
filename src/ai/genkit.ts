@@ -5,7 +5,7 @@ export const ai = genkit({
   plugins: [
     googleAI({
       apiVersion: 'v1',
-      location: 'us-central1',
+      location: 'europe-west1',
     }),
   ],
   model: 'gemini-pro',
