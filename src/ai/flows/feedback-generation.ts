@@ -25,7 +25,6 @@ const prompt = ai.definePrompt({
   name: 'feedbackPrompt',
   input: {schema: FeedbackInputSchema},
   output: {schema: FeedbackOutputSchema},
-  model: 'gemini-pro',
   prompt: `You are an AI-powered procrastination coach. Your task is to generate a personalized, encouraging message for the user based on their progress.
 
 **Coach Personalities & Styles:**
