@@ -8,5 +8,5 @@ export const ai = genkit({
       location: 'europe-west1',
     }),
   ],
-  model: 'gemini-1.5-flash-latest',
+  model: 'gemini-1.5-flash',
 });
