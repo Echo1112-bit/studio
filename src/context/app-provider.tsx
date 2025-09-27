@@ -386,7 +386,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     
     try {
         const currentDate = new Date().toISOString().split('T')[0];
-        const pastGoalTitles = data.goals.slice(-5).map(g => g.title); // Get last 5 goal titles
+        const pastGoalTitles = data.goals.slice(-5).map(g => g.title);
         
         const stream = await generateActionPlanAction({ 
             goal: title, 
@@ -397,22 +397,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
         const reader = stream.getReader();
         
-        // This is the "hybrid" loading part. We wait for the FIRST chunk.
         const firstChunkResult = await reader.read();
         if (!firstChunkResult.done) {
             accumulatedPlan = firstChunkResult.value;
-            // Now we have something to show, switch to the streaming view.
             updateData({ streamingPlan: accumulatedPlan, appStatus: 'streaming_plan' });
         } else {
             throw new Error("Stream ended unexpectedly after first chunk.");
         }
         
-        // Continue reading the rest of the stream in the background.
         while (true) {
             const { value, done } = await reader.read();
             if (done) break;
             
-            // Merge the new chunk with the existing plan
             accumulatedPlan = merge({}, accumulatedPlan, value);
             updateData({ streamingPlan: accumulatedPlan });
         }
@@ -443,10 +439,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         let nextScreen: AppStatus = 'action_plan';
         if (finalPlan.classification === 'safe' || finalPlan.classification === 'positiveIntervention') {
             if (data.settings.executionMode === 'checklist') {
-                // For checklist mode, we go directly to execution
                 nextScreen = 'checklist_execution';
             } else {
-                // For focus mode, we show the plan first
                 nextScreen = 'action_plan';
             }
         }
@@ -457,7 +451,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             data.settings.notificationPromptSoftDenialCount < 3 &&
             differenceInCalendarDays(new Date(), new Date(data.settings.notificationPromptLastDenialDate)) >= [1, 7, 30][data.settings.notificationPromptSoftDenialCount];
         
-        // Clean up streaming state and set final goal state
         const finalUpdate: Partial<AppData> = {
             goals: newGoals,
             activeGoalId: newGoal.id,
@@ -474,13 +467,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         
         updateData(finalUpdate);
 
-
     } catch (error: any) {
       console.error('Failed to generate or process action plan stream', error);
+      const errorMessage = error.message || '';
+      let description = 'Could not generate an action plan. Please try again.';
+      if (errorMessage.includes('NOT_FOUND') || errorMessage.includes('API key not valid')) {
+        description = "Failed to connect to AI service. Please check your project's billing account and ensure the Vertex AI API is enabled in your Google Cloud console.";
+      }
+      
       contextToast({
         variant: 'destructive',
-        title: 'Error',
-        description: 'Could not generate an action plan. Please try again.',
+        title: 'Error Generating Plan',
+        description: description,
       });
       updateData({ appStatus: 'goal_input', streamingPlan: undefined });
     }
@@ -511,7 +509,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const activeGoal = data.goals.find(g => g.id === data.activeGoalId);
     if (!activeGoal || !activeGoal.actionPlan) return;
 
-    let firstUncompletedIndex = 0; // Default to the first step
+    let firstUncompletedIndex = 0; 
     for (let i = 0; i < activeGoal.actionPlan.steps.length; i++) {
         if (!activeGoal.completedSteps.includes(activeGoal.actionPlan.steps[i].stepNumber)) {
             firstUncompletedIndex = i;
@@ -519,7 +517,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
     }
     
-    // If all steps are somehow already completed, mark goal as complete
     if (firstUncompletedIndex === -1 && activeGoal.completedSteps.length === activeGoal.actionPlan.steps.length) {
         markGoalAsComplete(data.activeGoalId);
         return;
@@ -783,7 +780,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (data.activeGoalId === goalId) {
       newActiveGoalId = undefined;
     }
-    // If a completed goal is deleted, we reset the consecutive completed goals counter
     const goalToDelete = data.goals.find(g => g.id === goalId);
     const newSettings = {...data.settings};
     if (goalToDelete?.status === 'completed') {
@@ -845,7 +841,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     const isCompleting = !goal.completedSteps.includes(stepNumber);
     
-    // Immediately update the UI for responsiveness
     const newCompletedSteps = isCompleting
         ? [...goal.completedSteps, stepNumber]
         : goal.completedSteps.filter(sn => sn !== stepNumber);
@@ -875,7 +870,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (isCompleting) {
         setShowConfetti(true);
         if (allStepsCompleted) {
-            // All steps are done, let's go to celebration after a delay
              setTimeout(async () => {
                 const completedGoal = updatedGoals.find(g => g.id === goalId)!;
                 const coachForGoal = coaches[completedGoal.coachId];
@@ -902,10 +896,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     settings: { ...data.settings, completedGoalsInaRow: newGoalsInaRow },
                     showStreakUpsell,
                 });
-            }, 2000); // 2-second delay before navigating
+            }, 2000); 
 
         } else if (!data.settings.useMockData) {
-            // It's a regular step completion
             try {
                 const updatedGoal = updatedGoals.find(g => g.id === goalId)!;
                 const completedStep = updatedGoal.actionPlan!.steps.find(s => s.stepNumber === stepNumber)!;
@@ -933,7 +926,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             }
         }
     } else {
-        // If un-checking a step, reset the consecutive completed goals counter
         updateData({ settings: { ...data.settings, completedGoalsInaRow: 0 } });
     }
   }, [data.goals, data.settings, updateData, contextToast, data.bestStreak, stats.streak]);
@@ -946,7 +938,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                   ...g,
                   totalTimeSpent: g.totalTimeSpent + seconds,
                   stepHistory: [...g.stepHistory, {
-                    stepIndex: -1, // Indicates time spent on the checklist view itself
+                    stepIndex: -1, 
                     timeSpent: seconds,
                     completedAt: new Date().toISOString()
                   }],
@@ -1114,10 +1106,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [coach, data.dailyPlannerTasks, updateData, contextToast]);
   
   const updateTasksFromPlan = useCallback((plan: DailyPlanOutput, date: string) => {
-    // Remove old uncompleted tasks for the specific date
     const otherTasks = (data.dailyPlannerTasks || []).filter(t => t.date !== date || t.completed);
     
-    // Create new tasks from the generated plan's schedule
     const newTasksFromPlan: DailyPlannerTask[] = plan.schedule.map(item => ({
       id: item.id,
       text: `${item.emoji} ${item.title} (${item.time})`,
